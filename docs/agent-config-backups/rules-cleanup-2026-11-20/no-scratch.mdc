@@ -1,0 +1,29 @@
+---
+description: Enforce reuse-first development; no from-scratch builds without explicit approval
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# No-Scratch Rule
+
+## Priority order
+1. **Use existing** — search repo and node_modules first
+2. **Adapt existing** — modify an existing file
+3. **Build minimal** — only if user explicitly says "from scratch"
+
+## 50-second rule
+- Stop if task exceeds 50s without clear path
+- Ask which asset to extend before writing >100 new lines
+- Prefer StrReplace over Write for all edits
+
+## Forbidden
+- Placeholder comments (TODO, FIXME, "implement later")
+- Duplicate functions — grep before adding
+- New files unless user names them or no existing file fits
+- Mixing refactors with features in one pass
+- Over-engineering simple requests
+
+## Before any edit
+1. Search codebase for existing pattern
+2. State what you're adapting
+3. If unsure, ask — don't guess and generate

@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "apiVersion": "v1",
+    "lastRefresh": "2026-11-18",
+    "nextScheduledRefresh": "2026-12-15",
+    "methodology": "Numbers are pulled from the primary release of each listed source. Stored source records retain their original periods and attribution. The monthly FRED adapter preserves available history from 2025; BEA state PCE 2024–2025 estimates are imported from the September 30, 2026 SAPCE release. Census 2026 Gazetteer identities support navigation only; EIA ingestion is not implemented. Report-based figures (USDA, Eurostat, Bain, Statistics Canada) are updated on each release.",
+    "figureCount": 67
+  },
+  "iso": "IE",
+  "name": "Ireland",
+  "available": true,
+  "metrics": [
+    {
+      "id": "eu-electricity-highest",
+      "geographyId": "IE",
+      "label": "EU highest electricity price",
+      "value": "€0.387/kWh",
+      "context": "Ireland — highest in EU, followed by Germany and Belgium",
+      "region": "EU",
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Electricity_price_statistics",
+      "period": "H1 2026",
+      "lastUpdated": "2026-11-18",
+      "status": "actual"
+    }
+  ],
+  "atlasPoints": [],
+  "figureCount": 1,
+  "catalog": [
+    {
+      "id": "scalar:eu-electricity-highest",
+      "metricId": "eu-electricity-highest",
+      "datasetId": "pulse",
+      "label": "EU highest electricity price",
+      "value": "€0.387/kWh",
+      "geographyId": "IE",
+      "level": "country",
+      "sector": "electricity",
+      "date": "H1 2026",
+      "year": 2026,
+      "unit": "€/kWh",
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Electricity_price_statistics",
+      "status": "actual",
+      "statusBasis": "Inferred from original period/label/context; original wording retained.",
+      "note": "Ireland — highest in EU, followed by Germany and Belgium Scope corrected from the explicit place/area in the original label or context; original region preserved in the scalar API.",
+      "provenance": "repository-attributed",
+      "cadence": "scalar",
+      "partial": false,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "H1 2026",
+        "frequency": null,
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Electricity_price_statistics"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": null,
+          "methodology": null
+        }
+      }
+    }
+  ]
+}

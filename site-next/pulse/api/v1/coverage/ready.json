@@ -1,0 +1,60 @@
+{
+ "generatedAt": "2026-11-23T05:19:48.994Z",
+ "source": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query?where=1%3D1&outFields=GEOID,NAME,STUSAB&outSR=4326&f=geojson&maxAllowableOffset=0.02&geometryPrecision=3",
+ "ready": [
+  {
+   "id": "IT",
+   "name": "Italy",
+   "level": "country",
+   "sectors": [
+    "auto"
+   ],
+   "areas": 110,
+   "areaLabel": "provinces"
+  },
+  {
+   "id": "US-CT",
+   "name": "Connecticut",
+   "level": "admin1",
+   "parentId": "US",
+   "sectors": [
+    "auto"
+   ],
+   "areas": 9,
+   "areaLabel": "planning regions"
+  },
+  {
+   "id": "US-IL",
+   "name": "Illinois",
+   "level": "admin1",
+   "parentId": "US",
+   "sectors": [
+    "auto"
+   ],
+   "areas": 102,
+   "areaLabel": "counties"
+  },
+  {
+   "id": "US-NY",
+   "name": "New York",
+   "level": "admin1",
+   "parentId": "US",
+   "sectors": [
+    "auto"
+   ],
+   "areas": 62,
+   "areaLabel": "counties"
+  },
+  {
+   "id": "US-TX",
+   "name": "Texas",
+   "level": "admin1",
+   "parentId": "US",
+   "sectors": [
+    "auto"
+   ],
+   "areas": 247,
+   "areaLabel": "counties"
+  }
+ ]
+}

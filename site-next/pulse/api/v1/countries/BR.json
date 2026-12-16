@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "apiVersion": "v1",
+    "lastRefresh": "2026-11-18",
+    "nextScheduledRefresh": "2026-12-15",
+    "methodology": "Numbers are pulled from the primary release of each listed source. Stored source records retain their original periods and attribution. The monthly FRED adapter preserves available history from 2025; BEA state PCE 2024–2025 estimates are imported from the September 30, 2026 SAPCE release. Census 2026 Gazetteer identities support navigation only; EIA ingestion is not implemented. Report-based figures (USDA, Eurostat, Bain, Statistics Canada) are updated on each release.",
+    "figureCount": 67
+  },
+  "iso": "BR",
+  "name": "Brazil",
+  "available": true,
+  "metrics": [
+    {
+      "id": "brazil-household-debt",
+      "geographyId": "BR",
+      "label": "Brazil household debt (record)",
+      "value": "82% of families",
+      "context": "July 2026 — sixth consecutive all-time high",
+      "region": "LatAm",
+      "countries": [
+        "BR"
+      ],
+      "source": "Brazil Central Bank / credit bureau",
+      "sourceUrl": "https://www.riotimesonline.com/brazil-household-debt-poorest-consumption-2027/",
+      "period": "Jul 2026",
+      "lastUpdated": "2026-11-18",
+      "status": "actual"
+    }
+  ],
+  "atlasPoints": [],
+  "figureCount": 1,
+  "catalog": [
+    {
+      "id": "scalar:brazil-household-debt",
+      "metricId": "brazil-household-debt",
+      "datasetId": "pulse",
+      "label": "Brazil household debt (record)",
+      "value": "82% of families",
+      "geographyId": "BR",
+      "level": "country",
+      "sector": "demographics",
+      "date": "Jul 2026",
+      "year": 2026,
+      "unit": "% of families",
+      "source": "Brazil Central Bank / credit bureau",
+      "sourceUrl": "https://www.riotimesonline.com/brazil-household-debt-poorest-consumption-2027/",
+      "status": "actual",
+      "statusBasis": "Inferred from original period/label/context; original wording retained.",
+      "note": "July 2026 — sixth consecutive all-time high",
+      "members": [
+        "BR"
+      ],
+      "provenance": "repository-attributed",
+      "cadence": "scalar",
+      "partial": false,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "Jul 2026",
+        "frequency": null,
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Brazil Central Bank / credit bureau",
+          "url": "https://www.riotimesonline.com/brazil-household-debt-poorest-consumption-2027/"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": null,
+          "methodology": null
+        }
+      }
+    }
+  ]
+}

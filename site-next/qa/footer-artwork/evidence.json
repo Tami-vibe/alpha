@@ -1,0 +1,137 @@
+{
+  "before": {
+    "canvas": {
+      "bottom": 3511.03125,
+      "cssHeight": 449.265625,
+      "cssWidth": 1920,
+      "display": "block",
+      "frames": null,
+      "height": 150,
+      "opacity": "1",
+      "pending": true,
+      "top": 3061.765625,
+      "visibility": "visible",
+      "width": 300
+    },
+    "documentHidden": false,
+    "reduced": false,
+    "scrollY": 0,
+    "viewport": [
+      1920,
+      936
+    ]
+  },
+  "steps": [
+    {
+      "canvas": {
+        "bottom": 2575.03125,
+        "cssHeight": 449.265625,
+        "cssWidth": 1920,
+        "display": "block",
+        "frames": null,
+        "height": 150,
+        "opacity": "1",
+        "pending": true,
+        "top": 2125.765625,
+        "visibility": "visible",
+        "width": 300
+      },
+      "documentHidden": false,
+      "reduced": false,
+      "scrollY": 936,
+      "viewport": [
+        1920,
+        936
+      ]
+    },
+    {
+      "canvas": {
+        "bottom": 1639.03125,
+        "cssHeight": 449.265625,
+        "cssWidth": 1920,
+        "display": "block",
+        "frames": null,
+        "height": 150,
+        "opacity": "1",
+        "pending": true,
+        "top": 1189.765625,
+        "visibility": "visible",
+        "width": 300
+      },
+      "documentHidden": false,
+      "reduced": false,
+      "scrollY": 1872,
+      "viewport": [
+        1920,
+        936
+      ]
+    },
+    {
+      "canvas": {
+        "bottom": 703.03125,
+        "cssHeight": 449.265625,
+        "cssWidth": 1920,
+        "display": "block",
+        "frames": "7",
+        "height": 449,
+        "opacity": "1",
+        "pending": false,
+        "top": 253.765625,
+        "visibility": "visible",
+        "width": 1920
+      },
+      "documentHidden": false,
+      "reduced": false,
+      "scrollY": 2808,
+      "viewport": [
+        1920,
+        936
+      ]
+    }
+  ],
+  "after": {
+    "canvas": {
+      "bottom": 703.03125,
+      "cssHeight": 449.265625,
+      "cssWidth": 1920,
+      "display": "block",
+      "frames": "277",
+      "height": 449,
+      "opacity": "1",
+      "pending": false,
+      "top": 253.765625,
+      "visibility": "visible",
+      "width": 1920
+    },
+    "documentHidden": false,
+    "reduced": false,
+    "scrollY": 2808,
+    "viewport": [
+      1920,
+      936
+    ]
+  },
+  "later": {
+    "canvas": {
+      "bottom": 703.03125,
+      "cssHeight": 449.265625,
+      "cssWidth": 1920,
+      "display": "block",
+      "frames": "288",
+      "height": 449,
+      "opacity": "1",
+      "pending": false,
+      "top": 253.765625,
+      "visibility": "visible",
+      "width": 1920
+    },
+    "documentHidden": false,
+    "reduced": false,
+    "scrollY": 2808,
+    "viewport": [
+      1920,
+      936
+    ]
+  },
+  "logs": []
+}

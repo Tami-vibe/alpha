@@ -1,0 +1,370 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "apiVersion": "v1",
+    "lastRefresh": "2026-11-18",
+    "nextScheduledRefresh": "2026-12-15",
+    "methodology": "Numbers are pulled from the primary release of each listed source. Stored source records retain their original periods and attribution. The monthly FRED adapter preserves available history from 2025; BEA state PCE 2024–2025 estimates are imported from the September 30, 2026 SAPCE release. Census 2026 Gazetteer identities support navigation only; EIA ingestion is not implemented. Report-based figures (USDA, Eurostat, Bain, Statistics Canada) are updated on each release.",
+    "figureCount": 67
+  },
+  "iso": "CN",
+  "name": "China",
+  "available": true,
+  "metrics": [
+    {
+      "id": "china-luxury",
+      "geographyId": "CN",
+      "label": "Chinese luxury consumer",
+      "value": "29%",
+      "context": "Share of global luxury sector revenue",
+      "region": "Global",
+      "countries": [
+        "CN"
+      ],
+      "source": "Bank of America",
+      "sourceUrl": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18",
+      "period": "Sep 2026",
+      "lastUpdated": "2026-11-18",
+      "status": "actual"
+    },
+    {
+      "id": "china-luxury-share",
+      "geographyId": "CN",
+      "label": "Chinese consumer share of global luxury",
+      "value": "22–29%",
+      "context": "Sources vary: Bain 22% (Jan), BofA 29% (Sep)",
+      "region": "Global",
+      "countries": [
+        "CN"
+      ],
+      "source": "Bain & Co. / Bank of America",
+      "sourceUrl": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18",
+      "period": "2026",
+      "lastUpdated": "2026-11-18",
+      "status": "actual"
+    }
+  ],
+  "atlasPoints": [
+    {
+      "metricId": "fashion-growth",
+      "placeId": "CN",
+      "label": "China",
+      "iso": "CN",
+      "lat": 35.9,
+      "lon": 104.2,
+      "value": 2,
+      "formatted": "2.0%",
+      "unit": "% growth",
+      "period": "2026",
+      "source": "McKinsey State of Fashion",
+      "sourceUrl": "https://www.mckinsey.com/industries/retail/our-insights/state-of-fashion",
+      "status": "forecast"
+    }
+  ],
+  "figureCount": 3,
+  "catalog": [
+    {
+      "id": "scalar:china-luxury",
+      "metricId": "china-luxury",
+      "datasetId": "pulse",
+      "label": "Chinese luxury consumer",
+      "value": "29%",
+      "geographyId": "CN",
+      "level": "country",
+      "sector": "demographics",
+      "date": "Sep 2026",
+      "year": 2026,
+      "unit": "%",
+      "source": "Bank of America",
+      "sourceUrl": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18",
+      "status": "actual",
+      "statusBasis": "Inferred from original period/label/context; original wording retained.",
+      "note": "Share of global luxury sector revenue",
+      "members": [
+        "CN"
+      ],
+      "provenance": "repository-attributed",
+      "cadence": "scalar",
+      "partial": false,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "Sep 2026",
+        "frequency": null,
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Bank of America",
+          "url": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": null,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "scalar:china-luxury-share",
+      "metricId": "china-luxury-share",
+      "datasetId": "pulse",
+      "label": "Chinese consumer share of global luxury",
+      "value": "22–29%",
+      "geographyId": "CN",
+      "level": "country",
+      "sector": "luxury",
+      "date": "2026",
+      "year": 2026,
+      "unit": "%",
+      "source": "Bain & Co. / Bank of America",
+      "sourceUrl": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18",
+      "status": "actual",
+      "statusBasis": "Inferred from original period/label/context; original wording retained.",
+      "note": "Sources vary: Bain 22% (Jan), BofA 29% (Sep)",
+      "members": [
+        "CN"
+      ],
+      "provenance": "repository-attributed",
+      "cadence": "scalar",
+      "partial": false,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "2026",
+        "frequency": null,
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Bain & Co. / Bank of America",
+          "url": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": null,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "FASHION_GROWTH_BY_REGION:2",
+      "metricId": "FASHION_GROWTH_BY_REGION",
+      "datasetId": "FASHION_GROWTH_BY_REGION",
+      "label": "Fashion growth outlook: China",
+      "value": "2",
+      "valueNumeric": 2,
+      "geographyId": "CN",
+      "level": "country",
+      "sector": "fashion",
+      "date": "2026",
+      "year": 2026,
+      "unit": "%",
+      "source": "McKinsey State of Fashion",
+      "sourceUrl": "https://www.mckinsey.com/industries/retail/our-insights/state-of-fashion",
+      "status": "forecast",
+      "statusBasis": "Adapted from repository dataset metadata; not independently reverified in this audit.",
+      "note": "",
+      "provenance": "repository-attributed",
+      "cadence": "snapshot",
+      "partial": false,
+      "comparisonEligible": true,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "2026",
+        "frequency": "snapshot",
+        "status": "forecast",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "McKinsey State of Fashion",
+          "url": "https://www.mckinsey.com/industries/retail/our-insights/state-of-fashion"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": true,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "CHINA_LUXURY_SHARE:0",
+      "metricId": "CHINA_LUXURY_SHARE",
+      "datasetId": "CHINA_LUXURY_SHARE",
+      "label": "Chinese consumer share of global luxury",
+      "value": "40",
+      "valueNumeric": 40,
+      "geographyId": "CN",
+      "level": "country",
+      "sector": "luxury",
+      "date": "2019",
+      "year": 2019,
+      "unit": "%",
+      "source": "Bank of America",
+      "sourceUrl": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18",
+      "status": "actual",
+      "statusBasis": "Adapted from repository dataset metadata; not independently reverified in this audit.",
+      "note": "Repository-attributed historical points; uneven periods, no inferred trend movement.",
+      "provenance": "repository-attributed",
+      "cadence": "snapshot",
+      "partial": false,
+      "comparisonEligible": true,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "2019",
+        "frequency": "snapshot",
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Bank of America",
+          "url": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": true,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "CHINA_LUXURY_SHARE:1",
+      "metricId": "CHINA_LUXURY_SHARE",
+      "datasetId": "CHINA_LUXURY_SHARE",
+      "label": "Chinese consumer share of global luxury",
+      "value": "25",
+      "valueNumeric": 25,
+      "geographyId": "CN",
+      "level": "country",
+      "sector": "luxury",
+      "date": "2024",
+      "year": 2024,
+      "unit": "%",
+      "source": "Bank of America",
+      "sourceUrl": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18",
+      "status": "actual",
+      "statusBasis": "Adapted from repository dataset metadata; not independently reverified in this audit.",
+      "note": "Repository-attributed historical points; uneven periods, no inferred trend movement.",
+      "provenance": "repository-attributed",
+      "cadence": "snapshot",
+      "partial": false,
+      "comparisonEligible": true,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "2024",
+        "frequency": "snapshot",
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Bank of America",
+          "url": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": true,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "CHINA_LUXURY_SHARE:2",
+      "metricId": "CHINA_LUXURY_SHARE",
+      "datasetId": "CHINA_LUXURY_SHARE",
+      "label": "Chinese consumer share of global luxury",
+      "value": "22",
+      "valueNumeric": 22,
+      "geographyId": "CN",
+      "level": "country",
+      "sector": "luxury",
+      "date": "Jan 2026",
+      "year": 2026,
+      "unit": "%",
+      "source": "Bank of America",
+      "sourceUrl": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18",
+      "status": "actual",
+      "statusBasis": "Adapted from repository dataset metadata; not independently reverified in this audit.",
+      "note": "Repository-attributed historical points; uneven periods, no inferred trend movement.",
+      "provenance": "repository-attributed",
+      "cadence": "snapshot",
+      "partial": false,
+      "comparisonEligible": true,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "Jan 2026",
+        "frequency": "snapshot",
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Bank of America",
+          "url": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": true,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "CHINA_LUXURY_SHARE:3",
+      "metricId": "CHINA_LUXURY_SHARE",
+      "datasetId": "CHINA_LUXURY_SHARE",
+      "label": "Chinese consumer share of global luxury",
+      "value": "29",
+      "valueNumeric": 29,
+      "geographyId": "CN",
+      "level": "country",
+      "sector": "luxury",
+      "date": "Sep 2026",
+      "year": 2026,
+      "unit": "%",
+      "source": "Bank of America",
+      "sourceUrl": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18",
+      "status": "actual",
+      "statusBasis": "Adapted from repository dataset metadata; not independently reverified in this audit.",
+      "note": "Repository-attributed historical points; uneven periods, no inferred trend movement.",
+      "provenance": "repository-attributed",
+      "cadence": "snapshot",
+      "partial": false,
+      "comparisonEligible": true,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "Sep 2026",
+        "frequency": "snapshot",
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Bank of America",
+          "url": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": true,
+          "methodology": null
+        }
+      }
+    }
+  ]
+}

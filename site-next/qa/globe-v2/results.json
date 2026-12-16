@@ -1,0 +1,366 @@
+{
+  "functional": {
+    "sequence": {
+      "order": [
+        "consumers",
+        "businesses",
+        "data",
+        "economy",
+        "consumers"
+      ],
+      "loopSeconds": 28,
+      "activeRafs": 1,
+      "pauseResume": "PASS"
+    },
+    "projection": {
+      "segments": 1515,
+      "misaligned": 0,
+      "outside": 0,
+      "maxAlpha": 0.08,
+      "minAlpha": 0,
+      "front": {
+        "x": 299.99999999999994,
+        "y": 214.3654797691425,
+        "depth": 0.9459291930952579
+      },
+      "back": {
+        "x": 300,
+        "y": 65.88789661078101,
+        "depth": -0.4621759009908063
+      },
+      "dateline": "PASS"
+    },
+    "drag": {
+      "exactPointerDelta": 0.4712388980384663,
+      "storyFrozen": true,
+      "idleSeconds": 4,
+      "inertia": true,
+      "resumed": true
+    },
+    "offscreen": "PASS",
+    "hiddenDocument": "PASS (simulated visibility event)",
+    "reducedMotion": "PASS",
+    "lifecycle": {
+      "mountDisposeCycles": 4,
+      "remainingRafs": 0,
+      "remainingListeners": 0,
+      "remainingObservers": 0
+    },
+    "liveSequence": [
+      {
+        "scene": "data",
+        "title": "Infrastructure & data",
+        "active": [
+          "genz-travel"
+        ]
+      },
+      {
+        "scene": "economy",
+        "title": "Connected global economy",
+        "active": [
+          "us-pce",
+          "eu-luxury",
+          "genz-travel",
+          "china-luxury"
+        ]
+      },
+      {
+        "scene": "consumers",
+        "title": "Global consumers",
+        "active": [
+          "us-pce",
+          "genz-travel"
+        ]
+      }
+    ],
+    "pageRestoreAndPauseUI": "PASS",
+    "liveReducedMotionToggleAfterRestore": {
+      "staticCards": 4,
+      "resumed": true,
+      "sceneAfterResume": "consumers"
+    }
+  },
+  "visual": [
+    {
+      "width": 1440,
+      "overflow": 0,
+      "cards": [
+        {
+          "rect": {
+            "x": 798.203125,
+            "y": 137.40625,
+            "width": 256,
+            "height": 117.859375,
+            "top": 137.40625,
+            "right": 1054.203125,
+            "bottom": 255.265625,
+            "left": 798.203125
+          },
+          "overflow": false,
+          "text": "$23.3T+\n      Annualized Personal Consumption Expenditures\n      US BEA"
+        },
+        {
+          "rect": {
+            "x": 1064.203125,
+            "y": 135.4228515625,
+            "width": 256,
+            "height": 117.859375,
+            "top": 135.4228515625,
+            "right": 1320.203125,
+            "bottom": 253.2822265625,
+            "left": 1064.203125
+          },
+          "overflow": false,
+          "text": "\u20ac373B\n      Personal luxury goods 2026 forecast\n      Bain & Altagamma"
+        },
+        {
+          "rect": {
+            "x": 798.203125,
+            "y": 265.265625,
+            "width": 256,
+            "height": 117.859375,
+            "top": 265.265625,
+            "right": 1054.203125,
+            "bottom": 383.125,
+            "left": 798.203125
+          },
+          "overflow": false,
+          "text": "+8.5%\n      YoY Gen Z travel spending growth through June 2026\n      BofA Institute"
+        },
+        {
+          "rect": {
+            "x": 1064.203125,
+            "y": 265.265625,
+            "width": 256,
+            "height": 117.859375,
+            "top": 265.265625,
+            "right": 1320.203125,
+            "bottom": 383.125,
+            "left": 1064.203125
+          },
+          "overflow": false,
+          "text": "29%\n      Share of global luxury sector revenue\n      Bank of America"
+        }
+      ],
+      "overlaps": false,
+      "captionTopInDocument": 85.21875,
+      "headerHeight": 72,
+      "centerCovered": false,
+      "scene": "businesses",
+      "title": "Global businesses",
+      "active": [
+        "eu-luxury"
+      ],
+      "fonts": [
+        "loaded",
+        "loaded"
+      ],
+      "cropHeight": 1021
+    },
+    {
+      "width": 768,
+      "overflow": 0,
+      "cards": [
+        {
+          "rect": {
+            "x": 184,
+            "y": 351.96875,
+            "width": 195,
+            "height": 105.9375,
+            "top": 351.96875,
+            "right": 379,
+            "bottom": 457.90625,
+            "left": 184
+          },
+          "overflow": false,
+          "text": "$23.3T+\n      Annualized Personal Consumption Expenditures\n      US BEA"
+        },
+        {
+          "rect": {
+            "x": 389,
+            "y": 349.96875,
+            "width": 195,
+            "height": 105.9375,
+            "top": 349.96875,
+            "right": 584,
+            "bottom": 455.90625,
+            "left": 389
+          },
+          "overflow": false,
+          "text": "\u20ac373B\n      Personal luxury goods 2026 forecast\n      Bain & Altagamma"
+        },
+        {
+          "rect": {
+            "x": 184,
+            "y": 467.90625,
+            "width": 195,
+            "height": 117.625,
+            "top": 467.90625,
+            "right": 379,
+            "bottom": 585.53125,
+            "left": 184
+          },
+          "overflow": false,
+          "text": "+8.5%\n      YoY Gen Z travel spending growth through June 2026\n      BofA Institute"
+        },
+        {
+          "rect": {
+            "x": 389,
+            "y": 467.90625,
+            "width": 195,
+            "height": 117.625,
+            "top": 467.90625,
+            "right": 584,
+            "bottom": 585.53125,
+            "left": 389
+          },
+          "overflow": false,
+          "text": "29%\n      Share of global luxury sector revenue\n      Bank of America"
+        }
+      ],
+      "overlaps": false,
+      "captionTopInDocument": 537.78125,
+      "headerHeight": 72,
+      "centerCovered": false,
+      "scene": "businesses",
+      "title": "Global businesses",
+      "active": [
+        "eu-luxury"
+      ],
+      "fonts": [
+        "loaded",
+        "loaded"
+      ],
+      "cropHeight": 1501
+    },
+    {
+      "width": 390,
+      "overflow": 0,
+      "cards": [
+        {
+          "rect": {
+            "x": 20,
+            "y": 244.1875,
+            "width": 170,
+            "height": 108.8125,
+            "top": 244.1875,
+            "right": 190,
+            "bottom": 353,
+            "left": 20
+          },
+          "overflow": false,
+          "text": "$23.3T+\n      Annualized Personal Consumption Expenditures\n      US BEA"
+        },
+        {
+          "rect": {
+            "x": 200,
+            "y": 242.1875,
+            "width": 170,
+            "height": 108.8125,
+            "top": 242.1875,
+            "right": 370,
+            "bottom": 351,
+            "left": 200
+          },
+          "overflow": false,
+          "text": "\u20ac373B\n      Personal luxury goods 2026 forecast\n      Bain & Altagamma"
+        },
+        {
+          "rect": {
+            "x": 20,
+            "y": 363,
+            "width": 170,
+            "height": 108.8125,
+            "top": 363,
+            "right": 190,
+            "bottom": 471.8125,
+            "left": 20
+          },
+          "overflow": false,
+          "text": "+8.5%\n      YoY Gen Z travel spending growth through June 2026\n      BofA Institute"
+        },
+        {
+          "rect": {
+            "x": 200,
+            "y": 363,
+            "width": 170,
+            "height": 108.8125,
+            "top": 363,
+            "right": 370,
+            "bottom": 471.8125,
+            "left": 200
+          },
+          "overflow": false,
+          "text": "29%\n      Share of global luxury sector revenue\n      Bank of America"
+        }
+      ],
+      "overlaps": false,
+      "captionTopInDocument": 536,
+      "headerHeight": 72,
+      "centerCovered": false,
+      "scene": "businesses",
+      "title": "Global businesses",
+      "active": [
+        "eu-luxury"
+      ],
+      "fonts": [
+        "loaded",
+        "loaded"
+      ],
+      "cropHeight": 1419
+    }
+  ],
+  "performance": [
+    {
+      "width": 1440,
+      "frames": 480,
+      "observedFps": 60.00025052242912,
+      "meanFrameMs": 16.666597077393583,
+      "p95FrameMs": 17,
+      "meanDrawMs": 1.0733333359162012,
+      "p95DrawMs": 1.2000000476837158,
+      "globeLayoutReads": 0,
+      "layouts": 3,
+      "styleRecalculations": 480,
+      "environment": "Headless Chrome, local desktop CPU; mobile viewport/DPR emulation, no CPU throttling"
+    },
+    {
+      "width": 768,
+      "frames": 481,
+      "observedFps": 59.99999999999999,
+      "meanFrameMs": 16.666666666666668,
+      "p95FrameMs": 16.90000009536743,
+      "meanDrawMs": 1.034927236067282,
+      "p95DrawMs": 1.2000000476837158,
+      "globeLayoutReads": 0,
+      "layouts": 4,
+      "styleRecalculations": 480,
+      "environment": "Headless Chrome, local desktop CPU; mobile viewport/DPR emulation, no CPU throttling"
+    },
+    {
+      "width": 390,
+      "frames": 481,
+      "observedFps": 60.016504538211414,
+      "meanFrameMs": 16.662083333482347,
+      "p95FrameMs": 18.200000047683716,
+      "meanDrawMs": 1.1484407478955085,
+      "p95DrawMs": 1.399999976158142,
+      "globeLayoutReads": 0,
+      "layouts": 4,
+      "styleRecalculations": 480,
+      "environment": "Headless Chrome, local desktop CPU; mobile viewport/DPR emulation, no CPU throttling"
+    }
+  ],
+  "errors": [],
+  "result": "PASS",
+  "regression": {
+    "siteTypecheck": "PASS",
+    "siteBuild": "PASS",
+    "rootTypecheck": "PASS",
+    "existingTests": {
+      "passed": 13,
+      "failed": 0
+    },
+    "buildWarning": "Existing chunks above 500 kB in unrelated brand/Three.js bundles"
+  }
+}

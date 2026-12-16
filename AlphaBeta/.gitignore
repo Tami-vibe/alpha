@@ -1,0 +1,16 @@
+/.local/
+/automotive/node_modules/
+/automotive/dist/
+/automotive/.vite/
+/evidence/
+.DS_Store
+access.txt
+.env*
+*.pem
+*.key
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.log
+

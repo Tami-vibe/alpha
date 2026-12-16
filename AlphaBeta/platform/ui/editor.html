@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Website editor · AlphaBeta</title><link rel="stylesheet" href="/brand.css"><script src="/brand.js"></script><link rel="stylesheet" href="/editor.css"><script defer src="/editor.js"></script></head>
+<body data-panel="canvas"><header>
+<div class="toolbar-project"><a href="/#workspace" class="brand" aria-label="AlphaBeta projects"><span class="greek-mark" aria-hidden="true">αβ</span></a>
+<span id="title" role="button" tabindex="0" title="Rename project"></span></div>
+<div class="viewport-tools">
+<div class="devices" role="group" aria-label="Canvas device">
+<button class="icon-button" data-width="100%" aria-label="Desktop" title="Desktop"><svg class="outline-icon desktop-icon" viewBox="0 0 30 24" aria-hidden="true"><rect x="2" y="2" width="26" height="16" rx="2"/><path d="M15 18v4m-5 0h10"/></svg></button>
+<button class="icon-button" data-width="768px" aria-label="Tablet" title="Tablet"><svg class="outline-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2" width="15" height="20" rx="2"/><path d="M10.5 19h3"/></svg></button>
+<button class="icon-button" data-width="390px" aria-label="Mobile" title="Mobile"><svg class="outline-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="2"/><path d="M11 19h2"/></svg></button></div>
+<div id="scale" role="group" aria-label="Canvas dimensions and zoom">
+<input id="canvasWidth" type="number" min="240" max="3840" aria-label="Canvas width in pixels" title="Canvas width in pixels"><span aria-hidden="true">×</span>
+<input id="canvasHeight" type="number" min="240" max="3840" aria-label="Canvas height in pixels" title="Canvas height in pixels. Clear to fit the available height.">
+<select id="zoom" aria-label="Canvas zoom"><option value="fit">Fit</option><option value=".5">50%</option><option value=".75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div>
+</div>
+<div class="toolbar-end"><span id="status" role="status"></span>
+<div class="toolbar-actions">
+<button id="draftPreview" title="Open current draft in a new tab">Preview <span aria-hidden="true">↗</span></button>
+<button class="icon-button" id="expand" aria-label="Full preview" aria-pressed="false" title="Full preview"><span class="symbol">visibility</span></button>
+<button class="icon-button night" type="button" aria-label="Switch to dark appearance" aria-pressed="false"><span class="symbol appearance-icon">dark_mode</span></button>
+<button class="icon-button" id="undo" title="Undo" aria-label="Undo"><span class="symbol">undo</span></button><button class="icon-button" id="redo" title="Redo" aria-label="Redo"><span class="symbol">redo</span></button>
+<details id="exports"><summary>Export</summary><div id="downloads"></div></details>
+<button class="icon-button" id="save" aria-label="Save" title="Save"><span class="symbol">save</span></button><button id="publish">Publish</button></div></div>
+</header>
+<nav class="mobile-nav" aria-label="Workspace panels"><button data-panel="outline">Outline</button><button data-panel="canvas" aria-pressed="true">Canvas</button><button data-panel="settings">Settings</button></nav>
+<div id="workspace">
+<aside id="outline"><h2>Pages</h2><select id="page" aria-label="Page"></select>
+<div class="outline-heading"><h2>Page Outline</h2><small id="blockCount"></small></div>
+<button id="browse" class="browse" aria-haspopup="dialog">Section library</button>
+<nav id="tree" aria-label="Page sections"></nav>
+<label for="addSectionChoice">Add section</label><select id="addSectionChoice"><option value="">Choose a section…</option></select>
+<details id="siteControls" class="tools" hidden><summary>Site controls</summary><div id="siteControlRows"></div></details>
+<details class="tools"><summary>Export settings</summary><label>Target<select id="target"><option value="hosted">Hosted site</option><option value="html">Static HTML</option></select></label><div id="exportMaps"></div></details>
+<details class="tools"><summary>Manage pages</summary><div class="row"><button id="addpage">Add page</button><button id="rename">Rename</button><button id="delpage">Remove page</button></div><div class="row"><button id="slug">Page address</button><button id="seotitle">Search title</button><button id="seodesc">Search description</button></div></details>
+<details class="tools"><summary>Revision history</summary><select id="history" aria-label="Saved revision"></select><div class="row"><button id="publishRevision">Publish selected revision</button><button id="restore">Restore revision</button><button id="original">Restore original</button></div></details>
+</aside>
+<main><div class="stage"><iframe id="canvas" title="Website canvas"></iframe></div></main>
+<aside id="settings"><label class="mode-picker">Editing mode<select id="editingMode"><option value="simple">Simple</option><option value="advanced">Advanced</option></select></label><nav class="tabs" aria-label="Properties"><button id="propsTab" aria-pressed="true">Section</button><button id="designTab" aria-pressed="false">Site design</button></nav><div id="inspector"></div><div id="theme" hidden></div></aside>
+</div>
+<div id="rowActions" popover aria-label="Section actions"></div>
+<dialog id="catalog" aria-labelledby="catalogTitle">
+<div class="catalog-head"><h2 id="catalogTitle">Section library</h2><button id="cancelChoice" aria-label="Close preview">×</button></div>
+<div class="catalog-body"><div class="catalog-list"><label>Search<input id="findSection" type="search" autocomplete="off"></label><div id="choices"></div></div>
+<div class="sample"><strong id="sampleName"></strong><div id="sampleWell"><iframe id="sampleFrame" title="Section preview" tabindex="-1"></iframe></div><p id="sampleStatus" role="status"></p></div></div>
+<div class="catalog-foot"><a class="photo-license" href="/recipe/assets/workshop-photography.txt" target="_blank" rel="noopener">Photo credits</a><button id="resetLayout">Restore original layout</button><button id="cancelBottom">Cancel</button><button id="applyChoice" disabled>Apply layout</button></div></dialog>
+<dialog id="serviceIcons" aria-labelledby="serviceIconTitle">
+<div class="catalog-head"><h2 id="serviceIconTitle">Icon</h2><button type="button" aria-label="Close icon library" id="closeIconLibrary">×</button></div>
+<label>Search icons<input id="iconSearch" type="search" autocomplete="off" placeholder="Try brakes, freni, or electric"></label>
+<div id="iconChoices"></div><a href="/credits" target="_blank" rel="noopener">Icon credits ↗</a>
+</dialog>
+<dialog id="lookCompare" aria-label="Compare Hero looks"><form method="dialog"><button aria-label="Close comparison">×</button></form><div id="lookOptions"></div></dialog>
+<dialog id="partnerLogo" aria-labelledby="logoTitle">
+<h2 id="logoTitle">Partner logo</h2>
+<label>Direct image link<input id="logoLink" type="url" maxlength="4096" placeholder="https://" aria-describedby="logoHosts"></label>
+<small id="logoHosts">PNG or JPEG from raw.githubusercontent.com or upload.wikimedia.org.</small>
+<button id="logoFetch">Preview link</button>
+<label>Upload a logo · SVG or browser-supported image<input id="logoFile" type="file" accept="image/*,.svg"></label>
+<small>Up to 8 MiB and 12 megapixels. Logos are saved as transparent-capable still PNGs.</small>
+<div class="logo-previews" id="logoPreviews" hidden><img alt="Logo on a light background"><img alt="Logo on a dark background"></div>
+<label id="logoCleanup" hidden><input id="logoClean" type="checkbox"> Remove solid background</label>
+<p id="logoMessage" role="status"></p>
+<div class="row"><button id="logoCancel">Cancel</button><button id="logoUse" disabled>Use logo</button></div>
+</dialog>
+<dialog id="dialog"><form method="dialog"><label id="question" for="answer"></label><input id="answer" maxlength="80" required><div class="row"><button value="cancel" formnovalidate>Cancel</button><button value="ok">Apply</button></div></form></dialog>
+</body></html>

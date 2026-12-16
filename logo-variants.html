@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Alpha Digital — Logo Identity Variants</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Geist+Mono&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#111;color:#fff;font-family:system-ui,sans-serif;min-height:100vh}
+  h1{text-align:center;padding:40px 0 10px;font-size:1.6rem;font-weight:300;letter-spacing:0.1em;text-transform:uppercase}
+  .subtitle{text-align:center;font-size:0.85rem;opacity:0.5;margin-bottom:40px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;max-width:1200px;margin:0 auto;padding:0 20px 60px}
+  .card{border-radius:16px;overflow:hidden;position:relative}
+  .card-label{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;opacity:0.7;z-index:2}
+  .card svg{display:block;width:100%;height:auto}
+
+  /* individual card backgrounds */
+  .card-light{background:#f5f2ed}
+  .card-light .card-label{color:#333}
+  .card-crystal{background:linear-gradient(135deg,#0a0a1a,#1a0a2e,#0a1a2e)}
+  .card-neon{background:#0a0a0a}
+  .card-gold{background:#1a1510}
+  .card-mono{background:#fff}
+  .card-mono .card-label{color:#000}
+  .card-blueprint{background:#0d1b2a}
+
+  @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:500px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<h1>Alpha Digital Company</h1>
+<p class="subtitle">Logo Identity — 6 Variants with Live Binary Sequence</p>
+
+<div class="grid">
+
+  <!-- 1. LIGHT -->
+  <div class="card card-light">
+    <svg id="v-light" viewBox="-10 -10 472 542" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="card-label">Light</div>
+  </div>
+
+  <!-- 2. CRYSTAL / RAINBOW -->
+  <div class="card card-crystal">
+    <svg id="v-crystal" viewBox="-10 -10 472 542" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="card-label">Crystal</div>
+  </div>
+
+  <!-- 3. NEON -->
+  <div class="card card-neon">
+    <svg id="v-neon" viewBox="-10 -10 472 542" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="card-label">Neon</div>
+  </div>
+
+  <!-- 4. GOLD -->
+  <div class="card card-gold">
+    <svg id="v-gold" viewBox="-10 -10 472 542" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="card-label">Gold</div>
+  </div>
+
+  <!-- 5. MONO -->
+  <div class="card card-mono">
+    <svg id="v-mono" viewBox="-10 -10 472 542" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="card-label">Mono</div>
+  </div>
+
+  <!-- 6. BLUEPRINT -->
+  <div class="card card-blueprint">
+    <svg id="v-blueprint" viewBox="-10 -10 472 542" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="card-label">Blueprint</div>
+  </div>
+
+</div>
+
+<script>
+// ── Logo path data ──
+const LOGO_OUTER = "M56.01,137.89c-3.43,1.07 -7.06,1.63 -10.85,1.63c-20.52,0 -37.16,-16.64 -37.16,-37.16c0,-20.52 16.64,-37.16 37.04,-37.2c20.52,0 37.16,16.64 37.16,37.16c0,6.34 -1.59,12.33 -4.39,17.56l65.63,35.69v-36.2c-1.15,0.16 -2.67,0.23 -3.87,0.23c-15.77,0 -28.58,-12.81 -28.58,-28.58c0,-15.76 12.81,-28.58 28.58,-28.58c15.76,0 28.58,12.81 28.58,28.58c0,7.82 -3.15,14.93 -8.26,20.08l24.99,25.51l26.34,-57.32c-13.17,-5.7 -22.43,-18.84 -22.43,-34.13c0,-20.52 16.64,-37.16 37.16,-37.16c0.03,0 0.06,0 0.09,0c0,0 0,0 0.01,0c0,0 0,0 0.01,0c0.03,0 0.06,0 0.09,0c20.52,0 37.16,16.64 37.16,37.16c0,15.29 -9.26,28.43 -22.43,34.13l26.34,57.32l24.99,-25.51c-5.11,-5.15 -8.26,-12.26 -8.26,-20.08c0,-15.77 12.82,-28.58 28.58,-28.58c15.77,0 28.58,12.82 28.58,28.58c0,15.77 -12.81,28.58 -28.58,28.58c-1.2,0 -2.72,-0.07 -3.87,-0.23v36.2l65.63,-35.69c-2.8,-5.23 -4.39,-11.22 -4.39,-17.56c0,-20.52 16.64,-37.16 37.16,-37.16c20.4,0.04 37.04,16.68 37.04,37.2c0,20.52 -16.64,37.16 -37.16,37.16c-3.79,0 -7.42,-0.56 -10.85,-1.63l-18.24,59.26h43.03l-11.97,31.91h0.04c0,0 -53.1,143.08 -65.95,158.45c-10.3,12.3 -24.63,27.95 -39.64,43.87l-22.59,23.63c-27.27,28.19 -53,59.69 -54.71,58.62c0,0 0,0 -0.01,0c0,0 0,0 -0.01,0c-1.71,1.07 -27.44,-30.43 -54.71,-58.62l-22.59,-23.63c-15.01,-15.92 -29.34,-31.57 -39.64,-43.87c-12.85,-15.37 -65.95,-158.45 -65.95,-158.45h0.04l-11.97,-31.91h43.03z";
+const HEART = "M226.03,328.65c0,-25.99 -16.16,-48.1 -39,-57.01c-6.86,-2.71 -14.33,-4.23 -22.19,-4.23c-33.81,0 -61.24,27.42 -61.24,61.24c0,7.86 1.55,15.33 4.23,22.23c0.19,0.55 0.35,1.11 0.59,1.67c6.18,14.61 117.61,125.27 117.61,125.27c0,0 0,0 0.02,-0.02c0.02,0.02 0.02,0.02 0.02,0.02c0,0 111.43,-110.66 117.61,-125.27c0.24,-0.56 0.4,-1.12 0.59,-1.67c2.68,-6.9 4.23,-14.37 4.23,-22.23c0,-33.82 -27.43,-61.24 -61.24,-61.24c-7.86,0 -15.33,1.52 -22.19,4.23c-22.84,8.91 -39,31.02 -39,57.01c0,-0.53 -0.01,-1.06 -0.02,-1.58c-0.01,0.52 -0.02,1.05 -0.02,1.58z";
+
+// ── Binary data ──
+const NAME = "Alpha Digital Company";
+const BYTES = [...NAME].map(c => c.charCodeAt(0).toString(2).padStart(8,"0"));
+const BITS = BYTES.join("");
+const STREAM = BYTES.join(" ") + " ";
+
+// ── Field config (matches the real logo) ──
+const FIELD = { cols:8, cell:36.5, x:80, y:206.5, h:51 };
+const DIGIT = { size:68, stretch:1.2, baseline:246 };
+
+// ── Variant definitions ──
+const variants = [
+  {
+    id: "v-light",
+    fill: "#222",
+    maskFill: "#222",
+    digitFill: "#fff",
+    digitActiveFill: "#222",
+    bgFill: "#222",
+    mode: "field"
+  },
+  {
+    id: "v-crystal",
+    fill: "url(#grad-crystal)",
+    maskFill: "url(#grad-crystal)",
+    digitFill: "#fff",
+    digitActiveFill: "#fff",
+    bgFill: "url(#grad-crystal)",
+    mode: "feed",
+    defs: `
+      <linearGradient id="grad-crystal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ff3366"/>
+        <stop offset="20%" stop-color="#ff6633"/>
+        <stop offset="40%" stop-color="#ffcc33"/>
+        <stop offset="60%" stop-color="#33ff99"/>
+        <stop offset="80%" stop-color="#3366ff"/>
+        <stop offset="100%" stop-color="#cc33ff"/>
+      </linearGradient>
+      <linearGradient id="grad-crystal-feed" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+        <stop offset="15%" stop-color="#000" stop-opacity="1"/>
+        <stop offset="85%" stop-color="#000" stop-opacity="1"/>
+        <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+      </linearGradient>
+    `
+  },
+  {
+    id: "v-neon",
+    fill: "none",
+    stroke: "#ff0040",
+    strokeWidth: 2,
+    maskFill: "none",
+    maskStroke: "#ff0040",
+    digitFill: "#fff",
+    digitActiveFill: "#ff0040",
+    bgFill: "#ff0040",
+    mode: "field",
+    glow: true,
+    defs: `
+      <filter id="neon-glow">
+        <feGaussianBlur stdDeviation="4" result="blur"/>
+        <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+      </filter>
+    `
+  },
+  {
+    id: "v-gold",
+    fill: "url(#grad-gold)",
+    maskFill: "url(#grad-gold)",
+    digitFill: "#fff",
+    digitActiveFill: "#1a1510",
+    bgFill: "url(#grad-gold)",
+    mode: "field",
+    defs: `
+      <linearGradient id="grad-gold" x1="0" y1="0" x2="0.3" y2="1">
+        <stop offset="0%" stop-color="#d4a43a"/>
+        <stop offset="30%" stop-color="#f5d77a"/>
+        <stop offset="50%" stop-color="#fff1c1"/>
+        <stop offset="70%" stop-color="#d4a43a"/>
+        <stop offset="100%" stop-color="#a07828"/>
+      </linearGradient>
+    `
+  },
+  {
+    id: "v-mono",
+    fill: "#000",
+    maskFill: "#000",
+    digitFill: "#fff",
+    digitActiveFill: "#000",
+    bgFill: "#000",
+    mode: "field"
+  },
+  {
+    id: "v-blueprint",
+    fill: "none",
+    stroke: "#4a9eff",
+    strokeWidth: 1.5,
+    maskFill: "none",
+    maskStroke: "#4a9eff",
+    digitFill: "#fff",
+    digitActiveFill: "#4a9eff",
+    bgFill: "#4a9eff",
+    mode: "feed",
+    defs: `
+      <linearGradient id="grad-bp-feed" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+        <stop offset="15%" stop-color="#000" stop-opacity="1"/>
+        <stop offset="85%" stop-color="#000" stop-opacity="1"/>
+        <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+      </linearGradient>
+    `
+  }
+];
+
+// ── Build each variant ──
+variants.forEach(v => {
+  const svg = document.getElementById(v.id);
+  const ns = "http://www.w3.org/2000/svg";
+  const mid = v.id.replace("v-","");
+
+  // Defs
+  const defs = document.createElementNS(ns, "defs");
+
+  // Mask for the binary knockout
+  const mask = document.createElementNS(ns, "mask");
+  mask.id = `mask-${mid}`;
+  const maskRect = document.createElementNS(ns, "rect");
+  maskRect.setAttribute("width","452"); maskRect.setAttribute("height","522");
+  maskRect.setAttribute("fill","white");
+  mask.appendChild(maskRect);
+
+  // Bits group inside mask
+  const bitsG = document.createElementNS(ns, "g");
+  bitsG.setAttribute("style","font-family:'Geist Mono',monospace");
+
+  if (v.mode === "feed") {
+    // Feed: scrolling text
+    const feedG = document.createElementNS(ns, "g");
+    const cy = FIELD.y + FIELD.h / 2;
+    feedG.setAttribute("transform",`translate(0 ${cy}) scale(1 ${DIGIT.stretch}) translate(0 ${-cy})`);
+    const txt = document.createElementNS(ns, "text");
+    txt.setAttribute("x", String(FIELD.x));
+    txt.setAttribute("y", String(cy));
+    txt.setAttribute("dominant-baseline","central");
+    txt.setAttribute("fill","#000");
+    txt.setAttribute("font-size", String(DIGIT.size));
+    txt.setAttribute("letter-spacing","-1");
+    txt.textContent = (STREAM + STREAM + STREAM);
+    txt.dataset.feed = mid;
+    feedG.appendChild(txt);
+
+    // fade gradient mask
+    const fadeMask = document.createElementNS(ns, "mask");
+    fadeMask.id = `fade-${mid}`;
+    const fadeRect = document.createElementNS(ns, "rect");
+    fadeRect.setAttribute("x",String(FIELD.x)); fadeRect.setAttribute("y",String(FIELD.y));
+    fadeRect.setAttribute("width",String(FIELD.cell * FIELD.cols)); fadeRect.setAttribute("height",String(FIELD.h));
+    const fadeGradId = mid === "crystal" ? "grad-crystal-feed" : mid === "blueprint" ? "grad-bp-feed" : `grad-feed-${mid}`;
+    if (!v.defs || !v.defs.includes(fadeGradId)) {
+      const lg = document.createElementNS(ns,"linearGradient");
+      lg.id = fadeGradId; lg.setAttribute("x1","0"); lg.setAttribute("y1","0"); lg.setAttribute("x2","1"); lg.setAttribute("y2","0");
+      [["0%","0"],["15%","1"],["85%","1"],["100%","0"]].forEach(([o,a])=>{
+        const s = document.createElementNS(ns,"stop");
+        s.setAttribute("offset",o); s.setAttribute("stop-color","#000"); s.setAttribute("stop-opacity",a);
+        lg.appendChild(s);
+      });
+      defs.appendChild(lg);
+    }
+    fadeRect.setAttribute("fill",`url(#${fadeGradId})`);
+    fadeMask.appendChild(fadeRect);
+    defs.appendChild(fadeMask);
+    feedG.setAttribute("mask",`url(#${fadeMask.id})`);
+    bitsG.appendChild(feedG);
+  } else {
+    // Field: 8 cells
+    for (let i = 0; i < FIELD.cols; i++) {
+      const x = FIELD.x + i * FIELD.cell;
+      const g = document.createElementNS(ns, "g");
+      g.dataset.col = String(i);
+      g.dataset.variant = mid;
+
+      const r = document.createElementNS(ns, "rect");
+      r.setAttribute("x", String(x)); r.setAttribute("y", String(FIELD.y));
+      r.setAttribute("width", String(FIELD.cell + 0.3)); r.setAttribute("height", String(FIELD.h));
+      r.setAttribute("fill","#000"); r.setAttribute("fill-opacity","0");
+      g.appendChild(r);
+
+      const t = document.createElementNS(ns, "text");
+      t.setAttribute("x", String(x + FIELD.cell / 2));
+      t.setAttribute("y", String(DIGIT.baseline));
+      t.setAttribute("dominant-baseline","central");
+      t.setAttribute("text-anchor","middle");
+      t.setAttribute("fill","#000");
+      t.setAttribute("font-size", String(DIGIT.size));
+      t.setAttribute("transform",`translate(0 ${DIGIT.baseline}) scale(1 ${DIGIT.stretch}) translate(0 ${-DIGIT.baseline})`);
+      t.textContent = "0";
+      g.appendChild(t);
+
+      bitsG.appendChild(g);
+    }
+  }
+
+  mask.appendChild(bitsG);
+  defs.appendChild(mask);
+
+  // Extra defs
+  if (v.defs) defs.innerHTML += v.defs;
+
+  // Alpha filter for seams
+  const filter = document.createElementNS(ns, "filter");
+  filter.id = `solid-${mid}`;
+  filter.innerHTML = `<feComponentTransfer><feFuncA type="linear" slope="3"/></feComponentTransfer>`;
+  defs.appendChild(filter);
+
+  svg.appendChild(defs);
+
+  // Main group
+  const mainG = document.createElementNS(ns, "g");
+  if (v.glow) mainG.setAttribute("filter","url(#neon-glow)");
+
+  // Logo shape with mask
+  const shape = document.createElementNS(ns, "path");
+  shape.setAttribute("d", LOGO_OUTER + HEART);
+  shape.setAttribute("fill-rule","evenodd");
+  shape.setAttribute("fill", v.fill);
+  if (v.stroke) { shape.setAttribute("stroke", v.stroke); shape.setAttribute("stroke-width", String(v.strokeWidth)); }
+  shape.setAttribute("mask", `url(#mask-${mid})`);
+  mainG.appendChild(shape);
+
+  svg.appendChild(mainG);
+});
+
+// ── Animate ──
+let pos = 0;
+let lastTime = 0;
+
+function animate(t) {
+  const dt = lastTime ? (t - lastTime) / 1000 : 0;
+  lastTime = t;
+  pos += dt * 0.11 * 255; // same speed as the real logo
+
+  // Field cells
+  document.querySelectorAll("[data-col][data-variant]").forEach(g => {
+    const col = +g.dataset.col;
+    const mid = g.dataset.variant;
+    const time = t / 1000;
+    const ripple = Math.round(2.2 * Math.sin(col * 0.55 - time * 2.4));
+    const idx = (Math.floor(pos / 40) + col + ripple + BITS.length * 100) % BITS.length;
+    const val = BITS[idx];
+
+    const rect = g.firstElementChild;
+    const txt = g.lastElementChild;
+    rect.setAttribute("fill-opacity", val === "1" ? "1" : "0");
+    txt.textContent = val;
+    txt.setAttribute("fill", val === "1" ? "#fff" : "#000");
+  });
+
+  // Feed texts
+  document.querySelectorAll("[data-feed]").forEach(txt => {
+    const px = -(pos % (STREAM.length * 40));
+    txt.setAttribute("x", String(FIELD.x + px * 0.1));
+  });
+
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+</script>
+
+</body>
+</html>

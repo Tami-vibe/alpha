@@ -1,0 +1,24 @@
+.market{min-height:100svh;display:flex;flex-direction:column;background:#fafafa;color:#181a20;font-family:system-ui,sans-serif}
+.market header,.market footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem clamp(1rem,5vw,5rem);background:transparent;color:inherit}
+.market header .brand{font:650 20px/1.1 system-ui;letter-spacing:-.045em}
+.market header>a:last-child,.market footer a{font-size:.95rem;color:#41454d;text-decoration:none}
+.market a:hover{text-decoration:underline}
+.market main{flex:1;display:grid;align-items:center;padding:clamp(2rem,8vh,6rem) 1.25rem}
+.market main>section,.market article{width:min(100%,680px);margin:auto}
+.market h1{font-size:clamp(2.75rem,5.7vw,5.4rem);letter-spacing:-.062em;line-height:1.02;margin:0 0 2rem;font-weight:610}
+.market .composer h1{text-align:center}
+.market .composer form{background:white;border:1px solid #b9bec7;border-radius:19px;padding:1.2rem;box-shadow:0 5px 20px #1420320a}
+.market .composer form:focus-within{border-color:#546c99}
+.market label{font-weight:600;font-size:1rem}
+.market textarea{display:block;resize:vertical;width:100%;min-height:5rem;background:white;color:#181a20;margin:.45rem 0;font-size:1.15rem;line-height:1.5;border:0}
+.market textarea[hidden]{display:none}
+.market form div,.market footer nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.market form div>span,.market .composer p{font-size:.94rem;color:#555b65}
+.market form button{border:0;color:white;background:#212429;border-radius:10px;font-weight:600;padding:.65rem 1rem}
+.market .composer p{text-align:center}
+.market article{line-height:1.65;font-size:1.12rem}
+.market article h1{font-size:clamp(2.4rem,5vw,3.6rem)}
+.market article h2{font-size:1.3rem;margin:2rem 0 .25rem}
+.market pre{white-space:pre-wrap;font:inherit;font-size:.94rem}
+.market footer{flex-wrap:wrap;border-top:1px solid #dddfe4}
+.market .skip{position:absolute;left:-9999px}.market .skip:focus{left:1rem;top:1rem;background:white}

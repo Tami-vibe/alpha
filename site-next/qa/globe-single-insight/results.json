@@ -1,0 +1,134 @@
+[
+  {
+    "width": 1440,
+    "phases": [
+      "consumers:rotating",
+      "consumers:hub",
+      "consumers:route",
+      "consumers:insight",
+      "businesses:rotating",
+      "businesses:hub",
+      "businesses:route",
+      "businesses:insight",
+      "data:rotating",
+      "data:hub",
+      "data:route",
+      "data:insight",
+      "economy:rotating",
+      "economy:hub",
+      "economy:route",
+      "economy:insight",
+      "consumers:rotating"
+    ],
+    "cards": [
+      {
+        "scene": "consumers",
+        "phase": "insight",
+        "hub": "ny",
+        "active": [
+          "us-pce"
+        ],
+        "accessible": 1,
+        "overflow": 0
+      },
+      {
+        "scene": "businesses",
+        "phase": "insight",
+        "hub": "ml",
+        "active": [
+          "eu-luxury"
+        ],
+        "accessible": 1,
+        "overflow": 0
+      },
+      {
+        "scene": "data",
+        "phase": "insight",
+        "hub": "sg",
+        "active": [
+          "china-luxury"
+        ],
+        "accessible": 1,
+        "overflow": 0
+      },
+      {
+        "scene": "economy",
+        "phase": "insight",
+        "hub": "sf",
+        "active": [
+          "genz-travel"
+        ],
+        "accessible": 1,
+        "overflow": 0
+      }
+    ],
+    "reducedMotionCards": 1,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "phases": [
+      "consumers:rotating",
+      "consumers:hub",
+      "consumers:route",
+      "consumers:insight",
+      "businesses:rotating",
+      "businesses:hub",
+      "businesses:route",
+      "businesses:insight",
+      "data:rotating",
+      "data:hub",
+      "data:route",
+      "data:insight",
+      "economy:rotating",
+      "economy:hub",
+      "economy:route",
+      "economy:insight",
+      "consumers:rotating"
+    ],
+    "cards": [
+      {
+        "scene": "consumers",
+        "phase": "insight",
+        "hub": "ny",
+        "active": [
+          "us-pce"
+        ],
+        "accessible": 1,
+        "overflow": 0
+      },
+      {
+        "scene": "businesses",
+        "phase": "insight",
+        "hub": "ml",
+        "active": [
+          "eu-luxury"
+        ],
+        "accessible": 1,
+        "overflow": 0
+      },
+      {
+        "scene": "data",
+        "phase": "insight",
+        "hub": "sg",
+        "active": [
+          "china-luxury"
+        ],
+        "accessible": 1,
+        "overflow": 0
+      },
+      {
+        "scene": "economy",
+        "phase": "insight",
+        "hub": "sf",
+        "active": [
+          "genz-travel"
+        ],
+        "accessible": 1,
+        "overflow": 0
+      }
+    ],
+    "reducedMotionCards": 1,
+    "errors": []
+  }
+]

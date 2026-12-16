@@ -1,0 +1,621 @@
+{
+  "schemaVersion": 1,
+  "recipe": {
+    "id": "auto/repair/alpha",
+    "version": 1
+  },
+  "renderer": {
+    "id": "figma-make/alpha",
+    "version": 1
+  },
+  "theme": {
+    "color-ink": "#2E343F",
+    "color-bg": "#F1F1F1",
+    "color-surface": "#FFFFFF",
+    "color-accent": "#2F59ED",
+    "color-alert": "#DF3146",
+    "color-muted": "#6D7589",
+    "color-border": "#D9DBE0",
+    "font-display": "'Outfit', sans-serif",
+    "font-body": "'Roboto', sans-serif"
+  },
+  "pages": [
+    {
+      "slug": "home",
+      "sections": [
+        {
+          "id": "home-hero",
+          "type": "hero",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {
+            "title": "La tua auto\nin mani sicure.",
+            "eyebrow": "Officina a Chiavari"
+          },
+          "media": [
+            {
+              "asset": "lobby-officina.jpg",
+              "caption": "Sul ponte.",
+              "id": "lobby"
+            },
+            {
+              "asset": "in-officina-rossi.jpg",
+              "caption": "In officina.",
+              "id": "workshop"
+            },
+            {
+              "asset": "revisione-auto-01.jpg",
+              "caption": "Di nuovo in strada.",
+              "id": "road"
+            }
+          ],
+          "behaviors": [
+            "carousel",
+            "scroll-to-reviews"
+          ]
+        },
+        {
+          "id": "home-hours",
+          "type": "hours",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "call"
+          ]
+        },
+        {
+          "id": "home-services",
+          "type": "services",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {
+            "title": "I nostri servizi"
+          },
+          "media": [],
+          "behaviors": [
+            "service-detail"
+          ]
+        },
+        {
+          "id": "home-process",
+          "type": "process",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": []
+        },
+        {
+          "id": "home-gallery",
+          "type": "gallery",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [
+            {
+              "asset": "revisione-auto-01.jpg",
+              "caption": "Officina — ponte sollevatore con veicolo in lavorazione"
+            },
+            {
+              "asset": "in-officina-rossi.jpg",
+              "caption": "Officina Meccanica Rossi — accettazione cliente"
+            },
+            {
+              "asset": "lobby-officina.jpg",
+              "caption": "Sala attesa con vista sulla zona lavori"
+            },
+            {
+              "asset": "controllo-freni-01.jpg",
+              "caption": "Sostituzione pastiglie freno su ponte sollevatore"
+            },
+            {
+              "asset": "cambio-gomme.jpg",
+              "caption": "Cambio pneumatici con macchina smontagomme"
+            },
+            {
+              "asset": "diagnosi-1.jpg",
+              "caption": "Diagnosi elettronica su auto sportiva"
+            },
+            {
+              "asset": "controllo-auto-officina.jpg",
+              "caption": "Due meccanici al lavoro sul motore"
+            },
+            {
+              "asset": "controllo-climatizzatore-1.jpg",
+              "caption": "Ricarica gas climatizzatore auto"
+            },
+            {
+              "asset": "controllo-impianto-elettrico-01.jpg",
+              "caption": "Controllo impianto elettrico con multimetro"
+            },
+            {
+              "asset": "cambio-filtro.jpg",
+              "caption": "Sostituzione filtro aria motore"
+            },
+            {
+              "asset": "diagnosi-auto-2.jpg",
+              "caption": "Diagnosi avanzata su supercar con laptop"
+            },
+            {
+              "asset": "controllo-impianto-elettrico-02.jpg",
+              "caption": "Lavori su pacco batteria veicolo elettrico"
+            }
+          ],
+          "behaviors": [
+            "gallery"
+          ]
+        },
+        {
+          "id": "home-map",
+          "type": "map",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "leaflet",
+            "directions"
+          ]
+        },
+        {
+          "id": "home-area",
+          "type": "area",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "comune-detail"
+          ]
+        },
+        {
+          "id": "home-faq",
+          "type": "faq",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "accordion"
+          ]
+        },
+        {
+          "id": "home-reviews",
+          "type": "reviews",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "reviews"
+          ]
+        },
+        {
+          "id": "home-booking",
+          "type": "booking",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "navigate",
+            "estimate"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "services",
+      "sections": [
+        {
+          "id": "services-services",
+          "type": "services",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "service-detail"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "service-detail",
+      "sections": [
+        {
+          "id": "service-detail-service-detail",
+          "type": "service-detail",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "estimate",
+            "call"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "estimate",
+      "sections": [
+        {
+          "id": "estimate-estimate",
+          "type": "estimate",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "lead-intent"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "insurance",
+      "sections": [
+        {
+          "id": "insurance-insurance",
+          "type": "insurance",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": []
+        }
+      ]
+    },
+    {
+      "slug": "gallery",
+      "sections": [
+        {
+          "id": "gallery-gallery",
+          "type": "gallery",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "gallery"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "about",
+      "sections": [
+        {
+          "id": "about-about",
+          "type": "about",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": []
+        }
+      ]
+    },
+    {
+      "slug": "reviews",
+      "sections": [
+        {
+          "id": "reviews-reviews",
+          "type": "reviews",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "reviews"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "faq",
+      "sections": [
+        {
+          "id": "faq-faq",
+          "type": "faq",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "accordion"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "area",
+      "sections": [
+        {
+          "id": "area-area",
+          "type": "area",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "comune-detail"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "comune-detail",
+      "sections": [
+        {
+          "id": "comune-detail-comune-detail",
+          "type": "comune-detail",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": []
+        }
+      ]
+    },
+    {
+      "slug": "contact",
+      "sections": [
+        {
+          "id": "contact-contact",
+          "type": "contact",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": [
+            "lead-draft",
+            "estimate"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "legal",
+      "sections": [
+        {
+          "id": "legal-legal",
+          "type": "legal",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": []
+        }
+      ]
+    },
+    {
+      "slug": "stock",
+      "sections": [
+        {
+          "id": "stock-stock",
+          "type": "stock",
+          "variant": "original",
+          "layout": {
+            "mode": "original"
+          },
+          "content": {},
+          "media": [],
+          "behaviors": []
+        }
+      ]
+    }
+  ],
+  "data": {
+    "shop": {
+      "name": "AutoRepair",
+      "legalName": "AutoRepair",
+      "tagline": "L'officina meccanica di fiducia a Chiavari",
+      "city": "Chiavari",
+      "address": "Via della Stazione 14",
+      "cap": "00000",
+      "province": "GE",
+      "phone": "+390185320110",
+      "phoneDisplay": "0185 320 110",
+      "email": "info@autorepair.it",
+      "piva": "IT01122334455",
+      "lat": 44.3174,
+      "lng": 9.3236,
+      "googleRating": "",
+      "googleReviewCount": "",
+      "gbpUrl": "https://www.google.com/maps/search/?api=1&query=AutoRepair%20Chiavari",
+      "appStoreUrl": "",
+      "playStoreUrl": "",
+      "appleMapsUrl": "https://maps.apple.com/?q=AutoRepair%20Chiavari&ll=44.3174,9.3236",
+      "googleMapsUrl": "https://www.google.com/maps/dir/?api=1&destination=44.3174,9.3236",
+      "hours": [
+        {
+          "day": "Lunedì – Venerdì",
+          "open": "08:00",
+          "close": "18:30",
+          "closed": false
+        },
+        {
+          "day": "Sabato",
+          "open": "08:00",
+          "close": "12:30",
+          "closed": false
+        }
+      ]
+    },
+    "services": [
+      {
+        "img": "controllo-auto-officina.jpg",
+        "id": "tagliando",
+        "name": "Tagliando",
+        "short": "Manutenzione programmata",
+        "description": "Manutenzione programmata per mantenere la tua auto sicura, efficiente e nel pieno delle prestazioni."
+      },
+      {
+        "img": "controllo-freni-01.jpg",
+        "id": "freni",
+        "name": "Freni",
+        "short": "Pastiglie, dischi, liquido",
+        "description": "Freni e liquido."
+      },
+      {
+        "img": "cambio-gomme.jpg",
+        "id": "gomme",
+        "name": "Gomme",
+        "short": "Montaggio e bilanciatura",
+        "description": "Gomme e bilanciatura."
+      },
+      {
+        "img": "diagnosi-1.jpg",
+        "id": "diagnosi",
+        "name": "Diagnosi",
+        "short": "Lettura centralina",
+        "description": "Diagnosi elettronica."
+      },
+      {
+        "img": "revisione-auto-01.jpg",
+        "id": "revisione",
+        "name": "Revisione",
+        "short": "Preparazione e accompagnamento",
+        "description": "Preparazione revisione."
+      },
+      {
+        "img": "controllo-climatizzatore-1.jpg",
+        "id": "clima",
+        "name": "Climatizzatore",
+        "short": "Ricarica e sanificazione",
+        "description": "Clima e sanificazione."
+      },
+      {
+        "img": "controllo-impianto-elettrico-01.jpg",
+        "id": "elettrico",
+        "name": "Impianto Elettrico",
+        "short": "Riparazione e diagnosi",
+        "description": "Impianto elettrico."
+      },
+      {
+        "img": "atelier-oil.jpg",
+        "id": "olio",
+        "name": "Cambio Olio",
+        "short": "Olio motore certificato",
+        "description": "Cambio olio."
+      }
+    ],
+    "areas": [
+      "Chiavari",
+      "Lavagna",
+      "Sestri Levante"
+    ],
+    "faq": [
+      {
+        "q": "Accettate auto di tutte le marche?",
+        "a": "Sì, lavoriamo su tutte le marche e modelli."
+      },
+      {
+        "q": "Il preventivo è gratuito?",
+        "a": "Sì, il preventivo è sempre gratuito e senza impegno."
+      },
+      {
+        "q": "Come si prenota?",
+        "a": "Puoi usare il modulo di preventivo oppure contattare telefonicamente l’officina."
+      },
+      {
+        "q": "Siete aperti il sabato?",
+        "a": "Controllate gli orari in homepage."
+      },
+      {
+        "q": "Usate ricambi originali?",
+        "a": "Originali o equivalenti omologati, sempre documentati."
+      }
+    ]
+  },
+  "sharedSections": [
+    {
+      "id": "site-header",
+      "type": "header",
+      "variant": "original",
+      "layout": {
+        "mode": "original"
+      },
+      "content": {},
+      "media": [],
+      "behaviors": [
+        "navigation",
+        "call"
+      ]
+    },
+    {
+      "id": "site-footer",
+      "type": "footer",
+      "variant": "original",
+      "layout": {
+        "mode": "original"
+      },
+      "content": {},
+      "media": [],
+      "behaviors": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "cookie-consent",
+      "type": "consent",
+      "variant": "original",
+      "layout": {
+        "mode": "original"
+      },
+      "content": {},
+      "media": [],
+      "behaviors": [
+        "local-consent"
+      ]
+    }
+  ]
+}

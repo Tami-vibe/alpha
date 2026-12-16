@@ -1,0 +1,100 @@
+# Automotive edition 2 photography
+
+The photographs illustrate types of work. They do not depict the featured business.
+
+## atelier-meter.jpg
+
+Auto mechanic checking old car battery voltage.jpg
+Creator: Shixart1985
+Source: https://commons.wikimedia.org/wiki/File:Auto_mechanic_checking_old_car_battery_voltage.jpg
+License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Changes: resized and JPEG-compressed. Any crop in the layout retains the original photo license.
+
+## atelier-bench.jpg
+
+Man on grinding machine in car workshop.jpg
+Creator: Shixart1985
+Source: https://commons.wikimedia.org/wiki/File:Man_on_grinding_machine_in_car_workshop.jpg
+License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Changes: resized and JPEG-compressed. Any crop in the layout retains the original photo license.
+
+## atelier-brakes.jpg
+
+Brake disc polishing.jpg
+Creator: Neodarkshadow
+Source: https://commons.wikimedia.org/wiki/File:Brake_disc_polishing.jpg
+License: CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0
+Changes: resized and JPEG-compressed. Any crop in the layout retains the original photo license.
+
+## atelier-tyres.jpg
+
+Tire Shop.jpg
+Creator: Allen Drebert
+Source: https://commons.wikimedia.org/wiki/File:Tire_Shop.jpg
+License: Public domain 
+Changes: resized and JPEG-compressed. Any crop in the layout retains the original photo license.
+
+## atelier-engine.jpg
+
+Jaguar XJ (X300) engine bay toolbox.jpg
+Creator: Magnus Bäck
+Source: https://commons.wikimedia.org/wiki/File:Jaguar_XJ_(X300)_engine_bay_toolbox.jpg
+License: Public domain 
+Changes: resized and JPEG-compressed. Any crop in the layout retains the original photo license.
+
+workshop-meter.mp4 is a four-second animated crop of atelier-meter.jpg, under the same CC BY 2.0 license and attribution.
+
+## atelier-lift.jpg
+
+Old car raised on car lift for diagnostics in workshop.jpg
+Creator: Shixart1985
+Source: https://commons.wikimedia.org/wiki/File:Old_car_raised_on_car_lift_for_diagnostics_in_workshop.jpg
+License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Changes: resized and JPEG-compressed. Layout crops retain the source license.
+
+## atelier-vent.jpg
+
+Car dashboard controls show settings for air conditioning lighting and other features.jpg
+Creator: Shixart1985
+Source: https://commons.wikimedia.org/wiki/File:Car_dashboard_controls_show_settings_for_air_conditioning_lighting_and_other_features.jpg
+License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Changes: resized and JPEG-compressed. Layout crops retain the source license.
+
+## atelier-alignment.jpg
+
+Wheel alignment on a Ford Focus 1.jpg
+Creator: Photograph by Mike Peel (www.mikepeel.net).
+Source: https://commons.wikimedia.org/wiki/File:Wheel_alignment_on_a_Ford_Focus_1.jpg
+License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+Changes: resized and JPEG-compressed. Layout crops retain the source license.
+
+## atelier-oil.jpg
+
+Pouring engine oil to motor.jpg
+Creator: Santeri Viinamäki
+Source: https://commons.wikimedia.org/wiki/File:Pouring_engine_oil_to_motor.jpg
+License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+Changes: resized and JPEG-compressed. Layout crops retain the source license.
+
+## atelier-bay.jpg
+
+LADA Vesta Sport, Wheel alignment.jpg
+Creator: Dmitry Racer
+Source: https://commons.wikimedia.org/wiki/File:LADA_Vesta_Sport,_Wheel_alignment.jpg
+License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+Changes: resized and JPEG-compressed. Layout crops retain the source license.
+
+## atelier-sockets.jpg
+
+Socket wrench and sockets.JPG
+Creator: Kae
+Source: https://commons.wikimedia.org/wiki/File:Socket_wrench_and_sockets.JPG
+License: CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0
+Changes: resized and JPEG-compressed. Layout crops retain the source license.
+
+## Panorama sample photography
+
+panorama-coast.jpg, panorama-consultation.jpg and panorama-lift.jpg use the
+project-supplied XX media files hero-3.jpg, hero-2.jpg and repair-bench.jpg.
+The images were resized and JPEG-compressed. The supplied media directory
+does not identify the photographers or the commercial redistribution terms.

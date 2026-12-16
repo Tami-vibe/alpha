@@ -1,0 +1,924 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "apiVersion": "v1",
+    "lastRefresh": "2026-11-18",
+    "nextScheduledRefresh": "2026-12-15",
+    "methodology": "Numbers are pulled from the primary release of each listed source. Stored source records retain their original periods and attribution. The monthly FRED adapter preserves available history from 2025; BEA state PCE 2024–2025 estimates are imported from the September 30, 2026 SAPCE release. Census 2026 Gazetteer identities support navigation only; EIA ingestion is not implemented. Report-based figures (USDA, Eurostat, Bain, Statistics Canada) are updated on each release.",
+    "figureCount": 67
+  },
+  "sources": [
+    {
+      "source": "ACEA",
+      "sourceUrl": "https://www.acea.auto/pc-registrations/new-car-registrations-5-3-in-august-2026-year-to-date-battery-electric-21-7-market-share/",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "ACEA",
+      "sourceUrl": "https://www.acea.auto/pc-registrations/",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "Alpen Capital",
+      "sourceUrl": "https://alpencapital.com/research/",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "Alpen Capital / Vision 2030",
+      "sourceUrl": "https://alpencapital.com/wp-content/uploads/2026/09/Alpen-Capital_GCC-Retail-Industry-26.pdf",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "Art Basel / UBS",
+      "sourceUrl": "https://www.artbasel.com/about/initiatives/the-art-market",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Bain & Altagamma",
+      "sourceUrl": "https://altagamma.it/en/studi-e-ricerche/",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "Bank of America",
+      "sourceUrl": "https://finvaulta.com/research/bank-of-america/luxury-goods-china-taking-stock-2026-09-18",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Bain-Altagamma / eMarketer",
+      "sourceUrl": "https://www.emarketer.com/content/global-luxury-industry-poised-rebound-2026",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "BEA Regional",
+      "sourceUrl": "https://apps.bea.gov/regional/zip/SAPCE.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Beverage Marketing Corporation / IBWA",
+      "sourceUrl": "https://bottledwater.org/wp-content/uploads/2026/10/BMC_2025BottledWaterStats_pub26.pdf",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "BofA Institute",
+      "sourceUrl": "https://institute.bankofamerica.com/content/dam/economic-insights/gen-z-reality-check.pdf",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Brazil Central Bank / credit bureau",
+      "sourceUrl": "https://www.riotimesonline.com/brazil-household-debt-poorest-consumption-2027/",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Dalhousie Canada's Food Price Report 2026",
+      "sourceUrl": "https://mymoneycoach.ca/blog/average-monthly-expenses-and-cost-of-living-in-canada",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Deep Market Insights",
+      "sourceUrl": "https://deepmarketinsights.com/article/57/bottled-water-production-and-global-trade-flow",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Dept of Energy South Africa",
+      "sourceUrl": "https://tradingeconomics.com/south-africa/gasoline-prices",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "EIA",
+      "sourceUrl": "https://usgasgauge.com/gas-prices/history/2026",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "EIA",
+      "sourceUrl": "https://www.indexbox.io/blog/us-gasoline-prices-fall-in-every-region-for-week-ended-november-16-2026/",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "EIA",
+      "sourceUrl": "https://thinkingonenergy.com/retail-fuel-prices/",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "EIA",
+      "sourceUrl": "https://www.eia.gov/petroleum/gasdiesel/",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "EIA Electricity Monthly Update",
+      "sourceUrl": "https://energybilllab.com/insights/may-2026-residential-electricity-price-bill-impact",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "EIA STEO Nov 2026",
+      "sourceUrl": "https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "EIA Weekly Retail Gasoline",
+      "sourceUrl": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMM_EPMR_PTE_NUS_DPG&f=W",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Eurostat Key Figures on Europe 2026",
+      "sourceUrl": "https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20261030-3",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Electricity_price_statistics",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/49480.pdf?v=8788592807057795",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/web/energy/database",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/web/household-budget-surveys/database",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_2gdp?lang=EN&geo=ITC4&unit=MIO_EUR&sinceTimePeriod=2022&untilTimePeriod=2023",
+      "redistribution": "attribution-required",
+      "notes": "Source: Eurostat, regional economic accounts (ESA 2010).",
+      "license": {
+        "id": "Eurostat reuse policy",
+        "url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+        "attribution": "Source: Eurostat, regional economic accounts (ESA 2010).",
+        "redistribution": "permitted"
+      }
+    },
+    {
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gdp?lang=EN&geo=ITC42&unit=MIO_EUR&sinceTimePeriod=2022&untilTimePeriod=2023",
+      "redistribution": "attribution-required",
+      "notes": "Source: Eurostat, regional economic accounts (ESA 2010).",
+      "license": {
+        "id": "Eurostat reuse policy",
+        "url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+        "attribution": "Source: Eurostat, regional economic accounts (ESA 2010).",
+        "redistribution": "permitted"
+      }
+    },
+    {
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_2gdp?lang=EN&unit=MIO_EUR&freq=A&geo=ITC1&geo=ITC2&geo=ITC3&geo=ITC4&geo=ITF1&geo=ITF2&geo=ITF3&geo=ITF4&geo=ITF5&geo=ITF6&geo=ITG1&geo=ITG2&geo=ITH1&geo=ITH2&geo=ITH3&geo=ITH4&geo=ITH5&geo=ITI1&geo=ITI2&geo=ITI3&geo=ITI4",
+      "redistribution": "attribution-required",
+      "notes": "Source: Eurostat, regional economic accounts (ESA 2010).",
+      "license": {
+        "id": "Eurostat reuse policy",
+        "url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+        "attribution": "Source: Eurostat, regional economic accounts (ESA 2010).",
+        "redistribution": "permitted"
+      }
+    },
+    {
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gdp?lang=EN&unit=MIO_EUR&freq=A&geo=ITC11&geo=ITC12&geo=ITC13&geo=ITC14&geo=ITC15&geo=ITC16&geo=ITC17&geo=ITC18&geo=ITC20&geo=ITC31&geo=ITC32&geo=ITC33&geo=ITC34&geo=ITC41&geo=ITC42&geo=ITC43&geo=ITC44&geo=ITC46&geo=ITC47&geo=ITC48&geo=ITC49&geo=ITC4A&geo=ITC4B&geo=ITC4C&geo=ITC4D&geo=ITF11&geo=ITF12&geo=ITF13&geo=ITF14&geo=ITF21&geo=ITF22&geo=ITF31&geo=ITF32&geo=ITF33&geo=ITF34&geo=ITF35&geo=ITF43&geo=ITF44&geo=ITF45&geo=ITF46&geo=ITF47&geo=ITF48&geo=ITF51&geo=ITF52&geo=ITF61&geo=ITF62&geo=ITF63&geo=ITF64&geo=ITF65&geo=ITG11&geo=ITG12&geo=ITG13&geo=ITG14&geo=ITG15&geo=ITG16&geo=ITG17&geo=ITG18&geo=ITG19&geo=ITG2D&geo=ITG2E&geo=ITG2F&geo=ITG2G&geo=ITG2H&geo=ITH10&geo=ITH20&geo=ITH31&geo=ITH32&geo=ITH33&geo=ITH34&geo=ITH35&geo=ITH36&geo=ITH37&geo=ITH41&geo=ITH42&geo=ITH43&geo=ITH44&geo=ITH51&geo=ITH52&geo=ITH53&geo=ITH54&geo=ITH55&geo=ITH56&geo=ITH57&geo=ITH58&geo=ITH59&geo=ITI11&geo=ITI12&geo=ITI13&geo=ITI14&geo=ITI15&geo=ITI16&geo=ITI17&geo=ITI18&geo=ITI19&geo=ITI1A&geo=ITI21&geo=ITI22&geo=ITI31&geo=ITI32&geo=ITI33&geo=ITI34&geo=ITI35&geo=ITI41&geo=ITI42&geo=ITI43&geo=ITI44&geo=ITI45",
+      "redistribution": "attribution-required",
+      "notes": "Source: Eurostat, regional economic accounts (ESA 2010).",
+      "license": {
+        "id": "Eurostat reuse policy",
+        "url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+        "attribution": "Source: Eurostat, regional economic accounts (ESA 2010).",
+        "redistribution": "permitted"
+      }
+    },
+    {
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?lang=EN&geo=IT&unit=CP_MEUR&na_item=B1GQ&freq=A",
+      "redistribution": "attribution-required",
+      "notes": "Source: Eurostat, regional economic accounts (ESA 2010).",
+      "license": {
+        "id": "Eurostat reuse policy",
+        "url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+        "attribution": "Source: Eurostat, regional economic accounts (ESA 2010).",
+        "redistribution": "permitted"
+      }
+    },
+    {
+      "source": "FactMR Still Bottled Water Report",
+      "sourceUrl": "https://www.factmr.com/report/still-bottled-water-market",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "FactMR / Fortune Business Insights / IMARC",
+      "sourceUrl": "https://www.openpr.com/news/4593946/pepsico-and-coca-cola-anchor-u-s-still-bottled-water-demand-as",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "GlobalPetrolPrices",
+      "sourceUrl": "https://www.globalpetrolprices.com/gasoline_prices/",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "GlobalPetrolPrices / FuelPredict",
+      "sourceUrl": "https://fuelpredict.com/rankings/",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "InfoCamere Movimprese",
+      "sourceUrl": "https://www.infocamere.it/movimprese",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ISTAT",
+      "sourceUrl": "https://www.istat.it/wp-content/uploads/2026/10/SR-Spese-2025_Tavole-allegate.xlsx",
+      "redistribution": "attribution-required",
+      "notes": "ISTAT — Spese per consumi delle famiglie. Anno 2025 (tavole allegate).",
+      "license": {
+        "id": "ISTAT-open-data",
+        "url": "https://www.istat.it/comunicato-stampa/spese-per-consumi-delle-famiglie-anno-2025/",
+        "attribution": "ISTAT — Spese per consumi delle famiglie. Anno 2025 (tavole allegate).",
+        "redistribution": "attribution-required"
+      }
+    },
+    {
+      "source": "McKinsey State of Fashion",
+      "sourceUrl": "https://www.mckinsey.com/industries/retail/our-insights/state-of-fashion",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "National Restaurant Association",
+      "sourceUrl": "https://restaurant.org/research-and-media/research/research-reports/state-of-the-industry/",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "National Restaurant Association (mid-year)",
+      "sourceUrl": "https://www.restaurant365.com/guides/2026-state-of-the-restaurant-industry-mid-year-report/",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "NielsenIQ",
+      "sourceUrl": "https://www.biobrain.io/blog/consumer-behavior-trends-in-uae-and-saudi-arabia-for-2026",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Progressive Grocer / Numerator",
+      "sourceUrl": "https://www.makemyreceipt.com/reports/grocery-spending-statistics",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Retail Leaders Forum",
+      "sourceUrl": "https://thesauditimes.net/en/gulf-consumer-spending-to-jump-5-in-2026-as-saudi-retail-sector-thrives/",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Statista Market Insights",
+      "sourceUrl": "https://www.apparelbuyercontact.com/global-apparel-industry-market-size/",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Statistics Canada CPI",
+      "sourceUrl": "https://www.theglobalstatistics.com/cost-of-living-statistics-in-canada/",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Statistics Canada CPI basket",
+      "sourceUrl": "https://emohpay.com/canadian-spending-statistics/",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Statistics Canada Survey of Household Spending",
+      "sourceUrl": "https://www.neobanc.com/articles/cost-of-living-canada",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "STR / CoStar",
+      "sourceUrl": "https://www.costar.com/products/str-benchmark/resources/press-releases/us-hotel-performance-june-2026",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "STR / CoStar",
+      "sourceUrl": "https://www.costar.com/products/str-benchmark/resources/press-releases/us-hotel-performance-july-2026",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "STR / CoStar",
+      "sourceUrl": "https://www.hospitalitynet.org/opinion/4133859/global-hospitality-industry-review-first-half-of-2026",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "STR / CoStar",
+      "sourceUrl": "https://www.costar.com/products/str-benchmark",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "STR / CoStar + Tourism Economics",
+      "sourceUrl": "https://www.costar.com/products/str-benchmark/resources/press-releases/costar-tourism-economics-upgrade-us-hotel-growth",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "The Middle East Insider",
+      "sourceUrl": "https://themiddleeastinsider.com/2026/03/26/eid-al-fitr-2026-economy-ramadan-spending-gulf/",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "U.S. Travel Association / Tourism Economics",
+      "sourceUrl": "https://www.ustravel.org/research/travel-forecasts",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "U.S. Travel Association",
+      "sourceUrl": "https://www.ustravel.org/press/us-travel-forecast-points-steady-growth-ahead",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "US BEA",
+      "sourceUrl": "https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "US Census via FRED",
+      "sourceUrl": "https://fred.stlouisfed.org/series/RSCCAS",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "USDA ERS",
+      "sourceUrl": "https://www-tx.ers.usda.gov/sites/default/files/_laserfiche/publications/113905/ERR-357.pdf",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "USDA ERS Food Expenditure Series",
+      "sourceUrl": "https://www.ers.usda.gov/data-products/food-expenditure-series",
+      "redistribution": "api-ok",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "Visa Business and Economic Insights",
+      "sourceUrl": "https://usa.visa.com/content/dam/VCOM/regional/na/us/partner-with-us/economic-insights/documents/vbei-lac-midyear-economic-outlook-2026.pdf",
+      "redistribution": "attribution-required",
+      "notes": "Cite the primary source on every consumer surface."
+    },
+    {
+      "source": "World Data Lab",
+      "sourceUrl": "https://worlddatalab.com/latin-america",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "World Data Lab",
+      "sourceUrl": "https://worlddatalab.com/africa",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "World Data Lab",
+      "sourceUrl": "https://worlddatalab.com/generations",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "World Data Lab × NIQ",
+      "sourceUrl": "https://worlddatalab.com/a-tale-of-two-consumers",
+      "redistribution": "review-required",
+      "notes": "Confirm redistribution rights before exposing through a public API product."
+    },
+    {
+      "source": "BEA Regional",
+      "sourceUrl": "https://apps.bea.gov/regional/zip/CAINC1.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "BEA Regional",
+      "sourceUrl": "https://apps.bea.gov/regional/zip/CAGDP1.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "BEA Regional",
+      "sourceUrl": "https://apps.bea.gov/regional/zip/CAEMP25N.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2005/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2006/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2007/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2008/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2009/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2010/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2011/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2012/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2013/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2014/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2015/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2016/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2017/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2018/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2019/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2021/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2022/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2023/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2024/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2025/acs/acs1?get=NAME%2CB01003_001E%2CB01003_001M%2CB19013_001E%2CB19013_001M%2CB25064_001E%2CB25064_001M%2CB25070_001E%2CB25070_001M%2CB25070_007E%2CB25070_007M%2CB25070_008E%2CB25070_008M%2CB25070_009E%2CB25070_009M%2CB25070_010E%2CB25070_010M&for=county%3A215&in=state%3A48",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census Economic Census",
+      "sourceUrl": "https://api.census.gov/data/2022/ecnbasic?get=NAME%2CESTAB%2CEMP%2CRCPTOT&for=county%3A215&in=state%3A48&NAICS2022=44-45",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census QWI",
+      "sourceUrl": "https://api.census.gov/data/timeseries/qwi/sa?get=Emp%2CsEmp%2CEarnS%2CsEarnS%2CHirA%2CsHirA&for=county%3A215&in=state%3A48&industry=00&sex=0&agegrp=A00&race=A0&seasonadj=U&ethnicity=A0&education=E0&firmage=0&firmsize=0&ownercode=A00&time=from+2005-Q1+to+2026-Q4",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 5-year",
+      "sourceUrl": "https://api.census.gov/data/2024/acs/acs5",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 5-year",
+      "sourceUrl": "https://api.census.gov/data/2023/acs/acs5",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census County Business Patterns",
+      "sourceUrl": "https://api.census.gov/data/2023/cbp",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census County Business Patterns",
+      "sourceUrl": "https://api.census.gov/data/2022/cbp",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2025/acs/acs1",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2024/acs/acs1",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 1-year",
+      "sourceUrl": "https://api.census.gov/data/2023/acs/acs1",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census ACS 5-year",
+      "sourceUrl": "https://api.census.gov/data/2022/acs/acs5",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census BFS",
+      "sourceUrl": "https://www.census.gov/econ/bfs/xlsx/bfs_county_apps_annual.xlsx",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census BFS",
+      "sourceUrl": "https://www.census.gov/econ/bfs/csv/bfs_monthly.csv",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census BPS",
+      "sourceUrl": "https://www2.census.gov/econ/bps/County/co2601c.txt",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census BPS",
+      "sourceUrl": "https://www2.census.gov/econ/bps/County/co2602c.txt",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census BPS",
+      "sourceUrl": "https://www2.census.gov/econ/bps/County/co2603c.txt",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census BPS",
+      "sourceUrl": "https://www2.census.gov/econ/bps/County/co2604c.txt",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census BPS",
+      "sourceUrl": "https://www2.census.gov/econ/bps/County/co2605c.txt",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census BPS",
+      "sourceUrl": "https://www2.census.gov/econ/bps/County/co2606c.txt",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census BPS",
+      "sourceUrl": "https://www2.census.gov/econ/bps/County/co2607c.txt",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census BPS",
+      "sourceUrl": "https://www2.census.gov/econ/bps/County/co2608c.txt",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census BPS",
+      "sourceUrl": "https://www2.census.gov/econ/bps/County/co2609c.txt",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census QWI",
+      "sourceUrl": "https://api.census.gov/data/timeseries/qwi/sa",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2025/11/autotrend-11-25.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2025/12/autotrend-12-25.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/01/autotrend-01-26.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/02/autotrend-02-26.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/03/autotrend-03-26.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/04/autotrend-04-26.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/05/autotrend-05-26.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/06/autotrend-06-26.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/07/autotrend-07-26.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/08/autotrend-08-26.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/09/autotrend-09-26.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/10/autotrend-10-26.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Auto-Trend / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/11/autotrend-11-26.pdf",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ACI Autoritratto / PRA",
+      "sourceUrl": "https://aci.gov.it/app/uploads/2026/06/Autoritratto2025_Parco_veicolare.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Registro Imprese / Camera di Commercio",
+      "sourceUrl": "https://opendata.marche.camcom.it/data/2026-09-30-Stock-Imprese-Attive-Italia.csv",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ISTAT — Incidenti stradali",
+      "sourceUrl": "https://www.istat.it/wp-content/uploads/2026/10/tavole-incidenti-15ottobre2026.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "IVASS — RUI",
+      "sourceUrl": "https://ruipubblico.ivass.it/inquiry-public-manager/inquiry-public/esporta-registro",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "ISTAT — Capacità degli esercizi ricettivi",
+      "sourceUrl": "https://esploradati.istat.it/SDMXWS/rest/data/IT1,122_54_DF_DCSC_TUR_1,1.0/A..NUM_EST+BEDS+BED_RMS.N........?startPeriod=2025&endPeriod=2025",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census County Business Patterns",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23st.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census County Business Patterns",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23co.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census County Business Patterns",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23us.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "NHTSA — FARS",
+      "sourceUrl": "https://static.nhtsa.gov/nhtsa/downloads/FARS/2023/National/FARS2023NationalCSV.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "NHTSA — FARS",
+      "sourceUrl": "https://static.nhtsa.gov/nhtsa/downloads/FARS/2024/National/FARS2024NationalCSV.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "FHWA — Highway Statistics 2024",
+      "sourceUrl": "https://www.fhwa.dot.gov/policyinformation/statistics/2024/xls/mv1.xlsx",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "U.S. Census Bureau — American Community Survey 2020-2024 5-year",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25046.dat",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "New York State DMV — Vehicle",
+      "sourceUrl": "https://data.ny.gov/resource/w4pv-hbkt.json?$select=county,body_type,count(*) as n&$where=record_type='VEH' AND reg_expiration_date>='2026-11-22T00:00:00'&$group=county,body_type&$limit=50000",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "U.S. Census Bureau and Bureau of Transportation Statistics — 2021 Vehicle Inventory and Use Survey (VIUS)",
+      "sourceUrl": "https://www.census.gov/programs-surveys/vius/data/tables.html",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "U.S. Census Bureau — Population Estimates Program",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "U.S. Census Bureau — Population Estimates Program",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/NST-EST2025-ALLDATA.csv",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "BEA — Motor Vehicle Unit Retail Sales",
+      "sourceUrl": "https://apps.bea.gov/national/xls/gap_hist.xlsx",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "U.S. Census Bureau — American Community Survey 2020-2024 5-year",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25003.dat",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "U.S. Census Bureau — American Community Survey 2020-2024 5-year",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25081.dat",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "U.S. Census Bureau — American Community Survey 2020-2024 5-year",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25088.dat",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census Nonemployer Statistics",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/nonemployer-statistics/datasets/2022/historical-datasets/nonemp22st.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census Nonemployer Statistics",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/nonemployer-statistics/datasets/2022/historical-datasets/nonemp22co.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    },
+    {
+      "source": "Census Nonemployer Statistics",
+      "sourceUrl": "https://www2.census.gov/programs-surveys/nonemployer-statistics/datasets/2022/historical-datasets/nonemp22us.zip",
+      "redistribution": "api-ok",
+      "notes": "Official public provider; retain source attribution, release date and geographic definition."
+    }
+  ]
+}

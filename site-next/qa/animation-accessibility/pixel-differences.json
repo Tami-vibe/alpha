@@ -1,0 +1,74 @@
+[
+  {
+    "sample": "colophon-sphere-reduced",
+    "pixelsChangedOver12": 0,
+    "totalPixels": 1193400,
+    "fraction": 0.0
+  },
+  {
+    "sample": "colophon-math-normal",
+    "pixelsChangedOver12": 72790,
+    "totalPixels": 1904640,
+    "fraction": 0.03821719590053763
+  },
+  {
+    "sample": "colophon-boolean-normal",
+    "pixelsChangedOver12": 497825,
+    "totalPixels": 1904640,
+    "fraction": 0.2613748529905914
+  },
+  {
+    "sample": "capabilities-backdrop-reduced",
+    "pixelsChangedOver12": 1778,
+    "totalPixels": 1193400,
+    "fraction": 0.0014898609016256075
+  },
+  {
+    "sample": "home-globe-particles-normal",
+    "pixelsChangedOver12": 161895,
+    "totalPixels": 1904640,
+    "fraction": 0.0850003150201613
+  },
+  {
+    "sample": "technology-torus-normal",
+    "pixelsChangedOver12": 1544,
+    "totalPixels": 1904640,
+    "fraction": 0.0008106518817204301
+  },
+  {
+    "sample": "capabilities-backdrop-normal",
+    "pixelsChangedOver12": 38,
+    "totalPixels": 1904640,
+    "fraction": 1.995127688172043e-05
+  },
+  {
+    "sample": "technology-torus-reduced",
+    "pixelsChangedOver12": 1145,
+    "totalPixels": 1193400,
+    "fraction": 0.00095944360650243
+  },
+  {
+    "sample": "colophon-math-reduced",
+    "pixelsChangedOver12": 309,
+    "totalPixels": 1193400,
+    "fraction": 0.00025892408245349423
+  },
+  {
+    "sample": "home-globe-particles-reduced",
+    "pixelsChangedOver12": 3249,
+    "totalPixels": 1193400,
+    "fraction": 0.002722473604826546
+  },
+  {
+    "sample": "colophon-boolean-reduced",
+    "pixelsChangedOver12": 0,
+    "totalPixels": 1193400,
+    "fraction": 0.0
+  },
+  {
+    "sample": "colophon-sphere-normal",
+    "pixelsChangedOver12": 86594,
+    "totalPixels": 1904640,
+    "fraction": 0.045464759744623655
+  }
+]

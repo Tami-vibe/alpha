@@ -1,0 +1,150 @@
+/* Shared measures preserve the existing container and full-bleed inner width. */
+:root {
+  --layout-max-width: 90rem;
+  --layout-inner-width: 82rem;
+  --layout-gutter: clamp(1.25rem, 4vw, 4rem);
+  --layout-bleed-gutter: max(var(--layout-gutter), calc((100% - var(--layout-inner-width)) / 2));
+  --eyebrow-tracking: .18em;
+  --header-height: 72px;
+  --hero-top: calc(var(--spacing) * 20);
+  --hero-heading-gap: calc(var(--spacing) * 5);
+  --hero-description-gap: calc(var(--spacing) * 6);
+  --hero-description-width: 34rem;
+  --section-space: calc(var(--spacing) * 20);
+}
+
+/* Use the existing type scale; section margins and reveal transforms stay local. */
+:is(.brand-label, main p.font-mono.uppercase,
+  html:not([data-page="home"]):not([data-page="colophon"]) main span.font-mono.uppercase) {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  padding: 0;
+}
+
+.container-site {
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+/* Secondary heroes share Company’s existing top inset; bottom spacing stays local. */
+.secondary-hero {
+  padding-block: var(--hero-top) var(--hero-bottom);
+}
+
+.identity-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 480px) {
+  .identity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .identity-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .identity-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Standard introductions own spacing; utilities must not duplicate these roles. */
+.secondary-hero--compact { --hero-bottom: 3.5rem; }
+.secondary-hero--capabilities { --hero-bottom: 4rem; }
+.secondary-hero--flow { --hero-bottom: clamp(5rem, 11vw, 10rem); }
+.secondary-hero--contact { --hero-bottom: clamp(5rem, 12vw, 11rem); }
+.secondary-hero--legal { --hero-bottom: clamp(4rem, 10vw, 8rem); }
+/* Floating header: no bar. A white identity chip, a dark-glass menu, and the signal
+   button read on both light and dark sections. */
+.site-header {
+  height: var(--header-height);
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.site-header > * { pointer-events: auto; }
+/* Identity, contact, and menu button stay above the open mobile menu. */
+.site-header > a, .site-header > button { position: relative; z-index: 41; }
+.site-header > a, .site-header > button, .site-header nav[aria-label="Main"] {
+  box-shadow: 0 10px 30px rgb(0 0 0 / .16);
+}
+.site-header > a:first-child { border: 1px solid rgb(0 0 0 / .08); font-size: 1rem; }
+.site-header > a:first-child::after {
+  content: "Alpha Digital";
+  padding-right: .375rem;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+.site-header nav[aria-label="Main"], .site-header > button {
+  background: rgb(14 15 20 / .84);
+  border: 1px solid rgb(255 255 255 / .12);
+  color: #f5f7fa;
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+.site-header nav[aria-label="Main"] { gap: .125rem; padding-inline: .375rem; }
+.site-header nav[aria-label="Main"] a { padding: .5rem .875rem; transition: background-color .3s, color .3s; }
+.site-header nav[aria-label="Main"] a:is(:hover, :focus-visible) { background: rgb(255 255 255 / .14); }
+.site-header nav[aria-label="Main"] a[aria-current="page"] { background: #f5f7fa; color: #000; }
+.site-header > a[href*="contact"] { transition: background-color .3s; }
+.site-header > a[href*="contact"]:hover { background: #fff; }
+@media (max-width: 479px) {
+  .site-header > a:first-child::after { content: none; }
+}
+.site-main { padding-top: var(--header-height); }
+.hero-backdrop { margin-top: calc(-1 * var(--header-height)); padding-top: var(--header-height); }
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin: 0;
+  padding: 0;
+}
+.hero-title {
+  display: flow-root; /* Contain reveal-line margins; retain clipping geometry. */
+  margin: var(--hero-heading-gap) 0 0;
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.02;
+  letter-spacing: -.04em;
+}
+.hero-description {
+  margin: var(--hero-description-gap) 0 0;
+  max-width: var(--hero-description-width);
+  font-size: var(--text-lede);
+  line-height: var(--leading-relaxed);
+  color: var(--color-muted);
+}
+/* Functional icons use the shipped 24-unit, 2-unit-stroke interface family. */
+.site-header .lucide { width: 18px; height: 18px; }
+/* Pixel chrome icons must not expand to the parent when size-* utilities are late. */
+svg[data-icon-family="pixel"]:not([width]):not([style*="width"]) {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+}
+.full-bleed-section { width: 100%; padding-inline: var(--layout-bleed-gutter); }
+@media (min-width: 1024px) {
+  .site-header nav[aria-label="Main"], .site-header > a { font-size: 1.125rem; }
+}
+
+/* Cookie choice (src/shared/tracking.ts): Accept and Reject get equal weight, as the Garante requires. */
+.consent { position: fixed; inset: auto 1rem 1rem; z-index: 60; max-width: 34rem; margin-inline: auto; padding: 1.25rem 3rem 1.25rem 1.25rem; border: 1px solid var(--color-line); border-radius: 1.25rem; background: var(--color-bg); color: var(--color-ink); box-shadow: 0 18px 40px -18px rgb(20 22 28 / .25); font-size: .875rem; line-height: 1.5; }
+.consent a { text-decoration: underline; }
+.consent__close { position: absolute; top: .5rem; right: .75rem; font-size: 1.25rem; line-height: 1; padding: .25rem; }
+.consent__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1rem; }
+.consent__actions button { min-height: 44px; border-radius: 999px; border: 1px solid var(--color-ink); font-weight: 600; }

@@ -1,0 +1,73 @@
+/* Page-local editorial presentation; global brand tokens remain unchanged. */
+.brand-editorial { background: var(--color-paper); color: var(--color-night); }
+.brand-editorial .brand-hero { padding: var(--hero-top) var(--layout-bleed-gutter) clamp(3rem, 7vw, 7rem); }
+.brand-editorial .brand-section { padding: clamp(3rem, 7vw, 7rem) var(--layout-bleed-gutter); }
+/* Editorial variant: preserve the large type and art; anchor the introduction. */
+.brand-intro { align-self: start; }
+.brand-hero { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 4rem; min-height: 80svh; }
+.brand-intro h1 { font-size: clamp(3.25rem, 6.8vw, 7rem); font-weight: 600; line-height: .96; letter-spacing: -.06em; margin: 3rem 0 2rem; }
+.brand-intro h1 span { display: block; }
+.brand-signature { font-size: clamp(1.25rem, 2vw, 2rem); line-height: 1.25; letter-spacing: -.03em; }
+.brand-note { margin-top: 2rem; font-size: .875rem; line-height: 1.6; max-width: 48rem; }
+.brand-mark { text-align: center; }
+.brand-mark > svg { width: min(100%, 23rem) !important; height: auto !important; margin: 0 auto 2rem; }
+.brand-night { background: var(--color-night); color: var(--color-paper); }
+.brand-section-heading { max-width: 46rem; }
+.brand-section-heading h2 { margin: 1.25rem 0; font-size: clamp(2rem, 4vw, 4rem); font-weight: 600; line-height: 1.04; letter-spacing: -.045em; }
+.brand-section-heading > p:not(.brand-label) { max-width: 36rem; font-size: 1.0625rem; line-height: 1.65; }
+.brand-swatches { display: grid; grid-template-columns: 1.2fr 1.2fr .7fr; gap: 1.5rem; margin-top: 3rem; }
+.brand-swatch > div { height: clamp(9rem, 17vw, 16rem); border-radius: .75rem; }
+.brand-swatch-night > div { outline: 1px solid var(--color-paper); outline-offset: -1px; }
+.brand-swatch figcaption { padding-top: 1.25rem; }
+.brand-swatch h3 { font-size: 1.25rem; font-weight: 500; }
+.brand-swatch span { font-family: var(--font-mono); font-size: .75rem; }
+.brand-swatch p { margin-top: .75rem; font-size: .875rem; }
+.brand-type { display: grid; grid-template-columns: 2fr 1fr; gap: 4rem; margin-top: 3rem; }
+.brand-type-display { font-size: clamp(2rem, 3.5vw, 3.75rem); line-height: 1.06; letter-spacing: -.045em; margin: 1.5rem 0; font-weight: 600; }
+.brand-type-body { max-width: 32rem; font-size: 1.125rem; line-height: 1.65; }
+.brand-type-mono { font-family: var(--font-mono); }
+.brand-type-mono > p:not(.brand-label) { line-height: 2; margin: 1.5rem 0; }
+.brand-type-mono small { line-height: 1.6; display: block; }
+.brand-link { display: inline-block; margin-top: 2rem; color: var(--color-signal); text-decoration: underline; text-underline-offset: .3em; }
+.brand-voice { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 3rem; }
+.brand-voice blockquote { font-size: clamp(1.5rem, 2.8vw, 3rem); line-height: 1.15; letter-spacing: -.035em; }
+.brand-editorial section[aria-labelledby="variants-title"] { background: var(--color-night); color: var(--color-paper); padding-block: 4rem; }
+@media (max-width: 767px) {
+  .brand-hero, .brand-type, .brand-voice { grid-template-columns: 1fr; gap: 2.5rem; }
+  .brand-mark > svg { max-width: 14rem; }
+  .brand-swatches { grid-template-columns: 1fr; }
+  .brand-swatch > div { height: 10rem; }
+}
+
+.brand-editorial #construction { display: grid; grid-template-columns: 2fr 3fr; gap: 3rem; align-items: center; }
+.brand-morph { min-width: 0; }
+.brand-editorial #construction svg { width: 100%; height: clamp(24rem, 48vw, 42rem); overflow: visible; }
+.brand-morph-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1rem; }
+@media (max-width: 767px) {
+  .brand-editorial #construction { grid-template-columns: 1fr; gap: 1.5rem; }
+  .brand-editorial #construction svg { height: 24rem; }
+}
+
+.brand-editorial section[aria-labelledby="variants-title"] {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--layout-bleed-gutter);
+}
+
+/* Only the Terminal card uses character artwork. Original SVG treatments stay intact. */
+.terminal-identity{font-family:"Geist Mono",monospace;font-size:9.416667px;font-weight:500;line-height:8.7px;letter-spacing:0;text-align:center;white-space:pre;padding:0;margin:0;color:#222;overflow:hidden}
+.terminal-symbol-controls{position:relative;z-index:2;display:flex;justify-content:center;flex-wrap:wrap;gap:.65rem;padding:0 .6rem 3rem;color:#222;font:11px/1.5 "Geist Mono",monospace}
+.terminal-symbol-controls label{display:flex;align-items:center;gap:.4rem}.terminal-symbol-controls [hidden]{display:none}.terminal-symbol-controls select,.terminal-symbol-controls input{background:#faf8f3;color:#222;border:1px solid #bbb;padding:.4rem;font:inherit;border-radius:3px}.terminal-symbol-controls input{width:3rem}
+.terminal-logo-card > span.absolute{color:#222!important}.country-logo-card{isolation:isolate;background:#08090d!important}.country-logo-card > svg{position:relative;z-index:1;pointer-events:none;visibility:hidden}.country-logo-card > span{z-index:2}.identity-country-background{position:absolute;top:0;left:0;width:100%;aspect-ratio:472/542;pointer-events:none;overflow:hidden}.country-logo-card > svg{filter:drop-shadow(0 0 8px #08090d)}
+
+
+.terminal-artwork{position:relative;width:100%;aspect-ratio:472/542;margin:0}.terminal-boolean{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+.identity-effect-controls{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.65rem 1rem;margin:0 .75rem;padding:.6rem 0 3rem;border:0;color:#c1c7d3;font:10px/1.6 "Geist Mono",monospace}
+.identity-effect-controls legend{font-size:0}.identity-effect-controls label{display:flex;align-items:center;gap:.4rem}.identity-effect-controls input[type=range]{width:68px;accent-color:#35e0e8}.identity-effect-controls input[type=checkbox]{accent-color:#35e0e8}.identity-effect-controls output{min-width:1.2em}.identity-effect-controls input:focus-visible{outline:2px solid #35e0e8;outline-offset:3px}
+.identity-math-field{position:absolute;top:0;left:0;width:100%;aspect-ratio:472/542;pointer-events:none}.identity-math-field canvas{display:block;width:100%;height:100%}.chladni-logo-card{isolation:isolate;background:#08090d!important}.chladni-equation{flex-basis:100%;text-align:center;font-size:8px;letter-spacing:-.04em;opacity:.7;margin:0}
+.identity-neon-particles{position:absolute;top:0;left:0;width:100%;aspect-ratio:472/542;cursor:crosshair}.identity-neon-particles canvas{display:block;width:100%;height:100%}.neon-particle-card{isolation:isolate;background:#08090d!important}.neon-particle-card > span{pointer-events:none}
+.gold-clifford-controls{color:#d8bf86}.gold-clifford-controls input[type=range]{accent-color:#e7be64}
+
+.gold-clifford-card{background:#08090d!important}
+.gold-clifford-controls select,.gold-clifford-controls button{font:inherit;background:#15161b;color:#ddd8c9;border:1px solid #45423a;border-radius:4px;padding:.35rem .5rem}.gold-clifford-controls [hidden]{display:none}.gold-clifford-controls [data-phase]{flex-basis:100%;text-align:center;opacity:.65;font-size:9px}.gold-clifford-controls input[type=color]{width:28px;height:24px;padding:0;border:0;background:transparent}

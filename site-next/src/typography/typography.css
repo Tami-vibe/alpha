@@ -1,0 +1,15 @@
+@font-face{font-family:"Hacker Noon";src:url('./hacker-noon-v2.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+:root{--font-pixel:"Hacker Noon","Geist Mono",monospace}
+/* Approved short identity accents. Body and primary headings retain Geist. */
+.brand-label,.pixel-identity,.pixel-number{font-family:var(--font-pixel);font-weight:400}
+#typography{overflow-wrap:anywhere}
+.type-controls{display:flex;flex-wrap:wrap;gap:1.5rem;margin-block:2rem}
+.type-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;font-size:.875rem}
+.type-controls input[type=text]{max-width:100%;width:25rem;padding:.75rem;border:1px solid var(--color-line);background:var(--color-bg);color:var(--color-ink);font:inherit}
+.type-specimens article{padding-block:2rem;border-top:1px solid var(--color-line);min-width:0}
+.type-specimens h3{font-size:1rem}.type-specimens p,.type-credit{font-size:.8125rem;color:var(--color-muted);margin-block:.75rem;line-height:1.7}
+.type-preview{line-height:1.5;overflow-wrap:anywhere}.type-geist{font-family:"Geist",sans-serif}.type-mono{font-family:"Geist Mono",monospace}.type-pixel{font-family:var(--font-pixel)}
+.type-credit a{text-decoration:underline}
+
+#icon-library h2{font-family:var(--font-pixel);font-weight:400}
+.brand-mark > svg g[style*="font-family"]{font-family:"Geist Mono",monospace!important}

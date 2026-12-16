@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "apiVersion": "v1",
+    "lastRefresh": "2026-11-18",
+    "nextScheduledRefresh": "2026-12-15",
+    "methodology": "Numbers are pulled from the primary release of each listed source. Stored source records retain their original periods and attribution. The monthly FRED adapter preserves available history from 2025; BEA state PCE 2024–2025 estimates are imported from the September 30, 2026 SAPCE release. Census 2026 Gazetteer identities support navigation only; EIA ingestion is not implemented. Report-based figures (USDA, Eurostat, Bain, Statistics Canada) are updated on each release.",
+    "figureCount": 67
+  },
+  "iso": "ZA",
+  "name": "South Africa",
+  "available": true,
+  "metrics": [
+    {
+      "id": "sa-fuel",
+      "geographyId": "ZA",
+      "label": "South Africa gasoline price",
+      "value": "$1.26/L",
+      "context": "Most transparent fuel pricing system in Africa",
+      "region": "Africa",
+      "countries": [
+        "ZA"
+      ],
+      "source": "Dept of Energy South Africa",
+      "sourceUrl": "https://tradingeconomics.com/south-africa/gasoline-prices",
+      "period": "Feb 2026",
+      "lastUpdated": "2026-11-18",
+      "status": "actual"
+    }
+  ],
+  "atlasPoints": [
+    {
+      "metricId": "africa-fuel",
+      "placeId": "ZA",
+      "label": "South Africa",
+      "iso": "ZA",
+      "lat": -30.6,
+      "lon": 22.9,
+      "value": 1.26,
+      "formatted": "$1.26",
+      "unit": "USD / litre",
+      "period": "Oct 2026",
+      "source": "GlobalPetrolPrices",
+      "sourceUrl": "https://www.globalpetrolprices.com/gasoline_prices/",
+      "status": "actual"
+    }
+  ],
+  "figureCount": 2,
+  "catalog": [
+    {
+      "id": "scalar:sa-fuel",
+      "metricId": "sa-fuel",
+      "datasetId": "pulse",
+      "label": "South Africa gasoline price",
+      "value": "$1.26/L",
+      "geographyId": "ZA",
+      "level": "country",
+      "sector": "fuel",
+      "date": "Feb 2026",
+      "year": 2026,
+      "unit": "$/L",
+      "source": "Dept of Energy South Africa",
+      "sourceUrl": "https://tradingeconomics.com/south-africa/gasoline-prices",
+      "status": "actual",
+      "statusBasis": "Inferred from original period/label/context; original wording retained.",
+      "note": "Most transparent fuel pricing system in Africa",
+      "members": [
+        "ZA"
+      ],
+      "provenance": "repository-attributed",
+      "cadence": "scalar",
+      "partial": false,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "Feb 2026",
+        "frequency": null,
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Dept of Energy South Africa",
+          "url": "https://tradingeconomics.com/south-africa/gasoline-prices"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": null,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "AFRICA_FUEL_BY_COUNTRY:2",
+      "metricId": "AFRICA_FUEL_BY_COUNTRY",
+      "datasetId": "AFRICA_FUEL_BY_COUNTRY",
+      "label": "Gasoline retail price: South Africa",
+      "value": "1.26",
+      "valueNumeric": 1.26,
+      "geographyId": "ZA",
+      "level": "country",
+      "sector": "fuel",
+      "date": "Oct 2026",
+      "year": 2026,
+      "unit": "USD / litre",
+      "source": "GlobalPetrolPrices",
+      "sourceUrl": "https://www.globalpetrolprices.com/gasoline_prices/",
+      "status": "actual",
+      "statusBasis": "Adapted from repository dataset metadata; not independently reverified in this audit.",
+      "note": "",
+      "provenance": "repository-attributed",
+      "cadence": "snapshot",
+      "partial": false,
+      "comparisonEligible": true,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "Oct 2026",
+        "frequency": "snapshot",
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "GlobalPetrolPrices",
+          "url": "https://www.globalpetrolprices.com/gasoline_prices/"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": true,
+          "methodology": null
+        }
+      }
+    }
+  ]
+}

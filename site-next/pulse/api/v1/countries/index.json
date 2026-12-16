@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "apiVersion": "v1",
+    "lastRefresh": "2026-11-18",
+    "nextScheduledRefresh": "2026-12-15",
+    "methodology": "Numbers are pulled from the primary release of each listed source. Stored source records retain their original periods and attribution. The monthly FRED adapter preserves available history from 2025; BEA state PCE 2024–2025 estimates are imported from the September 30, 2026 SAPCE release. Census 2026 Gazetteer identities support navigation only; EIA ingestion is not implemented. Report-based figures (USDA, Eurostat, Bain, Statistics Canada) are updated on each release.",
+    "figureCount": 67
+  },
+  "countries": [
+    "AE",
+    "BH",
+    "BR",
+    "CA",
+    "CN",
+    "EG",
+    "GH",
+    "IE",
+    "IT",
+    "KE",
+    "KW",
+    "LY",
+    "MA",
+    "MW",
+    "OM",
+    "QA",
+    "RW",
+    "SA",
+    "US",
+    "ZA"
+  ]
+}

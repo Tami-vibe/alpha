@@ -1,0 +1,564 @@
+[
+  {
+    "name": "capabilities-backdrop",
+    "mode": "normal",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/capabilities/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "backdropFrames": "80"
+          },
+          "height": 64,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 64
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/capabilities/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "backdropFrames": "144"
+          },
+          "height": 64,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 64
+        }
+      ]
+    }
+  },
+  {
+    "name": "technology-torus",
+    "mode": "normal",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "#product-engineering",
+      "hidden": false,
+      "path": "/technology/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "engine": "three.js r187",
+            "torusFrames": "9"
+          },
+          "height": 614400,
+          "tag": "CANVAS",
+          "top": 294.5078125,
+          "width": 1228800
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "#product-engineering",
+      "hidden": false,
+      "path": "/technology/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "engine": "three.js r187",
+            "torusFrames": "71"
+          },
+          "height": 33554430,
+          "tag": "CANVAS",
+          "top": 294.5078125,
+          "width": 33554432
+        }
+      ]
+    }
+  },
+  {
+    "name": "colophon-math",
+    "mode": "normal",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "mathFrames": "21"
+          },
+          "height": 556,
+          "tag": "CANVAS",
+          "top": 309.2734375,
+          "width": 1920
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "mathFrames": "35"
+          },
+          "height": 556,
+          "tag": "CANVAS",
+          "top": 309.2734375,
+          "width": 1920
+        }
+      ]
+    }
+  },
+  {
+    "name": "colophon-sphere",
+    "mode": "normal",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "#sphere-title",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "engine": "three.js r187",
+            "sphereFrames": "81"
+          },
+          "height": 1120,
+          "tag": "CANVAS",
+          "top": 352.9765625,
+          "width": 2624
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "#sphere-title",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "engine": "three.js r187",
+            "sphereFrames": "140"
+          },
+          "height": 1120,
+          "tag": "CANVAS",
+          "top": 352.9765625,
+          "width": 2624
+        }
+      ]
+    }
+  },
+  {
+    "name": "colophon-boolean",
+    "mode": "normal",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "#boolean-title",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "booleanFrames": "79"
+          },
+          "height": 1800,
+          "tag": "CANVAS",
+          "top": 415.4765625,
+          "width": 3840
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "#boolean-title",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "booleanFrames": "138"
+          },
+          "height": 1800,
+          "tag": "CANVAS",
+          "top": 415.4765625,
+          "width": 3840
+        }
+      ]
+    }
+  },
+  {
+    "name": "home-globe-particles",
+    "mode": "normal",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "effectPending": ""
+          },
+          "height": 1000,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 1920
+        },
+        {
+          "data": {
+            "engine": "three.js r187"
+          },
+          "height": 1280,
+          "tag": "CANVAS",
+          "top": 220.54400634765625,
+          "width": 1280
+        },
+        {
+          "data": {
+            "alphaMotion": "particles",
+            "motionStats": "{\"running\":false,\"frames\":0,\"meanDrawMs\":0,\"p95DrawMs\":0,\"maxDrawMs\":0,\"meanIntervalMs\":0,\"activeCells\":0,\"particles\":0,\"section\":\"\",\"shape\":\"off\",\"color\":\"\",\"crossfadeLayers\":0,\"cursorX\":0,\"cursorY\":0,\"velocity\":0,\"reducedMotion\":false,\"dpr\":2}"
+          },
+          "height": 1984,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 3840
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/",
+      "reduced": false,
+      "visible": [
+        {
+          "data": {
+            "effectPending": ""
+          },
+          "height": 1000,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 1920
+        },
+        {
+          "data": {
+            "engine": "three.js r187"
+          },
+          "height": 1280,
+          "tag": "CANVAS",
+          "top": 216.48001098632812,
+          "width": 1280
+        },
+        {
+          "data": {
+            "alphaMotion": "particles",
+            "motionStats": "{\"running\":false,\"frames\":0,\"meanDrawMs\":0,\"p95DrawMs\":0,\"maxDrawMs\":0,\"meanIntervalMs\":0,\"activeCells\":0,\"particles\":0,\"section\":\"\",\"shape\":\"off\",\"color\":\"\",\"crossfadeLayers\":0,\"cursorX\":0,\"cursorY\":0,\"velocity\":0,\"reducedMotion\":false,\"dpr\":2}"
+          },
+          "height": 1984,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 3840
+        }
+      ]
+    }
+  },
+  {
+    "name": "capabilities-backdrop",
+    "mode": "reduced",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/capabilities/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "backdropFrames": "1"
+          },
+          "height": 64,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 64
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/capabilities/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "backdropFrames": "1"
+          },
+          "height": 64,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 64
+        }
+      ]
+    }
+  },
+  {
+    "name": "technology-torus",
+    "mode": "reduced",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "#product-engineering",
+      "hidden": false,
+      "path": "/technology/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "engine": "three.js r187",
+            "torusFrames": "1"
+          },
+          "height": 150,
+          "tag": "CANVAS",
+          "top": 285.015625,
+          "width": 300
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "#product-engineering",
+      "hidden": false,
+      "path": "/technology/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "engine": "three.js r187",
+            "torusFrames": "1"
+          },
+          "height": 150,
+          "tag": "CANVAS",
+          "top": 285.015625,
+          "width": 300
+        }
+      ]
+    }
+  },
+  {
+    "name": "colophon-math",
+    "mode": "reduced",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "mathFrames": "1"
+          },
+          "height": 524,
+          "tag": "CANVAS",
+          "top": 304.515625,
+          "width": 1275
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "mathFrames": "1"
+          },
+          "height": 524,
+          "tag": "CANVAS",
+          "top": 304.515625,
+          "width": 1275
+        }
+      ]
+    }
+  },
+  {
+    "name": "colophon-sphere",
+    "mode": "reduced",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "#sphere-title",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "engine": "three.js r187"
+          },
+          "height": 560,
+          "tag": "CANVAS",
+          "top": 346.09375,
+          "width": 1173
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "#sphere-title",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "engine": "three.js r187"
+          },
+          "height": 560,
+          "tag": "CANVAS",
+          "top": 346.09375,
+          "width": 1173
+        }
+      ]
+    }
+  },
+  {
+    "name": "colophon-boolean",
+    "mode": "reduced",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "#boolean-title",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "footerFrames": "1"
+          },
+          "height": 449,
+          "tag": "CANVAS",
+          "top": 239.53125,
+          "width": 1275
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "#boolean-title",
+      "hidden": false,
+      "path": "/colophon/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "footerFrames": "1"
+          },
+          "height": 449,
+          "tag": "CANVAS",
+          "top": 239.53125,
+          "width": 1275
+        }
+      ]
+    }
+  },
+  {
+    "name": "home-globe-particles",
+    "mode": "reduced",
+    "first": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "effectPending": ""
+          },
+          "height": 944,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 1275
+        },
+        {
+          "data": {
+            "engine": "three.js r187"
+          },
+          "height": 571,
+          "tag": "CANVAS",
+          "top": 222.75,
+          "width": 571
+        },
+        {
+          "data": {
+            "alphaMotion": "particles",
+            "motionStats": "{\"running\":false,\"frames\":0,\"meanDrawMs\":0,\"p95DrawMs\":0,\"maxDrawMs\":0,\"meanIntervalMs\":0,\"activeCells\":0,\"particles\":0,\"section\":\"\",\"shape\":\"off\",\"color\":\"\",\"crossfadeLayers\":0,\"cursorX\":0,\"cursorY\":0,\"velocity\":0,\"reducedMotion\":true,\"dpr\":1}"
+          },
+          "height": 936,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 1275
+        }
+      ]
+    },
+    "second": {
+      "h1Opacity": "1",
+      "hash": "",
+      "hidden": false,
+      "path": "/",
+      "reduced": true,
+      "visible": [
+        {
+          "data": {
+            "effectPending": ""
+          },
+          "height": 944,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 1275
+        },
+        {
+          "data": {
+            "engine": "three.js r187"
+          },
+          "height": 571,
+          "tag": "CANVAS",
+          "top": 222.75,
+          "width": 571
+        },
+        {
+          "data": {
+            "alphaMotion": "particles",
+            "motionStats": "{\"running\":false,\"frames\":0,\"meanDrawMs\":0,\"p95DrawMs\":0,\"maxDrawMs\":0,\"meanIntervalMs\":0,\"activeCells\":0,\"particles\":0,\"section\":\"\",\"shape\":\"off\",\"color\":\"\",\"crossfadeLayers\":0,\"cursorX\":0,\"cursorY\":0,\"velocity\":0,\"reducedMotion\":true,\"dpr\":1}"
+          },
+          "height": 936,
+          "tag": "CANVAS",
+          "top": 0,
+          "width": 1275
+        }
+      ]
+    }
+  }
+]

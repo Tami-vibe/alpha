@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "apiVersion": "v1",
+    "lastRefresh": "2026-11-18",
+    "nextScheduledRefresh": "2026-12-15",
+    "methodology": "Numbers are pulled from the primary release of each listed source. Stored source records retain their original periods and attribution. The monthly FRED adapter preserves available history from 2025; BEA state PCE 2024–2025 estimates are imported from the September 30, 2026 SAPCE release. Census 2026 Gazetteer identities support navigation only; EIA ingestion is not implemented. Report-based figures (USDA, Eurostat, Bain, Statistics Canada) are updated on each release.",
+    "figureCount": 67
+  },
+  "iso": "GH",
+  "name": "Ghana",
+  "available": true,
+  "metrics": [],
+  "atlasPoints": [
+    {
+      "metricId": "africa-fuel",
+      "placeId": "GH",
+      "label": "Ghana",
+      "iso": "GH",
+      "lat": 7.9,
+      "lon": -1,
+      "value": 1.62,
+      "formatted": "$1.62",
+      "unit": "USD / litre",
+      "period": "Oct 2026",
+      "source": "GlobalPetrolPrices",
+      "sourceUrl": "https://www.globalpetrolprices.com/gasoline_prices/",
+      "status": "actual"
+    }
+  ],
+  "figureCount": 1,
+  "catalog": [
+    {
+      "id": "AFRICA_FUEL_BY_COUNTRY:5",
+      "metricId": "AFRICA_FUEL_BY_COUNTRY",
+      "datasetId": "AFRICA_FUEL_BY_COUNTRY",
+      "label": "Gasoline retail price: Ghana",
+      "value": "1.62",
+      "valueNumeric": 1.62,
+      "geographyId": "GH",
+      "level": "country",
+      "sector": "fuel",
+      "date": "Oct 2026",
+      "year": 2026,
+      "unit": "USD / litre",
+      "source": "GlobalPetrolPrices",
+      "sourceUrl": "https://www.globalpetrolprices.com/gasoline_prices/",
+      "status": "actual",
+      "statusBasis": "Adapted from repository dataset metadata; not independently reverified in this audit.",
+      "note": "",
+      "provenance": "repository-attributed",
+      "cadence": "snapshot",
+      "partial": false,
+      "comparisonEligible": true,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "Oct 2026",
+        "frequency": "snapshot",
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "GlobalPetrolPrices",
+          "url": "https://www.globalpetrolprices.com/gasoline_prices/"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": true,
+          "methodology": null
+        }
+      }
+    }
+  ]
+}

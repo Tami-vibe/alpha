@@ -1,0 +1,67 @@
+{
+  "exceptionResults": [
+    {
+      "canvas": 9,
+      "fonts": "loaded",
+      "overflow": 0,
+      "path": "/",
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "canvas": 1,
+      "fonts": "loaded",
+      "overflow": 0,
+      "path": "/experiments/cinematic-hero/",
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "canvas": 9,
+      "fonts": "loaded",
+      "overflow": 0,
+      "path": "/",
+      "viewport": [
+        768,
+        1024
+      ]
+    },
+    {
+      "canvas": 1,
+      "fonts": "loaded",
+      "overflow": 0,
+      "path": "/experiments/cinematic-hero/",
+      "viewport": [
+        768,
+        1024
+      ]
+    },
+    {
+      "canvas": 9,
+      "fonts": "loaded",
+      "overflow": 0,
+      "path": "/",
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    {
+      "canvas": 1,
+      "fonts": "loaded",
+      "overflow": 0,
+      "path": "/experiments/cinematic-hero/",
+      "viewport": [
+        390,
+        844
+      ]
+    }
+  ],
+  "menuOpen": "true",
+  "menuClosed": "false",
+  "reducedMotionEmulation": "NOT AVAILABLE"
+}

@@ -1,0 +1,590 @@
+/* Static shell: effects will be migrated separately. */
+[hidden]{display:none!important}
+
+/* Hero ambience: quiet night field + soft dot grid behind the globe (no colored washes). */
+.hero-backdrop::before,
+.hero-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero-backdrop {
+  /* Where the globe sits: below the copy on small screens, to its right on desktop. */
+  --hero-focus: 50% 76%;
+}
+.hero-backdrop::before {
+  background: radial-gradient(55% 65% at var(--hero-focus), rgb(245 247 250 / .04), transparent 70%);
+}
+.hero-backdrop::after {
+  background-image: radial-gradient(rgb(245 247 250 / .16) 1px, transparent 1.5px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(60% 75% at var(--hero-focus), #000, transparent 72%);
+  mask-image: radial-gradient(60% 75% at var(--hero-focus), #000, transparent 72%);
+}
+#top { z-index: 1; }
+
+/* Hero base: what we do, moving right to left along a hairline. One set of eight is always
+   wider than the screen plus its widest label, so no label is ever on screen twice. */
+.hero-backdrop { padding-bottom: var(--sheet-radius); }
+.hero-ticker {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding-block: .5rem;
+  border-top: 1px solid rgb(245 247 250 / .1);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.hero-ticker .marquee-track { animation: hero-ticker 44s linear infinite; }
+.hero-ticker .marquee-track > span {
+  min-width: 15vw;
+  justify-content: center;
+}
+
+/* The page rises over the dark hero as a sheet: a clean edge, no grey fade. */
+#main { --sheet-radius: clamp(1.25rem, 3vw, 2.5rem); }
+.hero-sheet {
+  z-index: 2;
+  margin-top: calc(-1 * var(--sheet-radius));
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+}
+
+/* Section backgrounds run to the viewport edge; the copy keeps the container's measure. */
+#software,
+#growth,
+#process,
+#design {
+  max-width: none;
+  padding-inline: calc(max(0px, (100% - var(--layout-max-width)) / 2) + var(--layout-gutter));
+}
+
+/* The hero's dot grid returns, quieter, in a corner of the two flat dark sections. */
+#software,
+#design {
+  --dots-at: 100% 100%;
+  background-image:
+    radial-gradient(75% 95% at var(--dots-at), transparent, var(--color-night) 72%),
+    radial-gradient(rgb(245 247 250 / .14) 1px, transparent 1.5px);
+  background-size: auto, 28px 28px;
+}
+#design { --dots-at: 100% 0%; }
+
+/* Eyebrow: live signal and the audience we build for, one word at a time. */
+/* On narrow screens it breaks once, after the slash, and the signal stays on the first line. */
+#top .hero-kicker {
+  display: flex;
+  align-items: flex-start;
+  column-gap: .6em;
+}
+.hero-live {
+  flex: none;
+  width: .55em;
+  height: .55em;
+  margin-top: calc((1lh - .55em) / 2);
+  margin-right: .35em;
+  background: var(--color-signal);
+  animation: hero-live 2s ease-out infinite;
+}
+.hero-audience {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hero-rotator {
+  display: inline-grid;
+  overflow: hidden;
+  color: var(--color-ink);
+}
+.hero-rotator > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  animation: hero-rotate 20s var(--ease-out-expo) infinite;
+}
+.hero-rotator > span:nth-child(2) { animation-delay: 2.5s; }
+.hero-rotator > span:nth-child(3) { animation-delay: 5s; }
+.hero-rotator > span:nth-child(4) { animation-delay: 7.5s; }
+.hero-rotator > span:nth-child(5) { animation-delay: 10s; }
+.hero-rotator > span:nth-child(6) { animation-delay: 12.5s; }
+.hero-rotator > span:nth-child(7) { animation-delay: 15s; }
+.hero-rotator > span:nth-child(8) { animation-delay: 17.5s; }
+
+/* Actions: down the page first, products beside it. */
+#top [data-fade="actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+.hero-ghost {
+  display: inline-flex;
+  align-items: center;
+  height: 3rem;
+  padding-inline: 1.5rem;
+  border: 1px solid rgb(245 247 250 / .22);
+  border-radius: 999px;
+  font-size: .9375rem;
+  font-weight: 500;
+  transition: background-color .3s, border-color .3s, color .3s;
+}
+.hero-ghost:hover {
+  background: #f5f7fa;
+  border-color: #f5f7fa;
+  color: #08090d;
+}
+
+/* Globe key: what the red and cyan lights stand for. */
+.hero-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem 1.75rem;
+  margin-top: 1rem;
+  font-size: .6875rem;
+  letter-spacing: .18em;
+}
+.hero-legend li {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+}
+.hero-legend i {
+  flex: none;
+  width: .6em;
+  height: .6em;
+}
+.hero-legend b {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+.hero-legend-supply {
+  background: var(--color-signal);
+}
+.hero-legend-demand {
+  border: 1px solid #3157ff;
+  border-radius: 50%;
+}
+
+/* Scroll cue: a signal pixel falling down a hairline. */
+.hero-scroll {
+  font-size: .6875rem;
+  letter-spacing: .18em;
+  transition: color .3s;
+}
+.hero-scroll:hover { color: var(--color-ink); }
+.hero-scroll-track {
+  position: relative;
+  width: 1px;
+  height: 1.75rem;
+  background: rgb(245 247 250 / .22);
+}
+.hero-scroll-track::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -1.5px;
+  width: 4px;
+  height: 4px;
+  background: var(--color-signal);
+  animation: hero-scroll 1.8s cubic-bezier(.65, 0, .35, 1) infinite;
+}
+
+@media (min-width: 1024px) {
+  .hero-backdrop { --hero-focus: 76% 50%; }
+  #top .hero-kicker,
+  #top .hero-legend,
+  #top .hero-scroll {
+    font-size: 1.125rem;
+    line-height: 1.5;
+    letter-spacing: .08em;
+  }
+  #top .hero-kicker { white-space: nowrap; }
+  #top [data-fade="actions"] a {
+    height: 3.25rem;
+    font-size: 1.125rem;
+  }
+  /* Desktop type floor for the whole page body: nothing renders below 18px. */
+  #main { font-size: 1.125rem; }
+  #main :is(.text-xs, .text-sm, .text-base, .text-\[0\.6875rem\], .text-\[0\.9375rem\]) {
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+  #main .font-mono { letter-spacing: .08em; }
+  #main a.bg-signal { height: 3.25rem; }
+  /* Cards grow with their copy instead of holding a fixed 4:5 frame. */
+  [data-capability-grid] > a {
+    aspect-ratio: auto;
+    min-height: clamp(24rem, 28vw, 28rem);
+  }
+  /* The globe overhangs its column, and the key below it still fits the first screen. */
+  #top [data-globe] { max-width: min(100%, calc(100svh - 12rem)); }
+  #hero-globe {
+    width: 112%;
+    max-width: none;
+    margin: -6%;
+  }
+}
+
+/* Between 1024 and 1279 the copy column is at its narrowest; tighter tracking keeps one line. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #top .hero-kicker { letter-spacing: .02em; }
+}
+
+@keyframes hero-live {
+  from { box-shadow: 0 0 0 0 rgb(242 70 70 / .55); }
+  to { box-shadow: 0 0 0 .7em rgb(242 70 70 / 0); }
+}
+@keyframes hero-rotate {
+  0% { opacity: 0; transform: translateY(80%); }
+  2.5%, 10.5% { opacity: 1; transform: none; }
+  12.5%, 100% { opacity: 0; transform: translateY(-80%); }
+}
+@keyframes hero-ticker {
+  to { transform: translateX(-50%); }
+}
+@keyframes hero-scroll {
+  0% { opacity: 0; transform: translateY(0); }
+  15%, 85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(1.5rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-live,
+  .hero-ticker .marquee-track,
+  .hero-scroll-track::after { animation: none; }
+  .hero-rotator { display: none; }
+  .hero-audience {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--color-ink);
+  }
+}
+
+/* === Hero stat strip: live, verified figures below the legend === */
+/* Visually separated from the globe legend by a hairline rule. */
+/* Typography scales with the site's existing sizes (not hard-coded px). */
+.hero-stat-strip {
+  margin-top: 1.5rem;
+  color: var(--color-muted);
+}
+.hero-stat-strip__rule {
+  height: 1px;
+  background: rgb(245 247 250 / .14);
+  margin-bottom: 1.25rem;
+}
+.hero-stat-strip__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem 2rem;
+  margin: 0;
+}
+.hero-stat-strip__item {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  min-width: 0;
+}
+.hero-stat-strip__label {
+  font-family: var(--font-mono);
+  font-size: .6875rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  line-height: 1.2;
+}
+.hero-stat-strip__value {
+  font-family: var(--font-sans);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1;
+  color: var(--color-ink);
+  margin: .15rem 0 0;
+}
+.hero-stat-strip__source {
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  opacity: .7;
+  margin: .1rem 0 0;
+}
+@media (min-width: 640px) {
+  .hero-stat-strip__value { font-size: 2.25rem; }
+}
+@media (min-width: 1024px) {
+  .hero-stat-strip__value { font-size: 2.5rem; }
+  .hero-stat-strip__label,
+  .hero-stat-strip__source { font-size: .75rem; letter-spacing: .14em; }
+}
+
+/* Scene-synchronized context cards, held above the globe's central geography. */
+.hero-data-cards {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: .625rem;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transform: translateY(-.35rem);
+  transition: opacity 1s ease, transform 1s cubic-bezier(.16, 1, .3, 1);
+  padding: 0 .5rem;
+  max-width: 22rem;
+  margin-inline: auto;
+}
+.hero-data-cards.is-visible { opacity: 1; transform: translateY(0); }
+
+.hero-data-card {
+  grid-area: 2 / 1;
+  position: relative;
+  pointer-events: none;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  min-width: 0;
+  max-width: none;
+  padding: .85rem 1rem .75rem;
+  background: rgb(14 16 22 / .92);
+  border: 1px solid rgb(245 247 250 / .1);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .28);
+  cursor: default;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .24s ease, transform .24s cubic-bezier(.16, 1, .3, 1), visibility 0s .24s,
+              border-color .4s ease,
+              box-shadow .4s ease,
+              background .4s ease;
+}
+.hero-data-card:hover,
+.hero-data-card:focus-visible {
+  transform: translateY(-4px);
+  background: rgb(18 20 28 / .82);
+  border-color: rgb(245 247 250 / .28);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / .08) inset,
+    0 20px 48px rgb(0 0 0 / .5),
+    0 4px 12px rgb(0 0 0 / .35);
+  outline: none;
+}
+
+.hero-data-card__dot {
+  position: absolute;
+  top: .7rem;
+  right: .7rem;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--color-signal);
+  opacity: .35;
+  transition: opacity .6s ease, background .6s ease;
+}
+
+.hero-data-card__region { font: .625rem/1.4 var(--font-mono); color: var(--color-muted); padding-right: .75rem; margin-bottom: .2rem; }
+.hero-data-card__value {
+  font-family: var(--font-sans);
+  font-size: 1.375rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -.03em;
+  line-height: 1;
+  color: var(--color-ink);
+  padding-right: 1rem; /* leave room for the dot */
+}
+.hero-data-card__label {
+  font-family: var(--font-mono);
+  font-size: .5625rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--color-ink);
+  opacity: .75;
+  margin-top: .15rem;
+}
+.hero-data-card__source {
+  font-family: var(--font-mono);
+  font-size: .5rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--color-muted);
+  opacity: .6;
+  margin-top: .25rem;
+  padding-top: .35rem;
+  border-top: 1px solid rgb(245 247 250 / .08);
+}
+
+.hero-data-card.is-active { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); transition-delay: 0s; border-color: rgb(49 87 255 / .35); }
+.hero-data-card.is-active .hero-data-card__dot { opacity: 1; }
+.hero-data-cards[data-tone="demand"] .hero-data-card__dot { background: rgb(49 87 255); }
+.hero-data-cards[data-tone="supply"] .hero-data-card.is-active { border-color: rgb(239 59 54 / .35); }
+.hero-data-cards.is-static .hero-data-card { transition: none; }
+.hero-story-caption {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  margin: 0 0 .1rem;
+  font: .625rem/1.4 var(--font-mono);
+  color: var(--color-muted);
+}
+.hero-story-heading { display: flex; justify-content: space-between; align-items: center; gap: .5rem; color: var(--color-ink); }
+.hero-story-heading [data-story-title] { min-height: 2.8em; }
+.hero-story-toggle { flex-shrink: 0; white-space: nowrap; }
+.hero-story-toggle { pointer-events: auto; color: var(--color-muted); font: inherit; background: none; border: 0; padding: .25rem 0 .25rem .5rem; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.hero-story-toggle:hover, .hero-story-toggle:focus-visible { color: var(--color-ink); }
+.hero-story-toggle:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+.hero-story-caption > span:last-child { opacity: .7; font-size: .5625rem; }
+.hero-data-leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+.hero-stat-strip__item { transition: opacity .6s ease; }
+.hero-stat-strip__item[data-story-active="false"] { opacity: .8; }
+
+@media (max-width: 1023px) {
+  .hero-data-cards { position: relative; top: auto; margin-bottom: 1.5rem; }
+}
+@media (max-width: 640px) {
+  .hero-data-cards {
+    position: static;
+    margin-bottom: 1.5rem;
+    padding: 0;
+  }
+  .hero-data-card {
+    min-width: 0;
+    padding: .7rem .85rem .6rem;
+  }
+  .hero-data-card__value { font-size: 1.125rem; }
+}
+@media (min-width: 1024px) {
+  .hero-data-card {
+    min-width: 0;
+    max-width: none;
+    padding: 1rem 1.15rem .85rem;
+  }
+  .hero-data-card__value { font-size: 1.625rem; }
+  .hero-data-card__label { font-size: .625rem; }
+  .hero-data-card__source { font-size: .5625rem; }
+}
+
+@media (min-width: 1024px) {
+  .hero-data-cards { top: .75rem; left: auto; right: 0; width: 17rem; max-width: 48%; margin: 0; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-data-cards { opacity: 1; transform: none; transition: none; }
+  .hero-data-card,
+  .hero-data-card__dot { animation: none; }
+  .hero-data-card { transform: none; transition: none; }
+  .hero-data-card__dot, .hero-stat-strip__item { transition: none; }
+  .hero-data-card:hover { transform: none; }
+}
+
+/* === Premium hero story caption: bigger baseline-aligned flag + Lucide pause === */
+.hero-story-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0 .5rem 1rem;
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.hero-story-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: .7em;
+  min-width: 0;
+}
+.hero-story-flag {
+  display: inline-flex;
+  width: 20px;
+  height: 14px;
+  flex: none;
+  align-self: center;
+  transform: translateY(0); /* baseline-aligned with text */
+}
+.hero-story-flag svg,
+.hero-story-flag .hero-flag {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(245 247 250 / .18);
+}
+.hero-story-title {
+  color: var(--color-ink);
+  letter-spacing: .12em;
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* Icon-only pause/play button — Lucide icon inside a circular glass chip */
+.hero-story-toggle {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(245 247 250 / .22);
+  border-radius: 50%;
+  background: rgb(14 16 22 / .72);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background .3s ease, border-color .3s ease;
+}
+.hero-story-toggle:hover,
+.hero-story-toggle:focus-visible {
+  background: rgb(22 24 32 / .92);
+  border-color: rgb(245 247 250 / .4);
+  outline: none;
+}
+.hero-story-toggle svg,
+.hero-story-toggle .lucide {
+  width: 14px;
+  height: 14px;
+  display: block;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* === Premium stat strip reveal: masked chunks for prefix/number/suffix === */
+.hero-stat-strip__value {
+  display: inline-flex;
+  align-items: baseline;
+  position: relative;
+}
+.hero-stat-strip__chunk {
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1;
+}
+.hero-stat-strip__chunk > span {
+  display: inline-block;
+  will-change: transform;
+}
+.hero-stat-strip__chunk--number {
+  font-variant-numeric: tabular-nums;
+  /* Stabilize width during count-up so layout doesn't shift. */
+  min-width: 2ch;
+}
+

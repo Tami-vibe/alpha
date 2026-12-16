@@ -1,0 +1,40 @@
+{
+  "fixedNormalA": {
+    "h1Opacity": "1",
+    "hash": "#product-engineering",
+    "hidden": false,
+    "path": "/technology/",
+    "reduced": false,
+    "visible": [
+      {
+        "data": {
+          "engine": "three.js r187",
+          "torusFrames": "27"
+        },
+        "height": 299,
+        "tag": "CANVAS",
+        "top": 294.46875,
+        "width": 864
+      }
+    ]
+  },
+  "fixedNormalB": {
+    "h1Opacity": "1",
+    "hash": "#product-engineering",
+    "hidden": false,
+    "path": "/technology/",
+    "reduced": false,
+    "visible": [
+      {
+        "data": {
+          "engine": "three.js r187",
+          "torusFrames": "55"
+        },
+        "height": 299,
+        "tag": "CANVAS",
+        "top": 294.46875,
+        "width": 864
+      }
+    ]
+  }
+}

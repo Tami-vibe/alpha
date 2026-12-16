@@ -1,0 +1,54 @@
+/* Derived from the current site accent in the builder, HTML and block theme. */
+/* Foregrounds: the ab-* inks are measured on the server; the CSS fallbacks only apply without them. */
+:root,.ab-panorama,.editor-styles-wrapper,.tone-picker,.cd-scale,.cd-sample,.cd-primary-sample{
+  --cd-on-accent:var(--ab-on-accent,white);
+  --cd-on-accent-hover:var(--ab-on-accent-hover,var(--cd-on-accent));
+  --cd-accent-ink:var(--ab-accent-ink,var(--color-accent));
+  --cd-focus-ink:var(--cd-accent-ink);
+  --service-icon:var(--ab-icon-500,var(--color-accent));
+  --ab-accent-0:var(--ab-palette-0,color-mix(in srgb,var(--color-accent) 5%,white));
+  --ab-accent-100:var(--ab-palette-100,color-mix(in srgb,var(--color-accent) 20%,white));
+  --ab-accent-200:var(--ab-palette-200,color-mix(in srgb,var(--color-accent) 40%,white));
+  --ab-accent-300:var(--ab-palette-300,color-mix(in srgb,var(--color-accent) 60%,white));
+  --ab-accent-400:var(--ab-palette-400,color-mix(in srgb,var(--color-accent) 80%,white));
+  --ab-accent-500:var(--ab-palette-500,var(--color-accent));
+  --ab-accent-600:var(--ab-palette-600,color-mix(in srgb,var(--color-accent) 80%,black));
+  --ab-accent-700:var(--ab-palette-700,color-mix(in srgb,var(--color-accent) 60%,black));
+  --ab-accent-800:var(--ab-palette-800,color-mix(in srgb,var(--color-accent) 40%,black));
+  --ab-accent-900:var(--ab-palette-900,color-mix(in srgb,var(--color-accent) 20%,black))
+}
+.design-serviceShade-0,.cd-companyShade-0 .ab-chiavari-facts{--service-pigment:var(--ab-accent-0);--service-icon:var(--ab-icon-0,var(--ab-accent-0))}
+.design-serviceShade-100,.cd-companyShade-100 .ab-chiavari-facts{--service-pigment:var(--ab-accent-100);--service-icon:var(--ab-icon-100,var(--ab-accent-100))}
+.design-serviceShade-200,.cd-companyShade-200 .ab-chiavari-facts{--service-pigment:var(--ab-accent-200);--service-icon:var(--ab-icon-200,var(--ab-accent-200))}
+.design-serviceShade-300,.cd-companyShade-300 .ab-chiavari-facts{--service-pigment:var(--ab-accent-300);--service-icon:var(--ab-icon-300,var(--ab-accent-300))}
+.design-serviceShade-400,.cd-companyShade-400 .ab-chiavari-facts{--service-pigment:var(--ab-accent-400);--service-icon:var(--ab-icon-400,var(--ab-accent-400))}
+.design-serviceShade-600,.cd-companyShade-600 .ab-chiavari-facts{--service-pigment:var(--ab-accent-600);--service-icon:var(--ab-icon-600,var(--ab-accent-600))}
+.design-serviceShade-700,.cd-companyShade-700 .ab-chiavari-facts{--service-pigment:var(--ab-accent-700);--service-icon:var(--ab-icon-700,var(--ab-accent-700))}
+.design-serviceShade-800,.cd-companyShade-800 .ab-chiavari-facts{--service-pigment:var(--ab-accent-800);--service-icon:var(--ab-icon-800,var(--ab-accent-800))}
+.design-serviceShade-900,.cd-companyShade-900 .ab-chiavari-facts{--service-pigment:var(--ab-accent-900);--service-icon:var(--ab-icon-900,var(--ab-accent-900))}
+/* Accent text follows the nearest surface. */
+:is(.bg-surface,.bg-bg,.bg-white,.group:hover .group-hover\:bg-white){--cd-accent-ink:var(--ab-accent-ink,var(--color-accent))}
+:is(.bg-ink,.offer-dark,.ab-studio :is([data-layout=night-grid],.ab-night-grid)){--cd-accent-ink:var(--ab-accent-ink-inverse,var(--color-accent));--service-icon:var(--cd-accent-ink)}
+:is(.bg-accent,.cd-brand-band>*)>*{--cd-accent-ink:var(--cd-on-accent);--cd-focus-ink:var(--cd-on-accent)}
+/* Focus rings are drawn outside the element, on its parent's surface. */
+:is(.bg-surface,.bg-bg,.bg-white,.group:hover .group-hover\:bg-white)>*{--cd-focus-ink:var(--ab-accent-ink,var(--color-accent))}
+:is(.bg-ink,.offer-dark,.ab-studio :is([data-layout=night-grid],.ab-night-grid))>*{--cd-focus-ink:var(--ab-accent-ink-inverse,var(--color-accent))}
+.design-serviceHover-fill,.cd-site .ab-chiavari-facts{--service-fill:CanvasText;--service-ink:Canvas}
+@supports (color:color(from red xyz-d65 x y z)){
+  /* Text and icons on a solid accent fill: black or white, whichever contrasts more. */
+  :root,.ab-panorama,.editor-styles-wrapper,.tone-picker,.cd-scale,.cd-sample,.cd-primary-sample{
+    --cd-on-accent:color(from var(--color-accent) xyz-d65 calc(.950456 * clamp(0,(.179128785 - y) * 100000000,1)) clamp(0,calc((.179128785 - y) * 100000000),1) calc(1.089058 * clamp(0,(.179128785 - y) * 100000000,1)));
+    --cd-on-accent-hover:color(from var(--ab-accent-600) xyz-d65 calc(.950456 * clamp(0,(.179128785 - y) * 100000000,1)) clamp(0,calc((.179128785 - y) * 100000000),1) calc(1.089058 * clamp(0,(.179128785 - y) * 100000000,1)))
+  }
+  .design-serviceHover-fill,.cd-site .ab-chiavari-facts{
+    --service-fill:var(--service-pigment,var(--ab-accent-500));
+    /* XYZ D65 Y is relative luminance. Black and white have equal WCAG contrast at sqrt(.0525) - .05. */
+    --white-channel:clamp(0,calc((.179128785 - y) * 100000000),1);
+    --service-ink:color(from var(--service-fill) xyz-d65 calc(.950456 * var(--white-channel)) var(--white-channel) calc(1.089058 * var(--white-channel)))
+  }
+}
+
+[data-promo-tone=red]{--promo-fill:#b42336;--promo-ink:white}
+[data-promo-tone=orange]{--promo-fill:#ff9a40;--promo-ink:#171717}
+[data-promo-tone=black]{--promo-fill:#15171b;--promo-ink:white}
+[data-promo-tone=brand]{--promo-fill:var(--color-accent);--promo-ink:var(--cd-on-accent)}

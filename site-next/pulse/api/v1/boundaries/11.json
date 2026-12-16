@@ -1,0 +1,49 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -77.1198,
+              38.9343
+            ],
+            [
+              -77.0395,
+              38.8697
+            ],
+            [
+              -77.039,
+              38.7916
+            ],
+            [
+              -76.9094,
+              38.8929
+            ],
+            [
+              -77.0409,
+              38.9958
+            ],
+            [
+              -77.1198,
+              38.9343
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "GEOID": "11001",
+        "STATE": "11",
+        "COUNTY": "001",
+        "NAME": "District of Columbia"
+      }
+    }
+  ],
+  "sourceUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?where=STATE%3D%2711%27&outFields=GEOID%2CSTATE%2CCOUNTY%2CNAME&f=geojson&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.01&resultRecordCount=1000",
+  "retrievedAt": "2026-11-20T00:32:56.674Z",
+  "boundaryVintage": "2026 TIGERweb service (retrieval vintage; source release date unknown)",
+  "methodology": "Official TIGERweb; generalized display boundaries, not cadastral precision."
+}

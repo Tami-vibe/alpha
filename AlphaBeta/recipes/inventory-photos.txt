@@ -1,0 +1,12 @@
+Inventory illustrations for the original Automotive recipe
+
+The first two inventory photographs are the source photographs used by the original recipe:
+https://images.unsplash.com/photo-1541899481282-d53bffe3c35d
+https://images.unsplash.com/photo-1609521263047-f8f205293f24
+Unsplash license: https://unsplash.com/license
+
+Peugeot 3008 II BlueHDi 130 (2021), photographed by Charles from Port Chester, New York.
+https://commons.wikimedia.org/wiki/File:Peugeot_3008_II_BlueHDi_130_(2021)_(52013942904).jpg
+Creative Commons Attribution 2.0 Generic: https://creativecommons.org/licenses/by/2.0/
+The export uses a resized Wikimedia thumbnail, cropped by the original inventory-card CSS.
+This is a model illustration. The original inventory photo URL no longer resolves.

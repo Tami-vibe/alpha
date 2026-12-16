@@ -1,0 +1,3 @@
+# Pulse data pipeline (scripts/). Install in a virtualenv: python3 -m venv .venv-pulse && .venv-pulse/bin/pip install -r scripts/requirements-pulse.txt
+duckdb==1.1.3
+xlrd==2.0.1  # legacy .xls tables (ISTAT road accidents)

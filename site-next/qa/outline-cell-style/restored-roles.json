@@ -1,0 +1,92 @@
+[
+  {
+    "number": 1,
+    "id": "9f8fb95e37",
+    "name": "Software"
+  },
+  {
+    "number": 3,
+    "id": "1168ad736e",
+    "name": "Websites"
+  },
+  {
+    "number": 6,
+    "id": "a8a5eeed14",
+    "name": "Cloud"
+  },
+  {
+    "number": 7,
+    "id": "4465add340",
+    "name": "Data"
+  },
+  {
+    "number": 8,
+    "id": "dfd183e5f6",
+    "name": "Software & Applications"
+  },
+  {
+    "number": 9,
+    "id": "8914284b98",
+    "name": "Websites & Digital Experiences"
+  },
+  {
+    "number": 11,
+    "id": "a1f9152a69",
+    "name": "Cloud, Data & Automation"
+  },
+  {
+    "number": 13,
+    "id": "374758a154",
+    "name": "Web platforms"
+  },
+  {
+    "number": 14,
+    "id": "fb7944d899",
+    "name": "Integrations"
+  },
+  {
+    "number": 16,
+    "id": "ceb3c78233",
+    "name": "Cloud & Infrastructure"
+  },
+  {
+    "number": 18,
+    "id": "5f742e8870",
+    "name": "Brand"
+  },
+  {
+    "number": 19,
+    "id": "507e0a5424",
+    "name": "Brand identity"
+  },
+  {
+    "number": 20,
+    "id": "b4c7be0a03",
+    "name": "Design systems"
+  },
+  {
+    "number": 23,
+    "id": "bc87ae9280",
+    "name": "Brand & Design / Service"
+  },
+  {
+    "number": 37,
+    "id": "536b1a4f69",
+    "name": "Investors"
+  },
+  {
+    "number": 44,
+    "id": "sprite-star",
+    "name": "Star / Motion"
+  },
+  {
+    "number": 45,
+    "id": "sprite-orbit",
+    "name": "Orbit / Motion"
+  },
+  {
+    "number": 48,
+    "id": "sprite-grid",
+    "name": "Grid / Motion"
+  }
+]

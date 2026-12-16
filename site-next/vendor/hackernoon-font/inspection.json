@@ -1,0 +1,14 @@
+{
+  "source": "https://brand.hackernoon.com/typography",
+  "download": "https://brand.hackernoon.com/downloads/hackernoon-font-v2.zip",
+  "inspected": "2026-11-17",
+  "fontFamily": "HackerNoon V2",
+  "version": "Version 001.002",
+  "fsType": 0,
+  "glyphCount": 101,
+  "upstreamPermission": "Designed by Kien Dao. Property of HackerNoon. Free for all.",
+  "licenseDocument": "No standalone license supplied in ZIP or upstream repository. Official typography page grants Free for all; OS/2 fsType=0 specifies installable embedding. No standardized SPDX license claimed.",
+  "modifications": "TTF losslessly encoded to WOFF2 using FontTools 4.60.2 + Brotli 1.2.1. No glyph edits or subsetting. CSS alias Hacker Noon.",
+  "originalSHA256": "ac3f3448e2435f33dc1f3fd5bd55ea095b3d3cf51b11e4c9db5d7ce76ed06ec6",
+  "woff2SHA256": "94e51010772b44282a079a35a7e1d7804b973100910609fb0c462e6c72c9a14e"
+}

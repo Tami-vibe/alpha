@@ -1,0 +1,1082 @@
+[
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 7643,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/capabilities/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2689,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/technology/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 4243,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/approach/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 4415,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/company/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 3700,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/institutions/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2436,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/data-security/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2313,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/accessibility/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2313,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon/",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/colophon/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 11872,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/privacy/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 1292,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/cookies/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 1292,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/products/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 1208,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/investors/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2688,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/contact/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2481,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/brand-identity/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 5542,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/experiments/cinematic-hero/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 900,
+    "v": [
+      1440,
+      900
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 8358,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/capabilities/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 3099,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/technology/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 5703,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/approach/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 4204,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/company/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 3876,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/institutions/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2487,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/data-security/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2358,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/accessibility/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2358,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon/",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/colophon/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 10366,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/privacy/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 1426,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/cookies/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 1426,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/products/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 1136,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/investors/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2785,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/contact/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2562,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/brand-identity/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 4695,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/experiments/cinematic-hero/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 1024,
+    "v": [
+      768,
+      1024
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 8714,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/capabilities/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 3515,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/technology/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 5259,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/approach/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 4342,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/company/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 4091,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/institutions/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2662,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/data-security/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2502,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/accessibility/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 2502,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon/",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/colophon/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 14054,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/privacy/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 1508,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/cookies/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 1508,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/products/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 1330,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/investors/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 3027,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/contact/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 3310,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [
+      "/company/",
+      "/institutions/",
+      "/data-security/",
+      "/accessibility/",
+      "/colophon",
+      "/privacy/",
+      "/cookies/"
+    ],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/brand-identity/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 8142,
+    "v": [
+      390,
+      844
+    ]
+  },
+  {
+    "brokenImages": 0,
+    "fonts": "loaded",
+    "footerLinks": [],
+    "hiddenCopy": [],
+    "overflow": 0,
+    "path": "/experiments/cinematic-hero/",
+    "rangeAPI": "function",
+    "reduce": true,
+    "scrollHeight": 844,
+    "v": [
+      390,
+      844
+    ]
+  }
+]

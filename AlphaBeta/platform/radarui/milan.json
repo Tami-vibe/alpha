@@ -1,0 +1,343 @@
+{
+  "source": "Pulse IT-PROV-215",
+  "generatedAt": "2026-11-22T16:42:18Z",
+  "sources": [
+    {
+      "name": "Overture Maps Foundation — Places",
+      "release": "2026-11-18.0",
+      "license": "CDLA-Permissive-2.0 / Apache-2.0 / CC0-1.0 (per record, see sources[].license)",
+      "attribution": "© Overture Maps Foundation and contributors",
+      "url": "https://docs.overturemaps.org/guides/places/",
+      "hash": "4b93412b701a16bfe9e51d2b4a6a964f388a7ac808634a64a68417d4ecf21613"
+    },
+    {
+      "name": "EU VIES (VAT Information Exchange System)",
+      "use": "confirms the VAT number published on the business website is active",
+      "url": "https://ec.europa.eu/taxation_customs/vies/"
+    },
+    {
+      "name": "OpenStreetMap via Overpass API",
+      "use": "corroboration only, records not copied",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "hash": "9cd98110c3163e957721096877ed9b74de8c5e0d4c33cf8b910859db7e7894c1"
+    },
+    {
+      "name": "Ministero delle Infrastrutture e dei Trasporti — Officine autorizzate dalla Motorizzazione",
+      "use": "corroboration only (31/12/2019 snapshot)",
+      "license": "CC-BY-4.0",
+      "url": "https://dati.mit.gov.it/catalog/dataset/4d84821e-3bf0-412c-8e69-5262fc0e0eda",
+      "hash": "a4da0cb2905b94debc17842eadb5ca9ec0270f9b63f046d7edc7b417190969f9"
+    },
+    {
+      "name": "Registro Imprese / Camera di Commercio (counts)",
+      "use": "registered businesses per service, for coverage",
+      "license": "CC-BY-4.0"
+    }
+  ],
+  "listings": [
+    {
+      "id": "077e537f-68d7-4670-84ac-bb33b91c4f40",
+      "name": "Autoglass Europe & Car Solutions",
+      "address": "Via Cenisio, 13",
+      "postcode": "20154",
+      "lat": 45.487452,
+      "lon": 9.170675,
+      "phone": "+390283420623",
+      "website": "https://www.autoglasseurope.com/",
+      "tier": "verified",
+      "subtype": "Car glass",
+      "evidence": {
+        "sources": [
+          {
+            "dataset": "meta",
+            "license": "CDLA-Permissive-2.0",
+            "recordId": "269358029931795",
+            "updated": "2026-11-02T00:00:00.000Z"
+          },
+          {
+            "dataset": "Overture",
+            "license": "CDLA-Permissive-2.0",
+            "recordId": null,
+            "updated": "2026-11-11T15:48:27Z"
+          }
+        ],
+        "alsoOnOpenStreetMap": false,
+        "onMitInspectionList2019": false,
+        "vat": "13501340965",
+        "viesName": "AUTOGLASS MILANO SRL",
+        "viesCheckedAt": "2026-11-22T15:59:29.303Z",
+        "websiteCheckedAt": "2026-11-21T20:31:17Z",
+        "websiteHttp": "200",
+        "independentSources": 1
+      }
+    },
+    {
+      "id": "dfdf5443-053d-46ed-a846-24b7cede80f4",
+      "name": "Doctor Glass",
+      "address": "Via delle Forze Armate, 101",
+      "postcode": "20147",
+      "lat": 45.462725,
+      "lon": 9.126326,
+      "phone": "+390245495757",
+      "website": "https://www.doctorglass.com/centri-specializzati/milano/milano-forze-armate-153?utm_content=GMB&utm_medium=organic&utm_source=local",
+      "tier": "verified",
+      "subtype": "Car glass",
+      "evidence": {
+        "sources": [
+          {
+            "dataset": "meta",
+            "license": "CDLA-Permissive-2.0",
+            "recordId": "1557863047808498",
+            "updated": "2026-11-02T00:00:00.000Z"
+          },
+          {
+            "dataset": "Overture",
+            "license": "CDLA-Permissive-2.0",
+            "recordId": null,
+            "updated": "2026-11-11T15:48:27Z"
+          }
+        ],
+        "alsoOnOpenStreetMap": false,
+        "onMitInspectionList2019": false,
+        "vat": "13295980158",
+        "viesName": "DOCTOR GLASS GROUP S.R.L. O IN FORMA ABBREVIATA 'DGG S.R.L.'",
+        "viesCheckedAt": "2026-11-21T04:54:41.141Z",
+        "websiteCheckedAt": "2026-11-21T20:28:40Z",
+        "websiteHttp": "200",
+        "independentSources": 1
+      }
+    },
+    {
+      "id": "e71f0d9a-b38b-4007-995a-4334b400e7bb",
+      "name": "Carrozzeria Auto Club",
+      "siteFacts": {
+        "shortName": "Auto Club",
+        "email": "info@carrozzeriaautoclub.com",
+        "heroCaption": "Un graffio, un’ammaccatura o un vetro rotto? Chiedici un preventivo gratuito.",
+        "partners": [
+          "Mach1",
+          "Allianz Viva",
+          "Dottor Grandine"
+        ],
+        "benefits": [
+          {
+            "title": "Preventivo gratuito",
+            "body": "Descrivi il danno per richiedere una valutazione."
+          },
+          {
+            "title": "Ritiro a domicilio",
+            "body": "Chiedi se il ritiro è disponibile al tuo indirizzo."
+          },
+          {
+            "title": "Auto sostitutiva",
+            "body": "Verifica la disponibilità per i giorni della riparazione."
+          }
+        ]
+      },
+      "address": "Via C. R. Darwin, 15",
+      "postcode": "20019",
+      "phone": "+390236751172",
+      "website": "https://www.carrozzeriaautoclub.com/",
+      "lat": 45.463581,
+      "lon": 9.05786,
+      "tier": "crosschecked",
+      "comune": "Settimo Milanese",
+      "serviceLabel": "Body shops & car glass",
+      "subtype": "Bodywork & glass",
+      "evidence": {
+        "sources": [
+          {
+            "dataset": "meta",
+            "license": "CDLA-Permissive-2.0",
+            "recordId": "1798850486902608",
+            "updated": "2026-11-02T00:00:00.000Z"
+          },
+          {
+            "dataset": "BrightQuery",
+            "license": "CDLA-Permissive-2.0",
+            "recordId": "33543789460",
+            "updated": "2026-11-11T05:21:49.035Z"
+          },
+          {
+            "dataset": "Overture",
+            "license": "CDLA-Permissive-2.0",
+            "recordId": null,
+            "updated": "2026-11-11T15:48:27Z"
+          }
+        ],
+        "alsoOnOpenStreetMap": false,
+        "onMitInspectionList2019": false,
+        "vat": null,
+        "viesName": null,
+        "viesCheckedAt": null,
+        "websiteCheckedAt": "2026-11-21T20:26:28Z",
+        "websiteHttp": "200",
+        "independentSources": 2
+      }
+    }
+  ],
+  "postcodeBasis": "Median coordinates of geolocated Pulse records per Milan postcode",
+  "postcodes": {
+    "20100": [
+      45.51313,
+      9.22218
+    ],
+    "20120": [
+      45.46796,
+      9.18178
+    ],
+    "20121": [
+      45.47552,
+      9.19222
+    ],
+    "20122": [
+      45.46252,
+      9.19563
+    ],
+    "20123": [
+      45.4602,
+      9.17397
+    ],
+    "20124": [
+      45.48435,
+      9.19825
+    ],
+    "20125": [
+      45.4987,
+      9.20519
+    ],
+    "20126": [
+      45.51312,
+      9.2204
+    ],
+    "20127": [
+      45.49795,
+      9.2211
+    ],
+    "20128": [
+      45.50986,
+      9.22948
+    ],
+    "20129": [
+      45.47071,
+      9.21277
+    ],
+    "20131": [
+      45.48667,
+      9.22786
+    ],
+    "20132": [
+      45.50196,
+      9.24163
+    ],
+    "20133": [
+      45.46886,
+      9.23362
+    ],
+    "20134": [
+      45.48012,
+      9.24274
+    ],
+    "20135": [
+      45.45172,
+      9.2078
+    ],
+    "20136": [
+      45.44957,
+      9.18259
+    ],
+    "20137": [
+      45.45253,
+      9.2256
+    ],
+    "20138": [
+      45.45048,
+      9.24589
+    ],
+    "20139": [
+      45.43808,
+      9.21828
+    ],
+    "20141": [
+      45.4369,
+      9.19183
+    ],
+    "20142": [
+      45.43119,
+      9.17016
+    ],
+    "20143": [
+      45.44359,
+      9.16039
+    ],
+    "20144": [
+      45.45635,
+      9.16292
+    ],
+    "20145": [
+      45.47018,
+      9.16117
+    ],
+    "20146": [
+      45.45694,
+      9.14786
+    ],
+    "20147": [
+      45.46014,
+      9.12795
+    ],
+    "20148": [
+      45.47096,
+      9.13776
+    ],
+    "20149": [
+      45.48473,
+      9.15199
+    ],
+    "20151": [
+      45.49838,
+      9.12856
+    ],
+    "20152": [
+      45.45982,
+      9.09622
+    ],
+    "20153": [
+      45.47316,
+      9.09059
+    ],
+    "20154": [
+      45.48483,
+      9.16771
+    ],
+    "20155": [
+      45.49155,
+      9.15458
+    ],
+    "20156": [
+      45.50077,
+      9.1391
+    ],
+    "20157": [
+      45.51041,
+      9.13798
+    ],
+    "20158": [
+      45.50143,
+      9.1703
+    ],
+    "20159": [
+      45.49642,
+      9.18779
+    ],
+    "20161": [
+      45.51414,
+      9.17102
+    ],
+    "20162": [
+      45.5168,
+      9.19309
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+/* A terminal caret: long on phase, abrupt off phase, no interpolated fade.
+   The silhouette stays visible; only the signal cell blinks by default. */
+svg[data-icon-family="pixel"] [data-pixel-accent] {
+  animation: alpha-cursor-blink var(--icon-duration, 1200ms) steps(1, end) infinite;
+}
+@keyframes alpha-cursor-blink {
+  0%, 64% { opacity: 1; }
+  65%, 99% { opacity: 0; }
+  100% { opacity: 1; }
+}
+/* One soft dropout per cycle, not rapid full-brightness flashing. */
+@keyframes alpha-pixel-flicker {
+  0%, 40%, 60%, 100% { opacity: 1; }
+  42%, 57% { opacity: .55; }
+}
+#icon-library[data-motion="none"] svg [data-pixel-accent],
+#icon-library .icon-studio-original svg [data-pixel-accent] { animation: none; opacity: 1; }
+#icon-library[data-motion="flicker"] .icon-studio-preview svg[data-icon-family="pixel"] {
+  animation: alpha-pixel-flicker var(--icon-duration, 1200ms) steps(1, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  svg[data-icon-family="pixel"], svg[data-icon-family="pixel"] [data-pixel-accent] {
+    animation: none !important; opacity: 1 !important;
+  }
+}
+
+/* One fixed square lights red; its successor takes over at the next grid step. */
+[data-alpha-accent-cell]{fill:currentColor;animation:var(--signal-keyframe) var(--signal-cycle,3s) steps(1,end) infinite;animation-delay:var(--signal-delay,0s)}
+#icon-library [data-alpha-accent-cell]{animation-duration:var(--icon-duration,4000ms);animation-delay:calc(var(--signal-phase,-1) * var(--icon-duration,4000ms))}
+#icon-library[data-motion=none] [data-alpha-accent-cell]{animation:none}
+[data-alpha-line-pulse]{animation:alpha-line-pulse var(--signal-cycle,2.8s) linear infinite;animation-delay:var(--signal-delay,0s)}
+@keyframes alpha-line-pulse{0%,8%{stroke:#f24646}22%,100%{stroke:currentColor}}
+#icon-library[data-motion=none] [data-alpha-line-pulse]{animation:none}
+#icon-library .icon-motion-paused :is([data-alpha-accent-cell],[data-alpha-line-pulse],.icon-studio-svg){animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){[data-alpha-accent-cell],[data-alpha-line-pulse]{animation:none!important}}
+#icon-library[data-motion=none] [data-outline-step="0"]{fill:#f24646}
+@media(prefers-reduced-motion:reduce){[data-outline-step="0"]{fill:#f24646}}

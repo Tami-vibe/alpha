@@ -1,0 +1,17 @@
+{
+  "officialAssetHashes": 282,
+  "mappedWebsiteIconIDs": 48,
+  "pixelGallery": 248,
+  "lineGallery": 34,
+  "preservedRenderersAndBaseStyles": [
+    "src/effects/footer-wordmark.ts",
+    "src/pages/colophon/lamed.ts",
+    "src/pages/colophon/identity.ts",
+    "src/motion/controller.ts",
+    "src/styles/base.css",
+    "src/styles/layout.css",
+    "brand-identity/binary-logo.ts"
+  ],
+  "backup": "artifacts/backups/site-next-before-hackernoon-20261117.tar.gz",
+  "customGeometryActive": false
+}

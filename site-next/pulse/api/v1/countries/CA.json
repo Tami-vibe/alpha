@@ -1,0 +1,294 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "apiVersion": "v1",
+    "lastRefresh": "2026-11-18",
+    "nextScheduledRefresh": "2026-12-15",
+    "methodology": "Numbers are pulled from the primary release of each listed source. Stored source records retain their original periods and attribution. The monthly FRED adapter preserves available history from 2025; BEA state PCE 2024–2025 estimates are imported from the September 30, 2026 SAPCE release. Census 2026 Gazetteer identities support navigation only; EIA ingestion is not implemented. Report-based figures (USDA, Eurostat, Bain, Statistics Canada) are updated on each release.",
+    "figureCount": 67
+  },
+  "iso": "CA",
+  "name": "Canada",
+  "available": true,
+  "metrics": [
+    {
+      "id": "ca-food-family",
+      "geographyId": "CA",
+      "label": "CA family-of-4 food budget",
+      "value": "C$17,572",
+      "context": "Projected annual food cost; prices forecast to rise 4–6% in 2026",
+      "region": "CA",
+      "source": "Dalhousie Canada's Food Price Report 2026",
+      "sourceUrl": "https://mymoneycoach.ca/blog/average-monthly-expenses-and-cost-of-living-in-canada",
+      "period": "2026",
+      "lastUpdated": "2026-11-18",
+      "status": "forecast"
+    },
+    {
+      "id": "ca-utilities-avg",
+      "geographyId": "CA",
+      "label": "CA avg household utilities",
+      "value": "C$300/mo",
+      "context": "Electricity + heating + water + waste combined",
+      "region": "CA",
+      "source": "Statistics Canada Survey of Household Spending",
+      "sourceUrl": "https://www.neobanc.com/articles/cost-of-living-canada",
+      "period": "2026",
+      "lastUpdated": "2026-11-18",
+      "status": "actual"
+    },
+    {
+      "id": "ca-gas-yoy",
+      "geographyId": "CA",
+      "label": "CA gasoline inflation (May 2026)",
+      "value": "+33.2% YoY",
+      "context": "Drove headline CPI to 3.2% in May 2026",
+      "region": "CA",
+      "source": "Statistics Canada CPI",
+      "sourceUrl": "https://www.theglobalstatistics.com/cost-of-living-statistics-in-canada/",
+      "period": "May 2026",
+      "lastUpdated": "2026-11-18",
+      "status": "actual"
+    },
+    {
+      "id": "ca-shelter-share",
+      "geographyId": "CA",
+      "label": "CA shelter share of spending",
+      "value": "28–30%",
+      "context": "Largest household category — ahead of transport and food (~16% each)",
+      "region": "CA",
+      "source": "Statistics Canada CPI basket",
+      "sourceUrl": "https://emohpay.com/canadian-spending-statistics/",
+      "period": "2026",
+      "lastUpdated": "2026-11-18",
+      "status": "estimate"
+    }
+  ],
+  "atlasPoints": [
+    {
+      "metricId": "food-share",
+      "placeId": "CA",
+      "label": "CA",
+      "iso": "CA",
+      "lat": 56.1,
+      "lon": -106.3,
+      "value": 14,
+      "formatted": "14%",
+      "unit": "% of spending",
+      "period": "2026",
+      "source": "USDA ERS / national stats",
+      "sourceUrl": "https://www.ers.usda.gov/data-products/food-expenditure-series",
+      "status": "estimate"
+    }
+  ],
+  "figureCount": 5,
+  "catalog": [
+    {
+      "id": "scalar:ca-food-family",
+      "metricId": "ca-food-family",
+      "datasetId": "pulse",
+      "label": "CA family-of-4 food budget",
+      "value": "C$17,572",
+      "geographyId": "CA",
+      "level": "country",
+      "sector": "food",
+      "date": "2026",
+      "year": 2026,
+      "unit": "C$",
+      "source": "Dalhousie Canada's Food Price Report 2026",
+      "sourceUrl": "https://mymoneycoach.ca/blog/average-monthly-expenses-and-cost-of-living-in-canada",
+      "status": "forecast",
+      "statusBasis": "Inferred from original period/label/context; original wording retained.",
+      "note": "Projected annual food cost; prices forecast to rise 4–6% in 2026",
+      "provenance": "repository-attributed",
+      "cadence": "scalar",
+      "partial": false,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "2026",
+        "frequency": null,
+        "status": "forecast",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Dalhousie Canada's Food Price Report 2026",
+          "url": "https://mymoneycoach.ca/blog/average-monthly-expenses-and-cost-of-living-in-canada"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": null,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "scalar:ca-utilities-avg",
+      "metricId": "ca-utilities-avg",
+      "datasetId": "pulse",
+      "label": "CA avg household utilities",
+      "value": "C$300/mo",
+      "geographyId": "CA",
+      "level": "country",
+      "sector": "electricity",
+      "date": "2026",
+      "year": 2026,
+      "unit": "C$/mo",
+      "source": "Statistics Canada Survey of Household Spending",
+      "sourceUrl": "https://www.neobanc.com/articles/cost-of-living-canada",
+      "status": "actual",
+      "statusBasis": "Inferred from original period/label/context; original wording retained.",
+      "note": "Electricity + heating + water + waste combined",
+      "provenance": "repository-attributed",
+      "cadence": "scalar",
+      "partial": false,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "2026",
+        "frequency": null,
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Statistics Canada Survey of Household Spending",
+          "url": "https://www.neobanc.com/articles/cost-of-living-canada"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": null,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "scalar:ca-gas-yoy",
+      "metricId": "ca-gas-yoy",
+      "datasetId": "pulse",
+      "label": "CA gasoline inflation (May 2026)",
+      "value": "+33.2% YoY",
+      "geographyId": "CA",
+      "level": "country",
+      "sector": "fuel",
+      "date": "May 2026",
+      "year": 2026,
+      "unit": "% YoY",
+      "source": "Statistics Canada CPI",
+      "sourceUrl": "https://www.theglobalstatistics.com/cost-of-living-statistics-in-canada/",
+      "status": "actual",
+      "statusBasis": "Inferred from original period/label/context; original wording retained.",
+      "note": "Drove headline CPI to 3.2% in May 2026",
+      "provenance": "repository-attributed",
+      "cadence": "scalar",
+      "partial": false,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "May 2026",
+        "frequency": null,
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Statistics Canada CPI",
+          "url": "https://www.theglobalstatistics.com/cost-of-living-statistics-in-canada/"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": null,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "scalar:ca-shelter-share",
+      "metricId": "ca-shelter-share",
+      "datasetId": "pulse",
+      "label": "CA shelter share of spending",
+      "value": "28–30%",
+      "geographyId": "CA",
+      "level": "country",
+      "sector": "water",
+      "date": "2026",
+      "year": 2026,
+      "unit": "%",
+      "source": "Statistics Canada CPI basket",
+      "sourceUrl": "https://emohpay.com/canadian-spending-statistics/",
+      "status": "estimate",
+      "statusBasis": "Inferred from original period/label/context; original wording retained.",
+      "note": "Largest household category — ahead of transport and food (~16% each)",
+      "provenance": "repository-attributed",
+      "cadence": "scalar",
+      "partial": false,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "2026",
+        "frequency": null,
+        "status": "estimate",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Statistics Canada CPI basket",
+          "url": "https://emohpay.com/canadian-spending-statistics/"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": null,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "FOOD_SHARE_BY_REGION:1",
+      "metricId": "FOOD_SHARE_BY_REGION",
+      "datasetId": "FOOD_SHARE_BY_REGION",
+      "label": "Food share: CA",
+      "value": "14",
+      "valueNumeric": 14,
+      "geographyId": "CA",
+      "level": "country",
+      "sector": "food",
+      "date": "2026",
+      "year": 2026,
+      "unit": "% of household spending",
+      "source": "USDA ERS / national statistics",
+      "sourceUrl": "https://www.ers.usda.gov/data-products/food-expenditure-series",
+      "status": "estimate",
+      "statusBasis": "Adapted from repository dataset metadata; not independently reverified in this audit.",
+      "note": "US denominator is disposable income; other rows use household spending. Not like-for-like.",
+      "provenance": "repository-attributed",
+      "cadence": "snapshot",
+      "partial": false,
+      "comparisonEligible": true,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "2026",
+        "frequency": "snapshot",
+        "status": "estimate",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "USDA ERS / national statistics",
+          "url": "https://www.ers.usda.gov/data-products/food-expenditure-series"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": true,
+          "methodology": null
+        }
+      }
+    }
+  ]
+}

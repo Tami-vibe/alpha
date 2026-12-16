@@ -1,0 +1,596 @@
+[
+  {
+    "id": "9f8fb95e37",
+    "name": "code",
+    "visualDefinition": "A terminal window with a command prompt and cursor expresses software.",
+    "rows": [
+      "###########",
+      "#.#.#.....#",
+      "###########",
+      "#.........#",
+      "#.#.......#",
+      "#..#......#",
+      "#...#.....#",
+      "#..#......#",
+      "#.#..####.#",
+      "#.........#",
+      "###########"
+    ]
+  },
+  {
+    "id": "1168ad736e",
+    "name": "browser",
+    "visualDefinition": "A browser window with toolbar and asymmetric page content.",
+    "rows": [
+      ".#########.",
+      ".#.......#.",
+      ".#.#.#...#.",
+      ".#########.",
+      ".#.......#.",
+      ".#.###.#.#.",
+      ".#.....#.#.",
+      ".#.#####.#.",
+      ".#.......#.",
+      ".#########.",
+      "..........."
+    ]
+  },
+  {
+    "id": "a8a5eeed14",
+    "name": "cloud",
+    "visualDefinition": "A cloud with a tall crown, a low left bump and a flat base.",
+    "rows": [
+      "...........",
+      "....###....",
+      "...#...#...",
+      "...#...###.",
+      ".###.....#.",
+      ".#.......##",
+      "#.........#",
+      "#.........#",
+      ".#########.",
+      "...........",
+      "..........."
+    ]
+  },
+  {
+    "id": "4465add340",
+    "name": "database",
+    "visualDefinition": "Three curved storage tiers identify a database.",
+    "rows": [
+      "...#####...",
+      ".##.....##.",
+      ".#.......#.",
+      ".##.....##.",
+      ".#.#####.#.",
+      ".#.......#.",
+      ".##.....##.",
+      ".#.#####.#.",
+      ".#.......#.",
+      ".##.....##.",
+      "...#####..."
+    ]
+  },
+  {
+    "id": "dfd183e5f6",
+    "name": "application-code",
+    "visualDefinition": "An application window containing a code-bracket pair.",
+    "rows": [
+      ".#########.",
+      ".#.......#.",
+      ".#.#.#...#.",
+      ".#########.",
+      ".#.......#.",
+      ".#..#.#..#.",
+      ".#.#...#.#.",
+      ".#..#.#..#.",
+      ".#.......#.",
+      ".#########.",
+      "..........."
+    ]
+  },
+  {
+    "id": "8914284b98",
+    "name": "responsive-web",
+    "visualDefinition": "A desktop browser and smaller overlapping mobile viewport.",
+    "rows": [
+      "#########..",
+      "#.......#..",
+      "#########..",
+      "#.......#..",
+      "#..###..#..",
+      "#.......#..",
+      "#....######",
+      "######....#",
+      ".....#....#",
+      ".....#....#",
+      ".....######"
+    ]
+  },
+  {
+    "id": "a1f9152a69",
+    "name": "cloud-workflow",
+    "visualDefinition": "Cloud connected to two workflow nodes through a shared bus.",
+    "rows": [
+      "....###....",
+      "...#...#...",
+      ".##.....##.",
+      "#.........#",
+      ".#########.",
+      ".....#.....",
+      "..#######..",
+      "..#..#..#..",
+      ".###.#.###.",
+      ".#.#.#.#.#.",
+      ".###...###."
+    ]
+  },
+  {
+    "id": "374758a154",
+    "name": "web-platform",
+    "visualDefinition": "A web application on a monitor with a distinct pedestal.",
+    "rows": [
+      ".#########.",
+      ".#.......#.",
+      ".#########.",
+      ".#.......#.",
+      ".#.#####.#.",
+      ".#.#...#.#.",
+      ".#.#####.#.",
+      ".#.......#.",
+      ".#########.",
+      ".....#.....",
+      "...#####..."
+    ]
+  },
+  {
+    "id": "ceb3c78233",
+    "name": "server-network",
+    "visualDefinition": "Two rack-mounted servers with status lamps and a network base.",
+    "rows": [
+      ".#########.",
+      ".#.......#.",
+      ".#.#.###.#.",
+      ".#.......#.",
+      ".#########.",
+      ".#.......#.",
+      ".#.#.###.#.",
+      ".#.......#.",
+      ".#########.",
+      ".....#.....",
+      "..#######.."
+    ]
+  },
+  {
+    "id": "5f742e8870",
+    "name": "brand-mark",
+    "visualDefinition": "The Alpha mark: a three-point crown above a heart.",
+    "rows": [
+      ".#...#...#.",
+      ".##.###.##.",
+      ".#########.",
+      "...........",
+      "..##...##..",
+      ".####.####.",
+      ".#########.",
+      "..#######..",
+      "...#####...",
+      "....###....",
+      ".....#....."
+    ]
+  },
+  {
+    "id": "507e0a5424",
+    "name": "identity-monogram",
+    "visualDefinition": "An A monogram inside a consistent identity specimen frame.",
+    "rows": [
+      ".#########.",
+      ".#.......#.",
+      ".#..###..#.",
+      ".#.#...#.#.",
+      ".#.#...#.#.",
+      ".#.#####.#.",
+      ".#.#...#.#.",
+      ".#.#...#.#.",
+      ".#.......#.",
+      ".#########.",
+      "..........."
+    ]
+  },
+  {
+    "id": "bc87ae9280",
+    "name": "design-pencil",
+    "visualDefinition": "An upright pencil: eraser band, faceted body and sharpened tip.",
+    "rows": [
+      "...#####...",
+      "...#...#...",
+      "...#####...",
+      "...#.#.#...",
+      "...#.#.#...",
+      "...#.#.#...",
+      "...#.#.#...",
+      "...#####...",
+      "....#.#....",
+      "....###....",
+      ".....#....."
+    ]
+  },
+  {
+    "id": "536b1a4f69",
+    "name": "investment-growth",
+    "visualDefinition": "A rising trend line with an arrow head above a baseline.",
+    "rows": [
+      "...........",
+      "......####.",
+      "........##.",
+      ".......#.#.",
+      "..#...#..#.",
+      ".#.#.#.....",
+      "#...#......",
+      "...........",
+      "...........",
+      "###########",
+      "..........."
+    ]
+  },
+  {
+    "id": "sprite-orbit",
+    "name": "orbit",
+    "visualDefinition": "A central satellite body enclosed by a clear orbital ring.",
+    "rows": [
+      "....###....",
+      "..##...##..",
+      ".#.......#.",
+      "#....#....#",
+      "#...#.#...#",
+      "#..#...#..#",
+      "#...#.#...#",
+      "#....#....#",
+      ".#.......#.",
+      "..##...##..",
+      "....###...."
+    ]
+  },
+  {
+    "id": "e394746d91",
+    "name": "megaphone",
+    "visualDefinition": "A megaphone: narrow mouthpiece, flaring cone and a grip below.",
+    "rows": [
+      ".........#.",
+      ".......###.",
+      ".....##..#.",
+      "#####....#.",
+      "#........#.",
+      "#........#.",
+      "#####....#.",
+      ".#.#.##..#.",
+      ".#.#...###.",
+      ".###.....#.",
+      "..........."
+    ]
+  },
+  {
+    "id": "e147ba1813",
+    "name": "megaphone",
+    "visualDefinition": "A megaphone: narrow mouthpiece, flaring cone and a grip below.",
+    "rows": [
+      ".........#.",
+      ".......###.",
+      ".....##..#.",
+      "#####....#.",
+      "#........#.",
+      "#........#.",
+      "#####....#.",
+      ".#.#.##..#.",
+      ".#.#...###.",
+      ".###.....#.",
+      "..........."
+    ]
+  },
+  {
+    "id": "ed6c5023f8",
+    "name": "megaphone",
+    "visualDefinition": "A megaphone: narrow mouthpiece, flaring cone and a grip below.",
+    "rows": [
+      ".........#.",
+      ".......###.",
+      ".....##..#.",
+      "#####....#.",
+      "#........#.",
+      "#........#.",
+      "#####....#.",
+      ".#.#.##..#.",
+      ".#.#...###.",
+      ".###.....#.",
+      "..........."
+    ]
+  },
+  {
+    "id": "68c3835bef",
+    "name": "bar-chart",
+    "visualDefinition": "Three rising bars against a vertical and horizontal axis.",
+    "rows": [
+      "#..........",
+      "#.......##.",
+      "#.......##.",
+      "#....##.##.",
+      "#....##.##.",
+      "#.##.##.##.",
+      "#.##.##.##.",
+      "#.##.##.##.",
+      "#.##.##.##.",
+      "#..........",
+      "###########"
+    ]
+  },
+  {
+    "id": "b4c7be0a03",
+    "name": "design-systems",
+    "visualDefinition": "A square, a circle and a triangle: the reusable primitives of a design system.",
+    "rows": [
+      "#####..###.",
+      "#...#.#...#",
+      "#...#.#...#",
+      "#...#.#...#",
+      "#####..###.",
+      "...........",
+      ".....#.....",
+      "....#.#....",
+      "...#...#...",
+      "..#.....#..",
+      ".#########."
+    ]
+  },
+  {
+    "id": "37a86d3ebd",
+    "name": "digital-communication",
+    "visualDefinition": "A speech bubble with two lines of text and a tail.",
+    "rows": [
+      "###########",
+      "#.........#",
+      "#.#######.#",
+      "#.........#",
+      "#.#####...#",
+      "#.........#",
+      "###..######",
+      "..#.#......",
+      "..##.......",
+      "..#........",
+      "..........."
+    ]
+  },
+  {
+    "id": "9e28faf0bd",
+    "name": "interface-layout",
+    "visualDefinition": "An interface window: title bar, navigation rail and content rows.",
+    "rows": [
+      "###########",
+      "#.#.#.....#",
+      "###########",
+      "#...#.....#",
+      "#.#.#.###.#",
+      "#...#.....#",
+      "#.#.#.###.#",
+      "#...#.....#",
+      "#.#.#.###.#",
+      "#...#.....#",
+      "###########"
+    ]
+  },
+  {
+    "id": "e5ce42e13f",
+    "name": "envelope",
+    "visualDefinition": "A sealed envelope with a V-shaped flap.",
+    "rows": [
+      "...........",
+      "###########",
+      "##.......##",
+      "#.#.....#.#",
+      "#..#...#..#",
+      "#...#.#...#",
+      "#....#....#",
+      "#.........#",
+      "#.........#",
+      "###########",
+      "..........."
+    ]
+  },
+  {
+    "id": "7d5782aa2a",
+    "name": "envelope",
+    "visualDefinition": "A sealed envelope with a V-shaped flap.",
+    "rows": [
+      "...........",
+      "###########",
+      "##.......##",
+      "#.#.....#.#",
+      "#..#...#..#",
+      "#...#.#...#",
+      "#....#....#",
+      "#.........#",
+      "#.........#",
+      "###########",
+      "..........."
+    ]
+  },
+  {
+    "id": "3e31a546ff",
+    "name": "briefcase",
+    "visualDefinition": "A briefcase with a handle, a centre band and a clasp.",
+    "rows": [
+      "...........",
+      "...#####...",
+      "...#...#...",
+      "###########",
+      "#.........#",
+      "#...###...#",
+      "#####.#####",
+      "#...###...#",
+      "#.........#",
+      "###########",
+      "..........."
+    ]
+  },
+  {
+    "id": "0d628aa1f6",
+    "name": "institution",
+    "visualDefinition": "A civic building: pediment, four columns and a stepped base.",
+    "rows": [
+      ".....#.....",
+      "...##.##...",
+      ".##.....##.",
+      "###########",
+      "...........",
+      ".#..#.#..#.",
+      ".#..#.#..#.",
+      ".#..#.#..#.",
+      "...........",
+      ".#########.",
+      "###########"
+    ]
+  },
+  {
+    "id": "79df130ce3",
+    "name": "accessibility",
+    "visualDefinition": "The universal access figure: head, outstretched arms and open stance.",
+    "rows": [
+      "....###....",
+      "....#.#....",
+      "....###....",
+      "...........",
+      ".#########.",
+      ".....#.....",
+      ".....#.....",
+      "....#.#....",
+      "...#...#...",
+      "..#.....#..",
+      ".#.......#."
+    ]
+  },
+  {
+    "id": "6ec3fd9e0b",
+    "name": "lock",
+    "visualDefinition": "A closed padlock with a rounded shackle and a keyhole.",
+    "rows": [
+      "...#####...",
+      "..#.....#..",
+      "..#.....#..",
+      "..#.....#..",
+      "###########",
+      "#.........#",
+      "#....#....#",
+      "#....#....#",
+      "#.........#",
+      "###########",
+      "..........."
+    ]
+  },
+  {
+    "id": "6c596bc1fc",
+    "name": "arrow-up-right",
+    "visualDefinition": "A diagonal shaft ending in a square corner head, pointing up and right.",
+    "rows": [
+      "...........",
+      "....######.",
+      "........##.",
+      ".......#.#.",
+      "......#..#.",
+      ".....#...#.",
+      "....#....#.",
+      "...#.......",
+      "..#........",
+      ".#.........",
+      "..........."
+    ]
+  },
+  {
+    "id": "glyph-up-right",
+    "name": "arrow-up-right",
+    "visualDefinition": "A diagonal shaft ending in a square corner head, pointing up and right.",
+    "rows": [
+      "...........",
+      "....######.",
+      "........##.",
+      ".......#.#.",
+      "......#..#.",
+      ".....#...#.",
+      "....#....#.",
+      "...#.......",
+      "..#........",
+      ".#.........",
+      "..........."
+    ]
+  },
+  {
+    "id": "runtime-close",
+    "name": "close",
+    "visualDefinition": "Two single-pixel diagonals crossing to form an X.",
+    "rows": [
+      "...........",
+      ".#.......#.",
+      "..#.....#..",
+      "...#...#...",
+      "....#.#....",
+      ".....#.....",
+      "....#.#....",
+      "...#...#...",
+      "..#.....#..",
+      ".#.......#.",
+      "..........."
+    ]
+  },
+  {
+    "id": "sprite-grid",
+    "name": "grid",
+    "visualDefinition": "Nine solid modules in a centred three-by-three grid.",
+    "rows": [
+      "###.###.###",
+      "###.###.###",
+      "###.###.###",
+      "...........",
+      "###.###.###",
+      "###.###.###",
+      "###.###.###",
+      "...........",
+      "###.###.###",
+      "###.###.###",
+      "###.###.###"
+    ]
+  },
+  {
+    "id": "966a5461f1",
+    "name": "shield-check",
+    "visualDefinition": "A crested shield with sloped shoulders and a pointed base, holding a check mark.",
+    "rows": [
+      ".....#.....",
+      "...##.##...",
+      "###.....###",
+      "#......#..#",
+      "#.....#...#",
+      "#..#.#....#",
+      ".#..#....#.",
+      ".#.......#.",
+      "..#.....#..",
+      "...##.##...",
+      ".....#....."
+    ]
+  },
+  {
+    "id": "credits-license",
+    "name": "credits-license",
+    "visualDefinition": "Two C-shapes inside a circle badge represent the Creative Commons attribution style used in credits and licenses.",
+    "rows": [
+      "...#####...",
+      "..#.....#..",
+      ".#.#...#.#.",
+      "#.##...##.#",
+      "#.#.....#.#",
+      "#.........#",
+      "#.#.....#.#",
+      "#.##...##.#",
+      ".#.#...#.#.",
+      "..#.....#..",
+      "...#####..."
+    ]
+  }
+]

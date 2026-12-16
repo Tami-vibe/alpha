@@ -1,0 +1,5 @@
+Pulse municipal boundary layers (ISTAT 2026) used by the pulse-contact map layout.
+Copied byte-for-byte from site-next/src/data/pulse-italy/boundaries on 2026-12-01.
+Only the 110 municipalities-<province id>.json files referenced by platform/ui/sections.json pulseProvinces are included.
+boundary-manifest.json keeps the original sourceHash (b011a590656c3a3ebc297fba80726a376aa843b6f164641cf6a4a990021a81d6) and the original name/hash/features entry for each included file;
+automotive/vite.config.ts verifies every file's SHA-256 against it at build time.

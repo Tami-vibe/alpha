@@ -1,0 +1,69 @@
+# Adapts docs/PULSE-UPDATE-CHECKLIST.md — monthly API refresh + v1 JSON publish.
+name: Pulse Provider Refresh
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: site-next/package-lock.json
+      - name: Install site-next deps
+        working-directory: site-next
+        run: npm ci
+      - name: Install existing validation dependencies
+        run: npm ci
+      # The original pilot source is immutable. New providers use separate incremental shards.
+      - name: Resume nationwide ACS1 ACS5 CBP and boundary batches
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          PULSE_MAX_BATCHES: "100"
+        run: node --import tsx scripts/pulse-nationwide.ts
+      - name: Discover and resume business provider releases
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          PULSE_BUSINESS_MAX_BATCHES: "320"
+        run: node --import tsx scripts/pulse-business/run.ts
+      - name: Resume supported county parity histories
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          PULSE_PARITY_MAX_BATCHES: "60"
+        run: node --import tsx scripts/pulse-parity.ts
+      - name: Typecheck root and site
+        run: npm run typecheck && npm run --prefix site-next typecheck
+      - name: Build and atomically publish Pulse API
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: npm run --prefix site-next build
+      - name: Verify actual cached sources, history, security and navigation
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: npm test
+      - name: Package the verified API release
+        run: tar -czf pulse-api-release.tar.gz -C site-next/pulse/api v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pulse-api-release
+          path: pulse-api-release.tar.gz
+          retention-days: 14
+      - name: Commit refreshed artifacts
+        run: |
+          git config user.name "pulse-bot"
+          git config user.email "pulse-bot@users.noreply.github.com"
+          git add site-next/src/data/pulse-nationwide site-next/src/data/pulse-source-geographies.ts
+          if git diff --staged --quiet; then
+            echo "No Pulse changes to commit"
+          else
+            git commit -m "chore(pulse): verified provider refresh $(date -u +%F)"
+            git push
+          fi

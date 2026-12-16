@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "apiVersion": "v1",
+    "lastRefresh": "2026-11-18",
+    "nextScheduledRefresh": "2026-12-15",
+    "methodology": "Numbers are pulled from the primary release of each listed source. Stored source records retain their original periods and attribution. The monthly FRED adapter preserves available history from 2025; BEA state PCE 2024–2025 estimates are imported from the September 30, 2026 SAPCE release. Census 2026 Gazetteer identities support navigation only; EIA ingestion is not implemented. Report-based figures (USDA, Eurostat, Bain, Statistics Canada) are updated on each release.",
+    "figureCount": 67
+  },
+  "iso": "AE",
+  "name": "United Arab Emirates",
+  "available": true,
+  "metrics": [
+    {
+      "id": "uae-ramadan",
+      "geographyId": "AE",
+      "label": "UAE Ramadan economy 2026",
+      "value": "$16.4B",
+      "context": "Part of MENA regional Ramadan spending of $66B total",
+      "region": "MENA",
+      "countries": [
+        "AE"
+      ],
+      "source": "The Middle East Insider",
+      "sourceUrl": "https://themiddleeastinsider.com/2026/03/26/eid-al-fitr-2026-economy-ramadan-spending-gulf/",
+      "period": "Ramadan 2026",
+      "lastUpdated": "2026-11-18",
+      "status": "actual"
+    }
+  ],
+  "atlasPoints": [
+    {
+      "metricId": "gcc-retail",
+      "placeId": "AE",
+      "label": "UAE",
+      "iso": "AE",
+      "lat": 23.4,
+      "lon": 53.8,
+      "value": 85,
+      "formatted": "$85B",
+      "unit": "USD billions",
+      "period": "2024",
+      "source": "Alpen Capital",
+      "sourceUrl": "https://alpencapital.com/research/",
+      "status": "actual"
+    }
+  ],
+  "figureCount": 2,
+  "catalog": [
+    {
+      "id": "scalar:uae-ramadan",
+      "metricId": "uae-ramadan",
+      "datasetId": "pulse",
+      "label": "UAE Ramadan economy 2026",
+      "value": "$16.4B",
+      "geographyId": "AE",
+      "level": "country",
+      "sector": "hotel",
+      "date": "Ramadan 2026",
+      "year": 2026,
+      "unit": "$B",
+      "source": "The Middle East Insider",
+      "sourceUrl": "https://themiddleeastinsider.com/2026/03/26/eid-al-fitr-2026-economy-ramadan-spending-gulf/",
+      "status": "actual",
+      "statusBasis": "Inferred from original period/label/context; original wording retained.",
+      "note": "Part of MENA regional Ramadan spending of $66B total",
+      "members": [
+        "AE"
+      ],
+      "provenance": "repository-attributed",
+      "cadence": "scalar",
+      "partial": false,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "Ramadan 2026",
+        "frequency": null,
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "The Middle East Insider",
+          "url": "https://themiddleeastinsider.com/2026/03/26/eid-al-fitr-2026-economy-ramadan-spending-gulf/"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": null,
+          "methodology": null
+        }
+      }
+    },
+    {
+      "id": "GCC_RETAIL_BY_COUNTRY:1",
+      "metricId": "GCC_RETAIL_BY_COUNTRY",
+      "datasetId": "GCC_RETAIL_BY_COUNTRY",
+      "label": "Retail market: UAE",
+      "value": "85",
+      "valueNumeric": 85,
+      "geographyId": "AE",
+      "level": "country",
+      "sector": "luxury",
+      "date": "2024",
+      "year": 2024,
+      "unit": "USD billions",
+      "source": "Alpen Capital",
+      "sourceUrl": "https://alpencapital.com/research/",
+      "status": "actual",
+      "statusBasis": "Adapted from repository dataset metadata; not independently reverified in this audit.",
+      "note": "",
+      "provenance": "repository-attributed",
+      "cadence": "snapshot",
+      "partial": false,
+      "comparisonEligible": true,
+      "metadata": {
+        "geoid": null,
+        "administrativeLevel": "country",
+        "naicsCode": null,
+        "naicsVintage": null,
+        "observationPeriod": "2024",
+        "frequency": "snapshot",
+        "status": "actual",
+        "publicationDate": null,
+        "retrievedAt": null,
+        "source": {
+          "id": "Alpen Capital",
+          "url": "https://alpencapital.com/research/"
+        },
+        "quality": {
+          "flag": null,
+          "comparisonEligible": true,
+          "methodology": null
+        }
+      }
+    }
+  ]
+}

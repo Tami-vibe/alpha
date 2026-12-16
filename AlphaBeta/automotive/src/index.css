@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@import '../../platform/ui/accent-scale.css';
+@import '../../recipes/automotive-layout.css';
+
+@font-face { font-family: 'Material Symbols Outlined'; src: url('./assets/fonts/material-language.woff2?no-inline') format('woff2'); font-display: block; }
+@font-face { font-family: 'Chiavari Outfit'; src: url('./assets/fonts/outfit-inspection-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Outfit; src: url('./assets/fonts/outfit-900.woff2'); font-weight: 900; font-display: swap; }
+@font-face { font-family: Roboto; src: url('./assets/fonts/roboto-400.woff2'); font-weight: 400; font-display: swap; }
+
+@theme {
+  --spacing: var(--ab-unit);
+  --color-ink: #2E343F;
+  --color-bg: #F1F1F1;
+  --color-surface: #FFFFFF;
+  --color-accent: #2F59ED;
+  --color-alert: #DF3146;
+  --color-muted: #6D7589;
+  --color-border: #D9DBE0;
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'Roboto', sans-serif;
+}
+
+@theme inline {
+  --color-accent-ink: var(--cd-accent-ink);
+  --color-on-accent: var(--cd-on-accent);
+  --color-accent-hover: var(--ab-accent-600);
+  --color-on-accent-hover: var(--cd-on-accent-hover);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--ab-body-size);
+  color: var(--color-ink);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+
+*:focus-visible {
+  outline: 2px solid var(--cd-focus-ink);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: transparent; transition: background 0.2s; }
+*:hover::-webkit-scrollbar-thumb { background: rgba(46, 52, 63, 0.2); }
+
+.leaflet-container { height: 100%; width: 100%; z-index: 0; }
+.leaflet-popup-content-wrapper { border-radius: 0 !important; }
+
+[data-inspection-menu] .cd-provider-logo{width:auto;max-width:min(36vw,166px);height:40px;object-fit:contain;background:#363940;border-radius:4px;padding:4px 8px}

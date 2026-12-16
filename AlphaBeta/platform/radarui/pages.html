@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#153a30">
+    <title>
+    {{if .Shop.Name}}{{.Shop.Name}} · {{end}}FindMe Radar · Milan</title>
+    <link rel="stylesheet" href="/assets/radar.css">
+    <script defer src="/assets/radar.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav><a class="brand" href="/"><b>fm</b> FindMe <span>Radar</span></a>
+        {{if eq .Page "dashboard"}}
+        <form method="post" action="/provider/logout">
+          {{template "csrf" .}}<button class="navlink">Sign out</button>
+        </form>
+        {{else}}<a class="navlink" href="/provider">Provider sign in ↗</a>
+        {{end}}</nav>
+    </header>
+    {{if eq .Page "search"}}
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Milan, Italy</p>
+          <h1>Find help for<br>your car.</h1>
+        </div>
+      </section>
+      <form class="search panel" action="/" method="get" id="search">
+        <fieldset>
+          <legend>What do you need?</legend>
+          <select name="service" aria-label="Service">
+            <option value="all" {{if eq .Service "all"}}selected{{end}}>All automotive services</option>
+            <option value="repair" {{if eq .Service "repair"}}selected{{end}}>Auto repair &amp; bodywork</option>
+            <option value="glass" {{if eq .Service "glass"}}selected{{end}}>Windshield replacement</option>
+            <option value="roadside" {{if eq .Service "roadside"}}selected{{end}}>Roadside assistance</option>
+          </select>
+        </fieldset>
+        <label for="place">City or postcode</label>
+        <div class="location">
+          <input id="place" name="place" value="{{.Location}}" placeholder="e.g. 20121" autocomplete="postal-code" maxlength="60">
+          <button id="gps" type="button" class="secondary" hidden>Use GPS</button>
+          <button class="primary">Search</button>
+        </div>
+        {{if .Lat}}<input type="hidden" name="lat" value="{{.Lat}}"><input type="hidden" name="lon" value="{{.Lon}}">{{end}}
+        <button class="primary radar-open" name="view" value="map">Open Radar map</button>
+        <p id="geo-status" role="status" hidden>
+        </p>
+      </form>
+      <section class="results">
+        <p class="eyebrow">
+        Milan automotive directory</p>
+        <h2>Nearby providers</h2>
+        {{if .Error}}
+        <p role="alert">{{.Error}}</p>
+        {{else}}
+        <p class="muted">{{.Total}} results within 30 km of {{.Kind}} · straight-line distance</p>
+        {{if and .MapOpen .Rows}}<div id="map" aria-label="Nearby automotive providers" data-provider="pulse" data-boundary="milano.geojson" data-points="{{.PointsURL}}"></div><p id="map-status" role="status">Loading provider map…</p>{{end}}
+        {{range .Rows}}
+        <article class="result" data-lat="{{.Lat}}" data-lon="{{.Lon}}">
+          <div class="row"><span class="distance">{{printf "%.1f" .Distance}} km</span>
+            {{if .Managed}}{{if not .Confirmed}}<small>Pilot fixture</small>{{end}}{{else}}<small>{{.Tier}} · Pulse</small>
+            {{end}}</div>
+          <h3><a href="/listing/{{.ID}}">{{.Name}}</a>
+          </h3>
+          <p>{{.ServiceLabel}} · {{.Address}} {{.Postcode}} {{.Comune}}</p>
+          <div class="actions">
+            {{if .Callable}}<form method="post" action="/listing/{{.ID}}/call">
+              {{template "csrf" $}}<button>Call</button>
+            </form>{{end}}
+            {{if .Website}}<form method="post" action="/listing/{{.ID}}/website">
+              {{template "csrf" $}}<button>Website ↗</button>
+            </form>{{end}}{{if .Managed}}<a href="/listing/{{.ID}}#message">Message</a>{{end}}
+          </div>
+        </article>
+        {{else}}
+        <p class="empty">
+        {{if eq .Service "roadside"}}No providers have confirmed roadside coverage for this location.{{else}}No providers match this area. Try a Milan postcode.{{end}}</p>
+        {{end}}
+        {{if .Next}}<a href="{{.Next}}">More nearby providers →</a>{{end}}{{end}}</section>
+    </main>
+    {{else if eq .Page "detail"}}
+    <main class="narrow"><a href="/" class="back">← Nearby providers</a>
+      <p class="eyebrow">{{.Shop.ServiceLabel}} · {{.Shop.Comune}}</p>
+      <h1>{{.Shop.Name}}</h1>
+      <p>{{.Shop.Address}}, {{.Shop.Postcode}} {{.Shop.Comune}}</p>
+      {{if and .Shop.Managed (not .Shop.Confirmed)}}
+      <p class="note">Pilot fixture. The phone and website are public business contacts. Messages go to the demo inbox.</p>
+      {{end}}
+      <div class="actions">
+        {{if .Shop.Callable}}<form method="post" action="/listing/{{.Shop.ID}}/call">
+          {{template "csrf" .}}<button>Call {{.Shop.Phone}}</button>
+        </form>{{end}}
+        {{if .Shop.Website}}<form method="post" action="/listing/{{.Shop.ID}}/website">
+          {{template "csrf" .}}<button>Visit website ↗</button>
+        </form>{{end}}
+      </div>
+      {{if .Shop.Managed}}<section class="panel" id="message">
+        <h2>Send a message</h2>
+        {{if .Notice}}
+        <p role="status" class="note">{{.Notice}}</p>
+        {{end}}
+        <form class="stack" method="post" action="/listing/{{.Shop.ID}}/message">
+          {{template "csrf" .}}<input type="hidden" name="nonce" value="{{.Nonce}}">
+          <label>Your reply email<input name="contact" type="email" required maxlength="254" autocomplete="email">
+          </label>
+          <label>Message<textarea name="body" required maxlength="1500" rows="4">
+          </textarea>
+          </label>
+          <button class="primary">Send message</button>
+        </form>
+      </section>{{end}}
+    </main>
+    {{else if eq .Page "login"}}
+    <main class="narrow">
+      <p class="eyebrow">Provider dashboard</p>
+      <h1>Sign in</h1>
+      {{if .Error}}
+      <p role="alert">{{.Error}}</p>
+      {{end}}
+      <form class="panel stack" method="post" action="/provider/login">
+        {{template "csrf" .}}<label>Username<input name="user" autocomplete="username" required maxlength="100">
+        </label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="1024">
+        </label>
+        <button class="primary">Sign in</button>
+      </form>
+    </main>
+    {{else if eq .Page "dashboard"}}
+    <main class="narrow">
+      <p class="eyebrow">Provider dashboard{{if not .Shop.Confirmed}} · Fixture account{{end}}</p>
+      <h1>{{.Shop.Name}}</h1>
+      <p><a href="/listing/{{.Shop.ID}}">Open listing ↗</a>
+      </p>
+      <section class="panel"><h2>Your website</h2>
+      <form class="stack" method="post" action="/provider/site/generate">{{template "csrf" .}}
+        <label>Current business website<input type="url" required name="source" placeholder="https://" value="{{.Shop.SourceURL}}"></label>
+        <button class="primary">Generate website draft</button>
+      </form>
+      {{if .HasDraft}}<p><a href="/provider/site/preview">Preview draft →</a></p>{{end}}
+      {{if .HasSite}}<p><a href="/sites/{{.Shop.ID}}">Open generated website ↗</a></p>{{end}}</section>
+      <dl class="stats">
+        <div><dt>Listing views</dt><dd>{{index .Totals "Listing view"}}</dd>
+        </div>
+        <div><dt>Website clicks</dt><dd>{{index .Totals "Website click"}}</dd>
+        </div>
+        <div><dt>Call taps</dt><dd>{{index .Totals "Call tap"}}</dd>
+        </div>
+        <div><dt>Messages</dt><dd>{{index .Totals "Message"}}</dd>
+        </div>
+        <div><dt>Site-reported page views</dt><dd>{{index .Totals "Destination page view"}}</dd>
+        </div>
+      </dl>
+      <h2>Activity &amp; messages</h2>
+      {{range .Events}}
+      <article class="result">
+        <div class="row"><strong>{{.Kind}}</strong><small>{{.At}}</small>
+        </div>
+        {{if .Body}}
+        <p class="message">{{.Body}}</p>
+        <p><a href="mailto:{{.Contact}}">Reply to {{.Contact}}</a>
+        </p>
+        {{if .Handled}}
+        <small>Handled</small>
+        {{else}}
+        <form method="post" action="/provider/messages/{{.ID}}/handled">
+          {{template "csrf" $}}<button class="secondary">Mark handled</button>
+        </form>
+        {{end}}{{end}}</article>
+      {{else}}
+      <p>New listing activity will appear here.</p>
+      {{end}}{{if .Location}}<a href="/provider?before={{.Location}}">Older activity →</a>
+      {{end}}</main>
+    {{end}}
+    <footer><span>FindMe Radar · Milan pilot</span><span><a href="/assets/milan.json">Pulse data &amp; credits</a> · <a href="/assets/photo-license.txt">Photography</a></span>
+    </footer>
+  </body>
+</html>
+{{define "csrf"}}<input type="hidden" name="csrf" value="{{.CSRF}}">
+{{end}}

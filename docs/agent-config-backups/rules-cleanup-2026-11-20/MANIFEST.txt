@@ -1,0 +1,4 @@
+rules-cleanup-2026-11-20
+pre: CLAUDE.md CODEX.md no-scratch.mdc
+post: AGENTS.md.post-cleanup
+globals untouched: ~/.cursor/mcp.json ~/.codex/config.toml

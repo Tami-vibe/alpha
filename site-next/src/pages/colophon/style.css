@@ -1,0 +1,53 @@
+/* Exact page styles await migration. */
+
+/* Keep the Boolean study and its overlay inside their own stacking context. */
+html[data-page="colophon"] section[aria-labelledby="boolean-title"] {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+html[data-page="colophon"] section[aria-labelledby="boolean-title"] > .relative {
+  overflow: hidden;
+}
+
+/* The preserved button has both text-white and text-black utility classes. */
+html[data-page="colophon"] section[aria-labelledby="boolean-title"] [aria-label="Sign pair"] button[aria-pressed="true"] {
+  color: #000;
+}
+
+/* Full-width study backgrounds with the existing 82rem inner content measure. */
+html[data-page="colophon"] section:is(
+  [aria-labelledby="variants-title"],
+  [aria-labelledby="lamed-title"],
+  [aria-labelledby="sphere-title"],
+  [aria-labelledby="cinematic-title"]
+) {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--layout-bleed-gutter);
+}
+
+/* Keep the morph study adjacent to Identity without the former large gap. */
+html[data-page="colophon"] section[aria-labelledby="variants-title"] {
+  padding-bottom: 2rem;
+  background-color: #0d1b2a;
+}
+
+html[data-page="colophon"] section[aria-labelledby="lamed-title"] {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+html[data-page="colophon"] section[aria-labelledby="lamed-title"] svg {
+  height: clamp(20rem, 42vw, 30rem);
+}
+
+/* Existing Identity Blueprint and Crystal shades, followed by the night token. */
+html[data-page="colophon"] section[aria-labelledby="lamed-title"] {
+  background-color: #1a0a2e;
+}
+
+html[data-page="colophon"] section[aria-labelledby="sphere-title"] {
+  background-color: var(--color-night);
+}

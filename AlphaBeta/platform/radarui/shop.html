@@ -1,0 +1,5 @@
+<aside aria-label="FindMe Radar" style="padding:1rem;text-align:center;font-family:var(--font-body)">
+{{if .Preview}}<a href="/provider">Dashboard</a> · Anteprima
+<form method="post" action="/provider/site/publish"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="revision" value="{{.Revision}}"><button>Publish to my listing</button></form>
+{{else if not .Shop.Confirmed}}Sito dimostrativo · Partecipazione dell’officina da confermare · {{end}}<a href="/listing/{{.Shop.ID}}#message">Contatta l’officina su Radar</a>
+</aside>

@@ -1,0 +1,25 @@
+[Unit]
+Description=AlphaBeta %i
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/alphabeta
+LoadCredential=config.json:/etc/alphabeta/%i.json
+ExecStart=/opt/alphabeta/alphabeta %i %d/config.json
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=15
+Environment=GOMEMLIMIT=96MiB GOMAXPROCS=2
+MemoryMax=160M
+CPUQuota=100%
+TasksMax=64
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
