@@ -82,9 +82,11 @@ async function inspectStory(page,route) {
     const numbers=await page.locator('[data-amount]').evaluateAll(nodes=>
       nodes.map(n=>Number(n.textContent.replace(/[^\d.]/g,''))));
     const change=await page.locator('[data-delta]').textContent();
-    check(numbers.length===2 && Number.parseFloat(change)===Number(((numbers[1]/numbers[0]-1)*100).toFixed(2)), 'change differs from displayed estimates');
+    check(numbers.length===2 && Number.parseFloat(change)===Number(((numbers[1]/numbers[0]-1)*100).toFixed(2)), 'change differs from displayed sales rates');
     const cases=page.locator('#examples details');
-    const offers=['New patients','Reserve it','postcode'];
+    const offers=['A doctor I can talk to','One deal','first route'];
+    check((await page.locator('#market-example [data-unit]').textContent()).includes('annual rate'), 'vehicle sales units');
+    check((await page.locator('#market-example [data-source]').getAttribute('href')).startsWith('https://apps.bea.gov/'), 'vehicle data source');
     check(await cases.count()===offers.length, 'customer questions');
     for (const [i,offer] of offers.entries()) {
       const example=cases.nth(i), toggle=example.locator('summary');
@@ -95,7 +97,7 @@ async function inspectStory(page,route) {
       await toggle.press('Space');
       check(!await example.locator('.case-answer').isVisible(), 'closing an example');
     }
-    check(await page.locator('#market-example a[href*="food"][href$="#indicators"]').isVisible(), 'Pulse comparison link');
+    check(await page.locator('#market-example a[href*="vehicle"][href$="#indicators"]').isVisible(), 'Pulse comparison link');
   } else if(route==='technology') {
     const tabs=page.locator('.tech-layers [role=tab]');
     await tabs.first().focus();

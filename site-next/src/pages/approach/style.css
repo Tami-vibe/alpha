@@ -30,6 +30,7 @@ html[data-page="approach"] {scroll-padding-top:var(--header-height)}
 }
 .approach-cases details:nth-child(2) {--position:50%}
 .approach-cases details:nth-child(3) {--position:100%}
+.approach-cases details:nth-child(3) .approach-field {background-position-y:66%}
 .approach-cases summary {
   cursor:pointer; position:relative; display:flex; flex-direction:column; justify-content:space-between;
   gap:2.25rem; padding:var(--inset); min-height:var(--height); isolation:isolate; overflow:hidden; list-style:none;
