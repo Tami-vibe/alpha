@@ -47,42 +47,58 @@ export async function runHeroContract(page,baseURL='http://localhost:5173',captu
  return results;
 }
 
-// Run separately from the secondary-page type and spacing contract.
+// Use the shared 1.90s study timeline, whose six chapters have different lengths.
 export async function runJourneyContract(page, baseURL='http://localhost:5173') {
-  const root = page.locator('#journey');
-  const settled = async progress => page.waitForFunction(target => {
-    const story = document.querySelector('#journey');
-    return story.dataset.overall && Math.abs(Number(story.dataset.overall)-target)<.002;
-  }, progress, {timeout:10000});
-  const labels = ['BUILT FOR BUSINESS','OWNERSHIP','ONE SYSTEM','OPERATED IN-HOUSE','LONG-TERM','ALPHA DIGITAL COMPANY'];
+  const check = (ok, label) => { if (!ok) throw Error(label); };
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto(baseURL);
-  await settled(0);
-  if (await root.locator('.pm-copy').count() !== labels.length || await root.locator('.pm-settings').count())
-    throw Error('Unexpected journey chapters or study controls');
-  for (const step of [0,1,2,3,4,5,2,5]) {
-    const target = (step+.69)/labels.length;
-    await root.evaluate((el, value) => {
-      const {top,height} = el.getBoundingClientRect();
-      const start = parseFloat(getComputedStyle(el.querySelector('.pm-stage')).top);
-      scrollTo({top:scrollY+top-start+(height-innerHeight+start)*value,behavior:'instant'});
-    }, target);
-    await settled(target);
-    const active = root.locator('.pm-copy:not([inert])');
-    const bounds = await active.boundingBox();
-    if (!bounds || bounds.y < 72 || bounds.y+bounds.height > page.viewportSize().height ||
-        await active.locator('small').innerText() !== labels[step] ||
-        await root.locator('.pm-phase').innerText() !== `0${step+1} / 06` ||
-        await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
-      throw Error(`Chapter ${step+1} has incorrect copy, counter or bounds`);
+  const root = page.locator('#journey');
+  await root.locator('.pm-canvas').waitFor();
+  await page.waitForFunction(() => document.querySelector('#journey')?.dataset.phase === '1');
+  check(await root.locator('.pm-copy').count() === 4, 'Four narrative panels');
+  check(!await root.locator('.pm-replay,.pm-settings').count(), 'Study controls on homepage');
+  check(!await page.locator('header a[href="/company/"]').count(), 'Company in header');
+  check(await page.locator('footer a[href="/company/"]').count() === 1,'Footer Company missing');
+  check(await page.locator('header a[href="/pulse/"]').count() === 2, 'Pulse navigation');
+  if (page.viewportSize().width < 1024) {
+    await page.locator('[aria-controls="mobile-menu"]').click();
+    check(await page.locator('#mobile-menu').isVisible(),'Mobile navigation');
+    await page.keyboard.press('Escape');
   }
-  const link = root.getByRole('link',{name:'Explore our products'});
-  if (!await link.isVisible() || await link.getAttribute('href') !== '/products/') throw Error('Products link unavailable');
-  await root.locator('.pm-replay').click();
-  await settled(0);
-  if (await root.locator('.pm-phase').innerText() !== '01 / 06' || await link.isVisible()) throw Error('Replay failed');
+  const seek = async (time, number) => {
+    await root.evaluate((el, fraction) => {
+      const {top,height}=el.getBoundingClientRect();
+      scrollTo({top:scrollY+top-72+(height-innerHeight+72)*fraction,behavior:'instant'});
+    }, time/1.9);
+    await page.waitForFunction(t => Math.abs(Number(document.querySelector('#journey').dataset.overall)-t/1.9)<.0015,time);
+    check(await root.locator('.pm-phase').textContent() === '0'+number+' / 06','Step '+number);
+    check(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth),'Page overflow');
+  };
+  await page.mouse.wheel(0,180);
+  await page.waitForFunction(() => Number(document.querySelector('#journey').dataset.overall)>0);
+  for (const [i,time] of [.08,.29,.49,.69].entries()) {
+    await seek(time,i+1);
+    const box = await root.locator('.pm-copy:not([inert])').boundingBox();
+    check(box && box.y>=72 && box.y+box.height<=page.viewportSize().height,'Clipped panel '+i);
+  }
+  const clip = () => root.locator('.pm-video-frame').evaluate(el => parseFloat(getComputedStyle(el).clipPath.split('(')[1]));
+  await seek(.985,5);
+  check(await clip()>20,'Expected a framed film');
+  await seek(1.135,5);
+  const box = await root.locator('.pm-video-frame').boundingBox();
+  check(await clip()<.1 && Math.abs(box.y)<2 && Math.abs(box.height-page.viewportSize().height)<2 &&
+    Math.abs(box.width-page.viewportSize().width)<2, 'Film did not cover the viewport');
+  await seek(.985,5);
+  check(await clip()>20,'Film did not reverse');
+  await seek(1.89,6);
+  for (const [name,path] of [['Discover Alpha','/company/'],['Explore Pulse','/pulse/']]) {
+    const link = root.getByRole('link',{name});
+    check(await link.isVisible() && await link.getAttribute('href')===path,name);
+    await link.focus();
+    check(await link.evaluate(el=>document.activeElement===el),'Keyboard focus '+name);
+  }
   await page.emulateMedia({reducedMotion:'reduce'});
   await root.locator('.pm-stage').waitFor({state:'detached'});
-  if (await root.locator('article:visible').count() !== 6 || !await link.isVisible() || await root.locator('canvas').count())
-    throw Error('Reduced motion must expose the entire story without WebGL');
+  check(await root.locator('.pm-copy:visible').count()===4 && await root.locator('a:visible').count()===2 &&
+    !await root.locator('canvas').count(),'Static reading order');
 }

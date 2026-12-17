@@ -1,4 +1,4 @@
-import { cpSync, createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { pulseApiMiddleware } from './src/pulse/data-platform/api/dev-middleware';
 import { resolve, relative } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -44,16 +44,16 @@ function criticalChrome(): Plugin {
   return {
     name: 'critical-chrome',
     transformIndexHtml(html, ctx) {
-      let out = html;
+      // Keep the study as a visual reference. Company remains in the footer everywhere.
+      const study = /\/colophon(?:\/|$)/.test(ctx.path);
+      let out = study ? html : html.replace(/<header\b[^>]*class="site-header\b[\s\S]*?<\/header>/,
+        header => header.replace(/<a\b[^>]*href="\/company\/?"[^>]*>Company<\/a>/g, ''));
       if (!out.includes('id="critical-icon-size"')) {
         out = out.replace('</head>', `${iconStyle}</head>`);
       }
       // Production already links fingerprinted CSS bundles. Raw source paths exist only in dev.
       if (ctx.server && !out.includes('/src/styles/base.css')) {
-        const pulse = /pulse/i.test(ctx.filename ?? ctx.path ?? '')
-          ? '<link rel="stylesheet" href="/src/pages/pulse/style.css">'
-          : '';
-        out = out.replace('</head>', `${sharedLinks}${pulse}</head>`);
+        out = out.replace('</head>', `${sharedLinks}</head>`);
       }
       return out;
     },
@@ -80,7 +80,7 @@ function slimItalyData(): Plugin {
     return null;
   } };
 }
-/** Copy published Pulse API snapshots beside the Pulse page (publicDir is disabled). */
+/** Local publisher tooling only. Public builds must never copy the dashboard snapshots. */
 function pulseApiAssets(): Plugin {
   // Explicit local candidate selection; the default published API is unchanged.
   const candidate = process.env.PULSE_API_STAGE;
@@ -88,20 +88,23 @@ function pulseApiAssets(): Plugin {
   if(candidate && realpathSync(resolve(candidate))!==realpathSync(expected))throw new Error('Only the Italy foundation candidate may be previewed');
   if(candidate){const certificate=JSON.parse(readFileSync(resolve(expected,'v1/publication.json'),'utf8'));if(!certificate.stagedOnly||!certificate.validated||certificate.preservedRecords!==835617)throw new Error('Unvalidated Italy candidate');}
   const from = candidate ? expected : resolve('pulse/api');
-  const copy = (outDir: string) => {
-    if (!existsSync(from)) return;
-    // Publishing artifacts (whole catalog, 1-2 GB each) stay in the repo for the pipeline; browsers read per-place files.
-    const internal = new Set(['v1/catalog.json', 'v1/bundle.json', 'v1/catalog-pages', 'v1/coverage.json', 'v1/coverage-matrix.json']);
-    cpSync(from, resolve(outDir, 'pulse/api'), { recursive: true, filter: source => { const rel = relative(from, source).split(/[\\/]/); return !rel.some(part => part.startsWith('.pulse-')) && !internal.has(rel.slice(0, 2).join('/')); } });
-  };
   return {
     name: 'pulse-api-assets',
+    apply: 'serve',
     configureServer(server) {
-      server.middlewares.use(pulseApiMiddleware(from));
+      // Keep explicit local validation available without opening the API on a shared dev server.
+      const local = !server.config.server.host || ['localhost','127.0.0.1','::1'].includes(String(server.config.server.host));
+      if (local && (candidate || process.env.PULSE_LOCAL_QA === '1')) {
+        server.middlewares.use(pulseApiMiddleware(from));
+      } else {
+        server.middlewares.use('/pulse/api', (_req, res) => {
+          res.statusCode = 403;
+          res.setHeader('Cache-Control', 'no-store');
+          res.end();
+        });
+      }
     },
-    writeBundle(_options, _bundle) {
-      copy('dist');
-    },
+
   };
 }
 /** Dev only: serve self-hosted basemap archives (PMTiles) with HTTP Range, as object storage does in production.

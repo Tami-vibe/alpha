@@ -21,16 +21,15 @@ function startJourney() {
   if (motion.matches) return;
   journey.classList.add('loading-story');
   const current = revision;
-  void Promise.all([import('../../experiments/particle-morph'), import('./narrative'),
-    import('three'), import('gsap'), import('gsap/ScrollTrigger')])
-    .then(([module, { story }, T, { gsap }, { ScrollTrigger }]) => {
+  void Promise.all([import('../../experiments/particle-morph'), import('three'), import('gsap'), import('gsap/ScrollTrigger')])
+    .then(([module, T, { gsap }, { ScrollTrigger }]) => {
       if (current !== revision) return;
       gsap.registerPlugin(ScrollTrigger);
       disposeJourney = module.mountParticleMorph(journey, { gsap, ScrollTrigger, three: {
         Renderer: T.WebGLRenderer, Scene: T.Scene, Camera: T.PerspectiveCamera,
         Geometry: T.BufferGeometry, Attribute: T.BufferAttribute,
         Material: T.ShaderMaterial, Points: T.Points,
-      } }, { story, density: navigator.hardwareConcurrency <= 4 ? 6800 : 12000 });
+      } }, { homepage: true });
     }).catch(error => console.warn('Using static homepage story', error))
     .finally(() => { if (current === revision) journey.classList.remove('loading-story'); });
 }
@@ -51,13 +50,10 @@ startJourney();
 // Defer the market globe until it is nearly visible.
 import { mountCinematicGlobe, type GlobeController } from '../../effects/cinematic-globe';
 import { mountHeroEntrance } from '../../motion/hero-entrance';
-import { mountHeroDataLabels, mountHeroStatReveal } from '../../effects/hero-data-labels';
 const hero = document.querySelector<HTMLElement>('#top');
 const heroGlobe = document.querySelector<HTMLCanvasElement>('#hero-globe');
 let heroEntrance: ReturnType<typeof mountHeroEntrance> | undefined;
 let disposeGlobe: GlobeController | undefined;
-let disposeDataLabels: (() => void) | undefined;
-let disposeStatReveal: (() => void) | undefined;
 
 function loadGlobe(): void {
   if (!hero || !heroGlobe || heroEntrance) return;
@@ -67,12 +63,6 @@ function loadGlobe(): void {
   } catch (error) {
     console.error('Homepage globe could not start', error);
   }
-  const globeContainer = heroGlobe.closest<HTMLElement>('[data-globe]');
-  if (globeContainer) disposeDataLabels = mountHeroDataLabels(globeContainer, disposeGlobe);
-  // Premium text reveal for the bottom stat strip.
-  const statStrip = hero.querySelector<HTMLElement>('.hero-stat-strip');
-  if (statStrip) disposeStatReveal = mountHeroStatReveal(statStrip);
-  // The hero copy starts hidden, so it is revealed even when the globe fails.
   heroEntrance.reveal();
 }
 
@@ -80,10 +70,6 @@ function disposeHero(): void {
   market.disconnect();
   disposeGlobe?.();
   disposeGlobe = undefined;
-  disposeDataLabels?.();
-  disposeDataLabels = undefined;
-  disposeStatReveal?.();
-  disposeStatReveal = undefined;
   heroEntrance?.dispose();
   heroEntrance = undefined;
 }
@@ -128,21 +114,3 @@ window.addEventListener('pagehide', () => {
 window.addEventListener('pageshow', loadCapabilityCanvases);
 loadCapabilityCanvases();
 if (import.meta.hot) import.meta.hot.dispose(() => disposeCapabilityCanvases?.());
-
-import { mountScatteredAttention } from '../../effects/scattered-attention';
-const scatteredCanvas = document.querySelector<HTMLCanvasElement>(
-  '#build',
-)?.parentElement?.nextElementSibling?.querySelector<HTMLCanvasElement>(':scope > canvas');
-let disposeScatteredAttention: (() => void) | undefined;
-function loadScatteredAttention(): void {
-  if (scatteredCanvas) disposeScatteredAttention ??= mountScatteredAttention(scatteredCanvas);
-}
-window.addEventListener('pagehide', () => {
-  disposeScatteredAttention?.();
-  disposeScatteredAttention = undefined;
-});
-window.addEventListener('pageshow', loadScatteredAttention);
-loadScatteredAttention();
-if (import.meta.hot) import.meta.hot.dispose(() => disposeScatteredAttention?.());
-
-

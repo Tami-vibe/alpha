@@ -589,97 +589,73 @@
 }
 
 
-/* The articles double as the static, reduced-motion and no-WebGL reading order. */
-#main { background: linear-gradient(#000 72px, transparent 72px); }
-#journey { background: #000; color: #f5f7fa; }
+/* Use the study's stage, type scale, progress and finale layout. The static
+   articles stay in reading order without JavaScript, motion or WebGL. */
+html[data-page="home"] { background: #000; }
+#journey { background: #000; color: #f5f5f7; }
 #journey + div .hero-backdrop { margin-top: 0; }
-#journey:not(.particle-morph) { padding: 6vh 7%; }
-#journey:not(.particle-morph) article { margin: 0 auto 12vh; max-width: 64rem; }
-#journey .pm-bar { justify-content: flex-end; }
-#journey .pm-replay { color: #d0d2d9; border-color: #37383d; }
-#journey .pm-replay:hover { border-color: currentColor; }
-#journey .pm-foot, #journey small {
-  font: 500 11px/1.4 var(--font-mono);
-  letter-spacing: .075em;
-}
-#journey small {
-  display: block;
-  margin-bottom: clamp(16px,3svh,32px);
-  color: #c2c6d0;
-  letter-spacing: .16em;
-}
-#journey small::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-signal);
-  vertical-align: .12em;
-  margin-right: 12px;
-}
-#journey.particle-morph .pm-copy {
-  top: 49%;
-  translate: 0 -50%;
-  width: 46%;
-  left: 6%;
-}
-#journey :is(h1,h2) {
-  font-size: clamp(38px,min(5.2vw,9svh),96px);
-  line-height: 1.03;
-  letter-spacing: -.055em;
-  font-weight: 500;
+#journey.loading-story { height: calc(1050svh + 64.8px); }
+#journey.loading-story > article, #journey.loading-story > section { visibility: hidden; }
+#journey.particle-morph:not([data-phase]) :is(.pm-copy,.pm-finale,.pm-video) { opacity: 0; }
+#journey .pm-copy :is(h1,h2) {
+  margin: 0 0 23px;
+  font-size: clamp(38px,4.4vw,76px);
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: 1.06;
   text-wrap: balance;
-  margin: 0;
 }
-#journey :is(h1,h2) span { display: block; padding-bottom: .15em; margin-bottom: -.15em; }
-#journey .pm-copy p {
-  margin: clamp(16px,3svh,32px) 0 0;
-  font-size: clamp(16px,1.32vw,21px);
-  line-height: 1.5;
-  color: #adb3bf;
-  max-width: 39ch;
-  text-wrap: pretty;
+#journey .pm-cta-group h2 {
+  margin: 0 0 20px;
+  font-size: clamp(27px,3vw,48px);
+  font-weight: 400;
+  letter-spacing: -.04em;
+  line-height: 1.12;
+  text-wrap: balance;
 }
-#journey .pm-copy a {
-  pointer-events: auto;
-  margin-top: clamp(18px,3.5svh,36px);
-  font-size: 16px;
-  background: var(--color-signal);
-  color: #000;
-  transition: background .2s;
+#journey .pm-stage { overflow: visible; min-height: 0; }
+#journey .pm-video { inset: -72px 0 0; }
+#journey .pm-video-frame {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  padding: 0 18%;
+  text-align: center;
+  background: #101116;
+  border: 0;
 }
-#journey .pm-copy a:hover { background: white; }
-#journey .pm-copy a:focus-visible { outline: 2px solid white; outline-offset: 5px; }
-#journey .pm-phase { font-variant-numeric: tabular-nums; white-space: nowrap; }
-#journey .pm-foot { left: 6%; right: 6%; }
-#journey .pm-track i { background: #cdd6eb; }
+#journey .pm-video h2 {
+  font-size: clamp(22px,4vw,60px);
+  line-height: 1.05;
+  letter-spacing: -.045em;
+  margin: 0 0 12px;
+}
+#journey .pm-video small { margin-bottom: 16px; }
+#journey .pm-cta { box-shadow: none; background-image: none; }
+#journey:not(.particle-morph) { padding: 8svh 7%; }
+#journey:not(.particle-morph) :is(article,.pm-finale) { margin: 0 auto 9svh; max-width: 48rem; }
+#journey:not(.particle-morph) small { display: block; margin-bottom: 1rem; color: #b3b3bf; }
+#journey:not(.particle-morph) .pm-video-frame { padding: 4rem 1rem; }
+#journey:not(.particle-morph) .pm-cta-group { margin-bottom: 3rem; }
+#journey:not(.particle-morph) .pm-cta { display: inline-block; margin-top: 1rem; text-decoration: underline; }
+#journey:not(.particle-morph) .pm-cta-dark { display: none; }
 @media (max-width:800px) {
-  #journey.particle-morph .pm-copy { top: 7%; width: 88%; translate: none; }
-  #journey .pm-bar { top: 3%; }
-  #journey .pm-foot { font-size: 10px; gap: 12px; bottom: 3%; }
-  #journey small { font-size: 10px; margin-bottom: 2svh; }
-  #journey :is(h1,h2) { font-size: clamp(27px,min(9.6vw,5.3svh),48px); }
-  #journey .pm-copy p { font-size: clamp(14px,1.9svh,17px); margin-top: 1.8svh; max-width: 45ch; }
-  #journey .pm-copy a { margin-top: 2svh; font-size: 14px; }
+  #journey .pm-copy :is(h1,h2) { max-width: 15ch; font-size: clamp(32px,6.5vw,52px); }
+  #journey .pm-cta-group h2 { font-size: 28px; margin-bottom: 12px; }
 }
-
-#journey .pm-stage { min-height: 0; }
-#journey.loading-story, #journey.particle-morph { height: calc(100svh - 72px + 6 * clamp(440px, 90svh, 1080px)); }
-#journey.loading-story > article { visibility: hidden; }
-#journey.particle-morph:not([data-phase]) .pm-copy { opacity: 0; }
-@media (min-width:560px) and (max-height:540px) {
-  #journey.particle-morph .pm-copy { width: 52%; top: 45%; left: 5%; translate: 0 -50%; }
-  #journey :is(h1,h2) { font-size: clamp(21px, min(4.2vw,7svh),36px); }
-  #journey small { margin-bottom: 6px; font-size: 9px; }
-  #journey .pm-copy p { font-size: 13px; line-height: 1.35; margin-top: 8px; }
-  #journey .pm-copy a { margin-top: 10px; height: 36px; font-size: 13px; }
-  #journey .pm-foot { bottom: 3%; }
-  #journey .pm-bar { top: 2%; }
+@media (max-height:680px) {
+  #journey .pm-finale { inset: 5% 6% 12%; }
+  #journey .pm-finale > small { margin-bottom: 16px; }
+  #journey .pm-cta-groups { gap: 16px; }
+  #journey .pm-cta-group h2 { font-size: 23px; margin-bottom: 8px; }
+  #journey .pm-cta-group p { min-height: 0; font-size: 13px; margin-bottom: 12px; }
+  #journey .pm-cta { height: 44px; min-width: 190px; }
+  #journey .pm-copy { top: 12%; }
+  #journey .pm-copy :is(h1,h2) { font-size: 30px; margin-bottom: 12px; }
+  #journey .pm-foot { bottom: 12px; }
 }
-
-@media (max-width:559px) and (max-height:650px) {
-  #journey.particle-morph .pm-copy { top: 5%; }
-  #journey .pm-copy a { height: 40px; margin-top: 10px; }
-  #journey :is(h1,h2) { font-size: clamp(25px, 4.8svh, 30px); }
+@media (max-height:540px) and (min-width:560px) {
+  #journey .pm-cta-groups { grid-template-columns: 1fr 1fr; }
+  #journey .pm-copy { width: 58%; top: 6%; }
+  #journey .pm-copy p { font-size: 13px; line-height: 1.35; }
 }

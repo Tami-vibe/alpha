@@ -1,0 +1,30 @@
+.pulse-intro {
+  color: #101116;
+  padding-block: clamp(4rem, 10svh, 8rem);
+}
+.pulse-intro .hero-eyebrow { color: #444854; }
+.pulse-intro h1 {
+  margin: 1.5rem 0;
+  max-width: 13ch;
+  font-size: clamp(3rem, 8vw, 7.5rem);
+  line-height: .99;
+  font-weight: 550;
+  letter-spacing: -.065em;
+  text-wrap: balance;
+}
+.pulse-intro .pulse-lead {
+  font-size: clamp(1.17rem, 2vw, 1.55rem);
+  line-height: 1.5;
+  max-width: 49ch;
+}
+.pulse-intro dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2rem;
+  margin-block: clamp(3rem, 8svh, 6rem);
+}
+.pulse-intro dl div { border-top: 2px solid currentColor; padding-top: 1.25rem; }
+.pulse-intro :is(dt,h2) { font-weight: 600; letter-spacing: -.035em; font-size: 1.5rem; }
+.pulse-intro dd { color: #454853; line-height: 1.6; margin: .75rem 0 0; max-width: 42ch; }
+.pulse-intro aside { padding-left: 1.5rem; border-left: .25rem solid var(--color-signal); }
+.pulse-intro aside p { margin: .5rem 0 0; line-height: 1.6; }
