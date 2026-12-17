@@ -21,8 +21,8 @@ const beat = caption.querySelector('[data-beat]')!;
 const label = opening.querySelector('.alpha-label')!;
 const summary = [...opening.querySelectorAll<HTMLElement>('.pulse-summary p')];
 const chapters = [
-  'Scroll to explore ↓', 'Shared needs create demand', 'Suppliers respond',
-  'A new idea emerges', 'Early adopters draw others in', 'A market takes shape'
+  'Scroll to explore ↓', 'The customer’s problem', 'Longer hours',
+  'A different offer', 'Repeat orders', 'Where to expand'
 ];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let controller: AbortController | undefined;

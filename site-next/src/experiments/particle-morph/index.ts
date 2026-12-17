@@ -100,7 +100,7 @@ const markup=(panels?:string)=>`<div class="pm-stage">
   <section class="pm-finale" aria-label="Continue with Alpha Digital">
     <small>06 / The next chapter</small>
     <div class="pm-cta-groups">
-      <div class="pm-cta-group"><h3>Have something in mind?</h3><p>Let's discuss what you're building.</p><a class="pm-cta pm-cta-primary" href="/contact">Start a Project <span aria-hidden="true">↗</span></a></div>
+      <div class="pm-cta-group"><h3>Inside Alpha</h3><p>See how we build and run our products.</p><a class="pm-cta pm-cta-primary" href="/alpha/">Discover Alpha <span aria-hidden="true">↗</span></a></div>
       <div class="pm-cta-group"><h3>Explore what's possible.</h3><p>Software, data, digital experiences, and demand.</p><a class="pm-cta pm-cta-explore" href="/capabilities"><span class="pm-cta-fill" aria-hidden="true"></span><span class="pm-cta-light">Explore Capabilities</span><span class="pm-cta-dark" aria-hidden="true">Explore Capabilities</span></a></div>
     </div>
   </section>`}
@@ -133,7 +133,8 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   let speed=Math.max(.5,Math.min(2,config.speed??1));
   let colors=[...(config.colors??['#ef3b36','#3157ff','#ffffff'])];
   let video = videoFrame.querySelector('video') ?? undefined;
-  let filmInView = false;
+  let filmStarted = false;
+  function markFilmStarted() { filmStarted = true; }
   function openFilm() {
     if (location.hash !== '#film' || !trigger || destroyed) return;
     const top = trigger.start + (trigger.end - trigger.start) * (1.13 / 1.9);
@@ -254,10 +255,10 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     // Only the homepage film grows to the viewport. Scrubbing backwards closes it.
     if (config.homepage) {
       timeline.fromTo(videoFrame, {clipPath:'inset(30% 17%)'},
-        {clipPath:'inset(0% 0%)',duration:.14,ease:'power2.inOut'}, .98);
+        {clipPath:'inset(0% 0%)',duration:.105,ease:'power2.inOut'}, .96);
       // Keep the entire film and native controls inside the expanding aperture.
       if (video) timeline.fromTo(video, {width:'66%',height:'40%'},
-        {width:'100%',height:'100%',duration:.14,ease:'power2.inOut'}, .98);
+        {width:'100%',height:'100%',duration:.105,ease:'power2.inOut'}, .96);
       timeline.to(phaseLabel.parentElement!, {autoAlpha:0,duration:.08}, 1.04)
         .to(phaseLabel.parentElement!, {autoAlpha:1,duration:.08}, 1.22);
     }
@@ -280,13 +281,14 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     videoPanel.inert=!videoActive;videoPanel.style.pointerEvents=videoActive?'auto':'none';
     finalePanel.inert=state.overall<1.57/1.9;
     if (video && config.homepage) {
-      const inView = videoActive && state.overall >= .975/1.9;
-      // Play once on entry. Never override a deliberate pause while scrolling.
-      if (inView && !filmInView && !document.hidden && video.paused) {
+      // Wait for the full frame. Scrubbing and manual pauses must not restart playback.
+      if (!videoActive) filmStarted = false;
+      const time = state.overall * 1.9;
+      if (time >= 1.065 && time < 1.14 && !filmStarted && !document.hidden && video.paused) {
+        filmStarted = true;
         video.muted = true;
         void video.play().catch(() => { /* Native controls remain available. */ });
       }
-      filmInView = inView;
     }
     if(!videoActive&&!video?.paused)video?.pause();
   }
@@ -333,6 +335,7 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   if (config.homepage) {
     stage.querySelector('.pm-bar')?.remove();
     window.addEventListener('hashchange',openFilm);
+    video?.addEventListener('play',markFilmStarted);
     document.addEventListener('visibilitychange',pauseInBackground);
   } else {
     replayButton.addEventListener('click',replay);
@@ -356,6 +359,7 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     replayButton.removeEventListener('click',replay);settings.removeEventListener('change',settingsChange);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',leave);reduced.removeEventListener('change',preference);
     if (config.homepage) {
       window.removeEventListener('hashchange',openFilm);
+      video?.removeEventListener('play',markFilmStarted);
       document.removeEventListener('visibilitychange',pauseInBackground);
       section.classList.remove('pm-screen');
     }

@@ -47,6 +47,15 @@ async function mount(signal: AbortSignal) {
   camera.position.z=1000;
   const portrait=createPortrait(still);
   scene.add(portrait.head);
+  const dial=document.querySelector<SVGSVGElement>('.identity-orbit')!;
+  const human=dial.querySelector<SVGUseElement>('.identity-human')!;
+  const digital=dial.querySelector<SVGUseElement>('.identity-digital')!;
+  function resetDial(){
+    for(const arm of [human,digital]){
+      arm.style.removeProperty('transform');
+      arm.style.removeProperty('opacity');
+    }
+  }
   let frame=0,visible=false,previous=0,time=0,goalX=0,goalY=0,yaw=0,pitch=0;
   let gazeX=0,gazeY=0,scroll=0,activeUntil=5;
   let pulse=-1,paused=false,rest=0,nextBlink=performance.now()+1800;
@@ -62,12 +71,18 @@ async function mount(signal: AbortSignal) {
     const glance=1-Math.exp(-dt*10);
     const age=time-pulse;
     focus+=(Number(near)-focus)*follow;
-    const energy=Math.max(.48*focus,age<.86?Math.sin(Math.PI*Math.pow(age/.86,.58))**2:0);
+    const energy=Math.max(.7*focus,age<.86?Math.sin(Math.PI*Math.pow(age/.86,.58))**2:0);
     const x=goalX+scroll*.15;
     yaw+=(x*.092+.004*breath-yaw)*follow;
     pitch+=(goalY*.049+scroll*.016+energy*.022+.002*breath-pitch)*follow;
-    gazeX+=(x*.114-gazeX)*glance;
-    gazeY+=(goalY*.047-gazeY)*glance;
+    gazeX+=(x*.134-gazeX)*glance;
+    gazeY+=(goalY*.055-gazeY)*glance;
+    // The two arcs share the portrait's gaze. A closer look draws them in.
+    const turn=gazeX*154, elevation=gazeY*290, inset=energy*13;
+    human.style.transform=`rotate(${180+turn-elevation}deg) translateX(-${inset}px)`;
+    digital.style.transform=`rotate(${turn+elevation}deg) translateX(-${inset}px)`;
+    human.style.opacity=String(Math.min(1,.9+energy*.16-gazeX*3));
+    digital.style.opacity=String(Math.min(1,.9+energy*.16+gazeX*3));
     const phase=(now-nextBlink)/1000;
     if(phase>=.238)nextBlink=now+3800+Math.sin(time)*650;
     const blink=phase<0?0:phase<.085?phase/.085:Math.max(0,1-(phase-.085)/.153);
@@ -118,6 +133,7 @@ async function mount(signal: AbortSignal) {
     // Present the open-eyed still rather than freezing mid-blink.
     if(value){
       sleep();
+      resetDial();
       canvas.removeAttribute('data-ready');
       pulse=-1;near=false;focus=0;
     }else direct(0,0);
@@ -134,7 +150,7 @@ async function mount(signal: AbortSignal) {
     const inside=(dx/.25)**2+(dy/.35)**2<1;
     if(tap||(!near&&inside&&time-pulse>.82))pulse=time;
     near=inside&&!tap;
-    direct(Math.tanh(dx*5),Math.tanh(dy*3.3));
+    direct(Math.tanh(dx*6.4),Math.tanh(dy*4));
   }
   window.addEventListener('alpha:impulse',({detail:{x,y}})=>{
     attend(x,y,true);
@@ -153,11 +169,13 @@ async function mount(signal: AbortSignal) {
   document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake(),{signal});
   canvas.addEventListener('webglcontextlost',()=>{
     sleep();
+    resetDial();
     canvas.removeAttribute('data-ready');
     if(toggle&&!paused)toggle.hidden=true;
   },{signal});
   canvas.addEventListener('webglcontextrestored',resize,{signal});
   signal.addEventListener('abort',()=>{
+    resetDial();
     canvas.removeAttribute('data-ready');
     if(toggle)toggle.hidden=true;
     sleep();

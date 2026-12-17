@@ -74,6 +74,9 @@ export async function runHeroContract(page,baseURL='http://localhost:5173',captu
 // application is needed. Use the published numbers rather than frozen fixtures.
 async function inspectStory(page,route) {
   const check=(ok,message)=>{if(!ok)throw new Error(route+' '+message)};
+  if(['alpha','contact','colophon','pulse'].includes(route)) {
+    check(!/partnerships?|talk to alpha|start a project/i.test(await page.locator('main').textContent()),'retired invitation');
+  }
   if(route==='approach') {
     await page.locator('#approach [data-source][href]').waitFor({state:'attached'});
     const numbers=await page.locator('[data-amount]').evaluateAll(nodes=>
@@ -111,9 +114,15 @@ async function inspectStory(page,route) {
     await page.waitForSelector('#identity-face[data-ready]');
     const box = await face.boundingBox();
     check(Math.abs(box.x + box.width/2 - page.viewportSize().width/2)<box.width*.03,'portrait off centre');
+    const dial = page.locator('.identity-digital');
+    await page.mouse.move(box.x + box.width*.23,box.y + box.height*.36);
+    await page.waitForFunction(()=>document.querySelector('.identity-digital')?.style.transform.startsWith('rotate(-'));
+    await page.mouse.move(box.x + box.width*.76,box.y + box.height*.36);
+    await page.waitForFunction(()=>parseFloat(document.querySelector('.identity-digital').style.transform.slice(7))>5);
     const pause = page.locator('[data-portrait-toggle]');
     await pause.press('Enter');
     check(await pause.getAttribute('data-paused')==='true','portrait pause');
+    check(await dial.evaluate(el=>!el.style.transform),'dial pause');
     await pause.press('Enter');
     await page.waitForSelector('#identity-face[data-ready]');
   } else if(route==='pulse') {
@@ -154,6 +163,7 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   await root.locator('.pm-canvas').waitFor();
   await page.waitForFunction(() => document.querySelector('#journey')?.dataset.phase === '1');
   check(await root.locator('.pm-copy').count() === 4, 'Four narrative panels');
+  check(/we own/i.test(await root.locator('.pm-copy').nth(1).textContent()), 'Ownership in Alpha’s voice');
   check(!await root.locator('.pm-replay,.pm-settings').count(), 'Study controls on homepage');
   check(!await page.locator('header a[href="/contact/"]').count(), 'Contact in header');
   check(!await page.locator('header [data-session-link]').count(), 'Corporate account prompt');
@@ -200,8 +210,9 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   const clip = () => root.locator('.pm-video-frame').evaluate(el => parseFloat(getComputedStyle(el).clipPath.split('(')[1]));
   await seek(.985,5);
   check(await clip()>20,'Expected a framed film');
-  await seek(1.135,5);
   const film = root.locator('#film video');
+  check(await film.evaluate(v=>v.paused && v.currentTime===0),'Early film playback');
+  await seek(1.135,5);
   check(await film.evaluate(v=>v.muted && v.playsInline && v.controls), 'Film controls and mute');
   await page.waitForFunction(()=>document.querySelector('#film video').readyState>=2);
   check(await film.evaluate(v=>Math.abs(v.duration-24)<.15), 'Unexpected film duration');

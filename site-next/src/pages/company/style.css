@@ -14,10 +14,13 @@
 #identity-face[data-ready] { opacity:1; }
 .identity-art:has([data-ready]) :is(img,canvas:not(#identity-face)) { visibility:hidden; }
 .identity-orbit {
-  position:absolute; width:min(85cqh,74vw); top:45%; left:50%; transform:translate(-50%,-50%);
+  position:absolute; width:min(87cqh,60vw); top:43%; left:50%; transform:translate(-50%,-50%);
   color:#bbbcc7; pointer-events:none;
-  mask-image:linear-gradient(to right,#000 10%,transparent 25% 75%,#000 90%);
+  mask-image:linear-gradient(to right,#000 12%,transparent 24% 76%,#000 88%);
 }
+.identity-orbit use { transform-origin:300px 300px; }
+.identity-human { color:var(--alpha-red); transform:rotate(180deg); }
+.identity-digital { color:#719dff; }
 .identity-info { position:absolute; inset:clamp(12px,3.25cqh,52px) var(--alpha-gutter) auto; display:flex; justify-content:space-between; align-items:center; }
 [data-portrait-toggle] { cursor:pointer; width:44px; height:44px; color:white; display:grid; place-content:center; }
 [data-portrait-toggle][hidden] { display:none; }
@@ -43,13 +46,13 @@
 .identity-next:is(:hover,:focus-visible) span { transform:translateY(4px); }
 @media (max-aspect-ratio:1/1) {
   .identity-art { height:min(81cqh,129vw); top:47%; }
-  .identity-orbit { width:108vw; }
+  .identity-orbit { width:min(94vw,80cqh); top:38%; }
   .identity-caption { top:auto; bottom:9%; transform:none; font-size:clamp(1rem,4.7vw,2rem); }
   #alpha-title { bottom:21%; font-size:19vw; }
 }
 @media (max-width:600px) and (max-aspect-ratio:1/1) {
   .identity-art { height:min(73cqh,137vw); top:43%; }
-  .identity-orbit { display:none; }
+  .identity-orbit { width:min(97vw,81cqh); top:36%; }
   .identity-caption { bottom:10%; }
   #alpha-title { bottom:21%; }
 }
@@ -61,26 +64,22 @@
   #identity-face { display:none; } .identity-art img { visibility:visible!important; }
   .identity-next span { transition:none; }
 }
-.alpha-principles, .alpha-enquiries { padding:clamp(4rem,8vw,11rem) var(--alpha-gutter); background:#fff; }
+.alpha-principles { padding:clamp(4rem,8vw,11rem) var(--alpha-gutter); background:#fff; }
 #who { scroll-margin-top:var(--header-height); }
-.alpha-principles h2, .alpha-enquiries h2 { margin:2rem 0 5vw; max-width:19ch; font-size:clamp(2.6rem,6.2vw,10rem); line-height:1; font-weight:500; letter-spacing:-.07em; }
+.alpha-principles h2 { margin:2rem 0 5vw; max-width:19ch; font-size:clamp(2.6rem,6.2vw,10rem); line-height:1; font-weight:500; letter-spacing:-.07em; }
 .alpha-principle-list { display:grid; grid-template-columns:repeat(3,1fr); gap:3vw; }
 .alpha-principle-list article { border-top:1px solid; padding-top:1rem; display:flex; flex-direction:column; align-items:flex-start; }
 .alpha-principle-list span { font:var(--alpha-mono); }
 .alpha-principle-list h3 { font-size:clamp(1.65rem,2.3vw,4rem); line-height:1; letter-spacing:-.05em; font-weight:520; margin-block:2rem 1.2rem; }
-.alpha-principle-list p, .alpha-enquiries p { font-size:clamp(1.02rem,1.24vw,1.65rem); line-height:1.5; max-width:43ch; }
+.alpha-principle-list p { font-size:clamp(1.02rem,1.24vw,1.65rem); line-height:1.5; max-width:43ch; }
 .alpha-principle-list p { color:#45474c; margin-bottom:2rem; }
 .alpha-principle-list a { margin-top:auto; border-bottom:1px solid; padding:.6rem 0; font-weight:540; }
 .alpha-principle-list a:hover { color:#2042d2; }
-.alpha-enquiries { background:var(--alpha-black); color:white; display:flex; align-items:center; justify-content:space-between; gap:2rem; }
-.alpha-enquiries h2 { margin:0; }
-.alpha-enquiries p { max-width:34ch; color:#cccfd8; }
 #who h2 { margin-bottom:1.6rem; }
 .principles-lead { font-size:clamp(1.2rem,1.65vw,2rem); max-width:52ch; line-height:1.42; color:#404048; margin-bottom:clamp(3rem,6vw,8rem); }
 @media (max-width:900px) {
   .alpha-principle-list { grid-template-columns:1fr; gap:2.5rem; }
   .alpha-principle-list p { max-width:60ch; }
-  .alpha-enquiries { flex-direction:column; align-items:start; }
 }
 @media (max-width:600px) and (max-height:640px) and (max-aspect-ratio:1/1) {
   .identity-art { top:45%; height:67cqh; }

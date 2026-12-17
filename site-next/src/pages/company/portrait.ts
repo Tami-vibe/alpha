@@ -2,7 +2,7 @@
 // collar have separate depth profiles. Keep motion within the frontal view.
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial,
   Group, DoubleSide, SRGBColorSpace, Texture, Vector3, Quaternion, CircleGeometry,
-  AdditiveBlending } from 'three';
+  AdditiveBlending, CubicBezierCurve3 } from 'three';
 
 const width = 1346, height = 1168;
 const profile = [
@@ -78,6 +78,31 @@ export function createPortrait(image: HTMLCanvasElement) {
   const falloff=new Float32BufferAttribute(new Float32Array(lens.getAttribute('position').count*4),4);
   falloff.setXYZW(0,1,1,1,1);
   lens.setAttribute('color',falloff);
+  // Reflections move along the actual shell seams in the head's local space.
+  const amber=ceramicLight.clone();
+  amber.color.setHex(0xff6330);
+  const seams=[
+    new CubicBezierCurve3(point(412,361),point(385,292),point(375,233),point(435,182)),
+    new CubicBezierCurve3(point(966,333),point(978,295),point(966,247),point(927,220)),
+    new CubicBezierCurve3(point(721,186),point(763,131),point(786,157),point(855,66)),
+  ].map((path,i)=>{
+    const light=new Mesh(lens,glint), halo=new Mesh(lens,i===0?amber:ceramicLight);
+    head.add(light,halo);
+    const tangent=new Vector3();
+    return (x:number,y:number,power:number)=>{
+      light.visible=halo.visible=power>.01;
+      if(!light.visible)return;
+      const t=Math.min(1,Math.max(0,.5+(i===2?x*2.8-y*2:-y*7)));
+      path.getPoint(t,light.position);
+      light.position.z+=38;
+      halo.position.copy(light.position);
+      path.getTangent(t,tangent);
+      light.rotation.z=halo.rotation.z=Math.atan2(tangent.y,tangent.x);
+      const size=power*(1+(i===0?-x:x)*2);
+      light.scale.set(size*44,size*8,1);
+      halo.scale.set(size*105,size*65,1);
+    };
+  });
   // The illuminated ceramic ear caps ride on independent short sliding joints.
   const ears=[1,-1].map(sign=>{
     const cx=sign>0?381:994,cy=sign>0?449:442;
@@ -177,14 +202,15 @@ export function createPortrait(image: HTMLCanvasElement) {
         torsoGeometry.setXYZ(i,base[k]+w*(joint.x-base[k]),base[k+1]+w*(joint.y-base[k+1]),base[k+2]+w*(joint.z-base[k+2]));
       }
       torsoGeometry.needsUpdate=true;
-      glint.opacity=ceramicLight.opacity=.96*energy;
+      amber.opacity=glint.opacity=ceramicLight.opacity=.96*energy;
+      for(const reflect of seams)reflect(eyeX,eyeY,energy);
       ears[0](energy*(1-Math.max(0,eyeX)*4));
       ears[1](energy*(1+Math.min(0,eyeX)*4));
       for(const move of eyes) move(blink,eyeX,eyeY,energy);
     },
     dispose(){
       for(const mesh of meshes)mesh.geometry.dispose();
-      ceramicLight.dispose();glint.dispose();lens.dispose();material.dispose();texture.dispose();
+      amber.dispose();ceramicLight.dispose();glint.dispose();lens.dispose();material.dispose();texture.dispose();
     }
   };
 }

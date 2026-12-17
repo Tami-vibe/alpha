@@ -4,7 +4,7 @@ import { BufferAttribute, BufferGeometry, PerspectiveCamera, Points, Scene, Shad
 import { land } from '../../effects/cinematic-globe';
 
 const vertexShader = `
-  attribute vec4 scatter;
+  attribute float kind;
   uniform float progress, clock, scale;
   uniform vec3 impact;
   varying vec4 ink;
@@ -13,93 +13,58 @@ const vertexShader = `
   mat2 turn(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }
   vec2 axis(float a) { return vec2(cos(a),sin(a)); }
   void main() {
-    float v=position.y, kind=position.z;
-    float attraction = smoothstep(.01,.23,progress);
-    float links = smoothstep(.23,.40,progress);
-    float birth = smoothstep(.47,.59,progress);
-    float adoption = smoothstep(.59,.81,progress);
-    float world = smoothstep(.79,1.,progress);
-    float focus = .53 + floor(v*3.)*tau/3. + .11*clock;
-    vec3 hub = vec3(axis(focus)*.46,.16*cos(focus));
-    vec3 seed = vec3(.57,.58,.08);
-    seed.xy *= 1.-.96*adoption;
+    float row = position.y;
+    float gather = smoothstep(.0,.21,progress);
+    float respond = smoothstep(.21,.42,progress);
+    float birth = smoothstep(.42,.6,progress);
+    float adoption = smoothstep(.6,.82,progress);
+    float world = smoothstep(.8,1.,progress);
     float light = 0., size, opacity;
     vec3 p;
     star = 0.;
-    if(kind<=2.) {
-      float winding = sin(clock*.45+v*4.);
-      float a = position.x*tau + 1.6*progress + (.19+.14*v)*clock;
-      float weave = 3.*a + v*8. + .32*sin(clock*.65);
-      float radius = .075+v*.70+.12*sin(weave+v*5.)+.045*cos(2.*a+v*14.-clock*.3);
-      // Tilt the ribbon through three dimensions. Adjacent strands share the
-      // same bend while the spray at its edges separates the individual points.
-      float dust = kind>1. ? 0. : .0007 + .104*pow(scatter.w,8.) + .05*v*v*v*pow(scatter.w,5.);
-      p = vec3(axis(a)*radius, .22*sin(2.*a+v*8.+winding) + .10*cos(weave));
-      p += scatter.xyz*dust;
-      p.yz = turn(.68 + .21*winding + v*.17) * p.yz;
-      p.xy = turn(.65 + .21*radius) * p.xy;
-      // Compress matter around three growing centres. Release some strands
-      // through the gaps as the connections become established.
-      if(attraction>0.) {
-        float ringRadius = .04+.30*fract(v*3.)+.05*cos(weave+v*11.);
-        vec3 orbit = vec3(axis(a+v*8.)*ringRadius,p.z*.41)+scatter.xyz*dust;
-        orbit.yz = turn(.68-.43*sin(focus+v)) * orbit.yz;
-        orbit.xy = turn(focus+v) * orbit.xy;
-        float gather = .91-.15*cos(13.*v) - .70*links*smoothstep(-.35,.45,sin(a+focus));
-        p = mix(p, hub+orbit, attraction*gather);
-      }
-      if(birth>0.) {
-        float rise = smoothstep(.56+.12*v,.77+.04*v,progress);
-        vec3 wave = vec3(axis(a+v*4.)*(.16+.51*v),.26*sin(weave));
-        wave.xz = turn(.45*sin(weave)) * wave.xz;
-        wave.yz = turn(.58 + .46*cos(2.*a+clock*.4))*wave.yz;
-        wave.xy = turn(-.68)*wave.xy;
-        p = mix(p,seed+wave*(.3+.7*adoption)+scatter.xyz*dust,rise);
-        p = mix(p,seed,birth*(1.-adoption)*.69*exp(-4.*distance(p.xy,seed.xy)));
-      }
-      if(world > 0.) {
-        float lat = 2.*v-1.;
-        vec2 ring = axis(a)*sqrt(max(0.,1.-lat*lat));
-        vec3 globe = vec3(ring.x,lat,ring.y)*.785;
-        globe.xy = turn(-.31)*globe.xy;
-        p = mix(p,globe+scatter.xyz*.003,world);
-      }
-      size = 2.75 + .82*scatter.y + .87*pow(scatter.w,10.) + 1.2*world;
-      opacity = .98 - scatter.w*.46 + p.z*.27;
+    if(kind<3.) {
+      // Every row travels on a fixed latitude. The market signal starts as a
+      // stacked disc, opens along its equator and settles into the map.
+      float latitude = (row-.5)*tau*.5;
+      float split = respond-adoption;
+      float wave = row-.5-.42*sin(clock*.83+progress*tau);
+      float crest = exp(-48.*wave*wave);
+      float radius = mix(.82,.785,world);
+      float height = mix(.23+.52*gather-.32*respond+.28*adoption,.785,world);
+      float u = position.x;
+      float signal = clock*1.12+progress*tau;
+      float a = (u + (kind>0. ? .25+.14*sin(signal) : .022*clock))*tau;
+      vec2 ring = axis(a)*cos(latitude);
+      float tilt = mix(.77-.52*gather+.28*respond-.40*birth+.30*adoption,.38,world);
+      float sweep = (.60-.14*gather-.60*respond+.49*birth+.12*adoption)*(1.-world);
+      p = vec3(ring.x*radius,sin(latitude)*height+sign(latitude)*.19*split,ring.y*radius);
+      p.yz = turn(tilt)*p.yz;
+      p.xy = turn(sweep)*p.xy;
+      // Occlude the far side of the ellipsoid to keep the traces distinct.
+      vec3 normal = vec3(ring.x/radius,sin(latitude)/height,ring.y/radius);
+      normal.yz = turn(tilt)*normal.yz;
+      normal.xy = turn(sweep)*normal.xy;
+      vec3 eyeDir = vec3(0.,0.,4.) - mat3(modelViewMatrix)*p*(1.-world);
+      float facing = dot(normalize(mat3(modelViewMatrix)*normal),normalize(eyeDir));
+      float front = smoothstep(-.12,.08,facing);
+      size = (2.4+1.15*front+1.4*crest)*(1.-.44*world);
+      opacity = mix(.01,.98,front)*(1.-.72*world);
       if(kind>0.) {
-        light=1.;
-        size=1.9+2.2*scatter.w;
-        opacity=.45+.42*sin(15.*a+clock*2.);
+        light = 1.;
+        float tail = smoothstep(.78,1.,mix(u,1.-u,smoothstep(-.25,.25,-cos(signal))));
+        size=2.75+2.*tail;
+        opacity=(.54+.46*tail)*smoothstep(-.05,.15,p.z)*(1.-world);
+        if(kind>1.) {
+          opacity = 1.-world;
+          size = 114.;
+          star = (.52+.48*sin(3.*clock))*(.28+.72*(birth-adoption));
+        }
       }
-      if(kind>1.) {
-        float tail = fract(position.x-clock*.17-v*3.);
-        opacity=smoothstep(.66,1.,tail);
-        size=3.0 + 11.*smoothstep(.996,1.,tail);
-      }
-    } else if(kind==3.) {
-      light=1.;
-      p = seed;
-      star = .51+.49*sin(3.*clock);
-      size = 126.;
-      opacity = birth*(1.-world);
-    } else if(kind==4. || kind==5.) {
-      light=1.;
-      float t = position.x;
-      float next = focus+tau/3.;
-      vec3 peer = vec3(axis(next)*.46,.16*cos(next));
-      if(kind>4.) {
-        peer=seed;
-        opacity = birth*(1.-adoption);
-      } else opacity = links*(1.-adoption);
-      p=mix(hub,peer,t) + vec3(axis(focus+1.)*.17,.4)*sin(t*3.14159);
-      float signal = fract(.78*clock+v);
-      size=2.7+8.*(1.-smoothstep(.0,.022,abs(signal-t)));
-      opacity*=.34+.66*(1.-smoothstep(.0,.23,abs(signal-t)));
     } else {
       light=1.;
       // Reuse the globe's land, tilt and meridian. Hide the far hemisphere.
-      vec3 land = scatter.xyz;
-      land.xz=turn(.79+.22*sin(clock*.34)*(1.-smoothstep(.92,1.,progress)))*land.xz;
+      vec3 land = position;
+      land.xz=turn(.79)*land.xz;
       land.yz=turn(.38)*land.yz;
       p=land*.785;
       opacity=smoothstep(.02,.3,land.z)*smoothstep(.3,1.,world);
@@ -137,38 +102,25 @@ const fragmentShader = `
   }`;
 
 function makeStrands(compact:boolean) {
-  const rows=compact?90:120, samples=compact?340:480;
-  const count=rows*samples;
-  const stars=420, trails=6, hubs=3;
-  const points = new Float32Array((count+stars+1+(trails+2*hubs)*samples)*3+land.length);
-  const scatter = new Float32Array(points.length/3*4);
-  let seed=915, n=0;
-  const random=()=> (seed = seed*16807 % 2147483647) / 2147483647;
-  const add=(u:number,v:number,kind:number)=>{
-    points[3*n]=u; points[3*n+1]=v; points[3*n+2]=kind;
-    scatter[4*n]=random()*2-1; scatter[4*n+1]=random()*2-1;
-    scatter[4*n+2]=random()*2-1; scatter[4*n+3]=random(); n++;
+  const rows=compact?34:62, samples=compact?232:440;
+  // One draw call, ordered from dark strands to white signal to continents.
+  const points = new Float32Array(((rows+1)*samples+1)*3+land.length);
+  const kind = new Uint8Array(points.length/3);
+  let n=0;
+  const add=(u:number,v:number,type:number)=>{
+    kind[n]=type; points[3*n]=u; points[3*n+1]=v; n++;
   };
-  // One point batch, ordered so signals stay visible against the ink.
-  const strands=(lines:number, kind:number)=>{
-    for(let i=0;i<lines*samples;i++) {
-      const jitter=kind===0 ? random() : 0;
-      add((i%samples+jitter)/samples,(Math.floor(i/samples)+.5)/lines,kind);
-    }
-  };
-  strands(rows,0);
-  for(let i=0;i<stars;i++) add(random(),random(),1);
-  strands(trails,2);
-  add(0,.5,3); // The white seed.
-  strands(hubs,4); // Established links.
-  strands(hubs,5); // Discovery and adoption.
-  for(let i=0;i<land.length;i+=3) {
-    points[3*n+2]=6;
-    scatter[4*n]=land[i]; scatter[4*n+1]=land[i+1]; scatter[4*n+2]=land[i+2]; n++;
+  // Stagger the angular samples and space every row evenly in latitude.
+  for(let i=0;i<rows;i++) {
+    for(let j=0;j<samples;j++) add((j+(i%2)*.5)/samples,(i+.5)/rows,0);
   }
+  for(let j=0;j<samples;j++) add(j/samples,.5,1);
+  add(0,.5,2);
+  kind.fill(3,n);
+  points.set(land,3*n);
   const geometry=new BufferGeometry();
   geometry.setAttribute('position',new BufferAttribute(points,3));
-  geometry.setAttribute('scatter',new BufferAttribute(scatter,4));
+  geometry.setAttribute('kind',new BufferAttribute(kind,1));
   return geometry;
 }
 
