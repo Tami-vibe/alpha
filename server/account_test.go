@@ -59,6 +59,8 @@ func TestPublicFiles(t *testing.T) {
 	dir := t.TempDir()
 	os.MkdirAll(dir+"/pulse/api/v1", 0700)
 	os.MkdirAll(dir+"/assets", 0700)
+	os.MkdirAll(dir+"/alpha", 0700)
+	os.WriteFile(dir+"/alpha/index.html", []byte("Alpha"), 0600)
 	os.WriteFile(dir+"/assets/plus-jakarta-sans.ttf", []byte("FONT"), 0600)
 	os.WriteFile(dir+"/pulse/api/v1/data.json", []byte("PRIVATE"), 0600)
 	os.WriteFile(dir+"/pulse/index.html", []byte("Public"), 0600)
@@ -73,7 +75,14 @@ func TestPublicFiles(t *testing.T) {
 	if font.Code != http.StatusOK || font.Header().Get("Content-Type") != "font/ttf" {
 		t.Errorf("Missing public font or incorrect MIME type: %d %v", font.Code, font.Header())
 	}
-	for path, want := range map[string]int{"/pulse/": 200, "/pulse": 302, "/pulse/api/v1/data.json": 404, "/pulse/api/": 404, "/pulse/api/%2e%2e/index.html": 404, "/assets/../pulse/index.html": 404} {
+	for _, path := range []string{"/company", "/company/", "/company/index.html"} {
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, httptest.NewRequest("GET", path+"?from=legacy", nil))
+		if w.Code != http.StatusPermanentRedirect || w.Header().Get("Location") != "/alpha/?from=legacy" {
+			t.Errorf("Legacy Alpha URL %s = %d %q", path, w.Code, w.Header().Get("Location"))
+		}
+	}
+	for path, want := range map[string]int{"/alpha/": 200, "/alpha": 302, "/pulse/": 200, "/pulse": 302, "/pulse/api/v1/data.json": 404, "/pulse/api/": 404, "/pulse/api/%2e%2e/index.html": 404, "/assets/../pulse/index.html": 404} {
 		w := httptest.NewRecorder()
 		s.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
 		if w.Code != want || strings.Contains(w.Body.String(), "PRIVATE") {

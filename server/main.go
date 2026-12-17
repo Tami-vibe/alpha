@@ -172,6 +172,14 @@ func (s *service) static(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := strings.TrimPrefix(r.URL.Path, "/")
+	if name == "company" || name == "company/" || name == "company/index.html" {
+		target := "/alpha/"
+		if r.URL.RawQuery != "" {
+			target += "?" + r.URL.RawQuery
+		}
+		http.Redirect(w, r, target, http.StatusPermanentRedirect)
+		return
+	}
 	if name == "engineering" || name == "engineering/" {
 		http.Redirect(w, r, "/technology/", 302)
 		return

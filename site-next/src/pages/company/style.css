@@ -29,7 +29,7 @@
   letter-spacing:-.054em; line-height:1.04;
 }
 .identity-caption span:last-child { text-align:right; }
-#company-title {
+#alpha-title {
   position:absolute; bottom:11%; inset-inline:var(--alpha-gutter); display:flex; justify-content:space-between;
   font-size:min(19cqh,18vw); font-weight:510; line-height:.84; letter-spacing:-.045em;
   color:white; pointer-events:none;
@@ -44,15 +44,15 @@
   .identity-art { height:min(81cqh,129vw); top:47%; }
   .identity-orbit { width:108vw; }
   .identity-caption { top:auto; bottom:9%; transform:none; font-size:clamp(1rem,4.7vw,2rem); }
-  #company-title { bottom:21%; font-size:19vw; }
+  #alpha-title { bottom:21%; font-size:19vw; }
 }
 @media (max-width:600px) and (max-aspect-ratio:1/1) {
   .identity-art { height:min(73cqh,137vw); top:43%; }
   .identity-orbit { display:none; }
   .identity-caption { bottom:10%; }
-  #company-title { bottom:21%; }
+  #alpha-title { bottom:21%; }
 }
-@media (max-height:540px) { #company-title {bottom:15%;} }
+@media (max-height:540px) { #alpha-title {bottom:15%;} }
 @media (prefers-reduced-motion:reduce) {
   #identity-face { display:none; } .identity-art img { visibility:visible!important; }
   .identity-next span { transition:none; }

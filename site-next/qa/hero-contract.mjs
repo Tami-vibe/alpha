@@ -3,12 +3,12 @@
  * can persist browser-native bytes. The connected-browser adapter uses the same
  * evaluate function and assertions. Run against a Vite dev or preview server.
  */
-export const routes = ['capabilities','technology','approach','company','products','pulse','institutions','data-security','accessibility','investors','contact','privacy','cookies','colophon','brand-identity','credits'];
+export const routes = ['capabilities','technology','approach','alpha','products','pulse','institutions','data-security','accessibility','investors','contact','privacy','cookies','colophon','brand-identity','credits'];
 export const viewports = [{width:1440,height:900},{width:768,height:1024},{width:390,height:844}];
 export function measureHero() {
  const h=document.querySelector('main h1');
  const features={
-  '/company/':'.identity-art',
+  '/alpha/':'.identity-art',
   '/approach/':'#approach canvas',
   '/products/':'.product-stage a[href="/pulse/"]',
   '/technology/':'.tech-layers [role="tab"][aria-selected="true"]',
@@ -92,7 +92,7 @@ async function inspectStory(page,route) {
       check(await page.locator('[role=tabpanel]:visible').count()===1,'layer content');
     }
     check(await page.locator('.tech-evidence a[href^="https://"]').isVisible(),'missing data source');
-  } else if(route==='company') {
+  } else if(route==='alpha') {
     check(await page.locator('.identity-art img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),'portrait fallback');
     const face = page.locator('#identity-face');
     await page.waitForSelector('#identity-face[data-ready]');
@@ -152,7 +152,7 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   }
   check(await page.locator('footer a[href="/contact/"]').count() === 1, 'Missing footer Contact');
   const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll(items => items.map(a=>a.pathname));
-  check(links.join(',')==='/company/,/products/,/technology/,/approach/,/pulse/', 'Primary navigation');
+  check(links.join(',')==='/alpha/,/products/,/technology/,/approach/,/pulse/', 'Primary navigation');
   const sound = root.locator('.pm-sound');
   if (await page.evaluate(()=>!!window.AudioContext)) {
     check(await sound.getAttribute('aria-pressed') === 'false', 'Audio default');
@@ -161,7 +161,7 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
     await sound.click();
     check(await sound.getAttribute('aria-pressed') === 'false', 'Mute');
   }
-  check(await page.locator('footer a[href="/company/"]').count() === 1,'Footer Company missing');
+  check(await page.locator('footer a[href="/alpha/"]').count() === 1,'Footer Alpha missing');
   check(await page.locator('header a[href="/pulse/"]').count() === 2, 'Pulse navigation');
   if (page.viewportSize().width < 1024) {
     await page.locator('[aria-controls="mobile-menu"]').click();
@@ -198,7 +198,7 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   await seek(.985,5);
   check(await clip()>20,'Film did not reverse');
   await seek(1.89,6);
-  for (const [name,path] of [['Discover Alpha','/company/'],['Explore Pulse','/pulse/']]) {
+  for (const [name,path] of [['Discover Alpha','/alpha/'],['Explore Pulse','/pulse/']]) {
     const link = root.getByRole('link',{name});
     check(await link.isVisible() && await link.getAttribute('href')===path,name);
     await link.focus();

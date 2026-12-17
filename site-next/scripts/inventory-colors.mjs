@@ -1,6 +1,6 @@
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
 const root=path.resolve(import.meta.dirname,'..');
-const pages=['home','capabilities','technology','approach','company','contact','colophon','institutions','data-security','accessibility','privacy','cookies','products','investors','brand-identity','cinematic'];
+const pages=['home','capabilities','technology','approach','alpha','contact','colophon','institutions','data-security','accessibility','privacy','cookies','products','investors','brand-identity','cinematic'];
 const files=new Set();const owners=new Map();
 function visit(file,page){if(!fs.existsSync(path.join(root,file)))return;let set=owners.get(file);if(!set)owners.set(file,set=new Set());if(set.has(page))return;set.add(page);files.add(file);const text=fs.readFileSync(path.join(root,file),'utf8');
  for(const match of text.matchAll(/(?:from\s*|import\s*\(?\s*|(?:src|href)=)["']([^"']+)["']/g)){

@@ -2,12 +2,15 @@ import { createReadStream, existsSync, readFileSync, realpathSync, statSync } fr
 import { pulseApiMiddleware } from './src/pulse/data-platform/api/dev-middleware.ts';
 import { resolve, relative } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
-const pages = ['capabilities', 'technology', 'approach', 'pulse', 'company', 'contact', 'colophon', 'institutions', 'data-security', 'accessibility', 'privacy', 'cookies', 'products', 'investors', 'brand-identity', 'credits'];
+const pages = ['capabilities', 'technology', 'approach', 'pulse', 'alpha', 'contact', 'colophon', 'institutions', 'data-security', 'accessibility', 'privacy', 'cookies', 'products', 'investors', 'brand-identity', 'credits'];
 /** Canonical directory URLs work in Vite dev/preview and static multipage hosts. */
 function directoryRoutes(): Plugin {
   const middleware = (request: { url?: string }, response: { writeHead: (status: number, headers: Record<string, string>) => void; end: () => void }, next: () => void) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
     const route = url.pathname.slice(1);
+    if (['company', 'company/', 'company/index.html'].includes(route)) {
+      response.writeHead(308, { Location: `/alpha/${url.search}` }); response.end(); return;
+    }
     if (route === 'engineering' || route === 'engineering/') {
       response.writeHead(302, { Location: `/technology/${url.search}` }); response.end(); return;
     }
@@ -46,7 +49,7 @@ function criticalChrome(): Plugin {
     transformIndexHtml(html, ctx) {
       // The frame is shared across *every* page, including the unchanged motion study.
       const destinations = [
-        ['Alpha','company'], ['Products','products'], ['Technology','technology'],
+        ['Alpha','alpha'], ['Products','products'], ['Technology','technology'],
         ['Approach','approach'], ['Pulse','pulse']
       ];
       const links = destinations.map(([label, slug], index) => {
@@ -71,7 +74,7 @@ function criticalChrome(): Plugin {
       };
       const groups: [string, string[][]][] = [
         ['Explore', [['Products','products'],['Technology','technology'],['Capabilities','capabilities']]],
-        ['Company', [['Alpha','company'],['Approach','approach'],['Institutions','institutions'],['Contact','contact']]],
+        ['Company', [['Alpha','alpha'],['Approach','approach'],['Institutions','institutions'],['Contact','contact']]],
         ['Resources', [['Colophon','colophon'],['Brand identity','brand-identity'],['Accessibility','accessibility'],['Credits &amp; licenses','credits']]],
         ['Trust', [['Data &amp; security','data-security'],['Privacy policy','privacy'],['Cookie policy','cookies']]]
       ];
@@ -90,7 +93,11 @@ function criticalChrome(): Plugin {
       let out = html
         .replace(/<header\b[^>]*class="site-header\b[\s\S]*?<\/header>/, header)
         .replace(/<footer\b[^>]*class="theme-dark[^"]*"[\s\S]*?<\/footer>/, footer)
-        .replace('<body>', '<body id="alpha-top">');
+        .replace('<body>', '<body id="alpha-top">')
+        .replaceAll('href="/company/', 'href="/alpha/');
+      if (/^\/(?:alpha|company)(?:\/index\.html|\/)?$/.test(ctx.path)) {
+        out = out.replace('</head>', '<link rel="canonical" href="/alpha/"></head>');
+      }
       if (ctx.server && devAPI) out = out.replace('<head>', '<head><meta name="pulse-service" content="same-origin">');
       if (!out.includes('id="critical-icon-size"')) {
         out = out.replace('</head>', `${iconStyle}</head>`);
@@ -206,6 +213,6 @@ export default defineConfig({
   server: { fs: { allow: ['..'] }, proxy: devAPI ? { '^/api/': { target: devAPI, changeOrigin: false } } : undefined },
   appType: 'mpa', publicDir: false, plugins: [slimItalyData(), directoryRoutes(), criticalChrome(), pulseApiAssets(), basemapFiles()],
   build: { outDir: 'dist', sourcemap: false, rollupOptions: {
-    input: { home: 'index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },
+    input: { home: 'index.html', legacyCompany: 'company/index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },
   } },
 });

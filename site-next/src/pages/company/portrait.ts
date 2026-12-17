@@ -7,12 +7,12 @@ import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial,
 const width = 1346, height = 1168;
 const profile = [
   // height down the image, center, half width, front depth
-  [0,690,5,6],[16,690,30,20],[45,690,143,120],[110,690,218,180],
-  [212,686,265,241],[302,686,288,266],[410,689,298,253],
-  [498,690,290,251],[586,691,233,265],[670,694,192,251],
-  [744,695,171,242],[793,696,165,197],[834,697,163,142],
-  [909,695,199,131],[974,690,251,128],[1030,685,421,142],
-  [1095,679,602,164],[1168,676,653,187],
+  [0,691,128,97],[16,688,160,119],[45,676,208,156],[110,665,273,205],
+  [212,676,309,260],[302,684,321,282],[410,685,335,274],
+  [498,686,316,270],[586,691,252,281],[670,695,217,273],
+  [744,693,183,250],[793,696,184,202],[834,690,193,150],
+  [909,696,221,139],[974,678,275,133],[1030,685,349,143],
+  [1095,684,593,170],[1168,676,670,187],
 ];
 function point(x:number, y:number) {
   const end = profile.findIndex(row=>row[0]>=y);
@@ -24,9 +24,9 @@ function point(x:number, y:number) {
   const bump = (cx:number, cy:number, w:number, h:number)=>
     Math.exp(-(((Math.abs(dx)-cx)/w)**2+((y-cy)/h)**2));
   const z = at(3)*Math.sqrt(1-radius*radius*.96)
-    + 40*bump(6,513,37,115) + 44*bump(6,562,46,36)  // bridge and tip
-    + 23*bump(134,513,73,59) - 15*bump(105,430,60,43)
-    + 26*bump(7,657,89,59) + 32*bump(8,756,76,46);
+    + 40*bump(6,524,38,118) + 44*bump(6,582,48,38)  // bridge and tip
+    + 23*bump(146,531,80,64) - 15*bump(116,437,65,45)
+    + 26*bump(7,684,94,61) + 32*bump(8,796,81,48);
   return new Vector3(x-width/2,height/2-y,z);
 }
 
@@ -76,10 +76,10 @@ export function createPortrait(image: HTMLImageElement) {
   lens.setAttribute('color',falloff);
   // The illuminated ceramic ear caps ride on independent short sliding joints.
   const ears=[1,-1].map(sign=>{
-    const cx=sign>0?411:968,cy=sign>0?444:441;
+    const cx=sign>0?381:994,cy=sign>0?449:442;
     const cap=surface(44,7,(u,v)=>{
-      const angle=u*2*Math.PI, dy=53*v*Math.sin(angle);
-      const x=cx+15*v*Math.cos(angle)+sign*.14*dy, y=cy+dy;
+      const angle=u*2*Math.PI, dy=67*v*Math.sin(angle);
+      const x=cx+18*v*Math.cos(angle)+sign*.14*dy, y=cy+dy;
       const p=point(x,y);
       p.z+=6;
       return [p,x,y];
@@ -90,24 +90,24 @@ export function createPortrait(image: HTMLImageElement) {
       cap.position.set(-sign*travel*3,0,travel*5);
       light.visible=travel>0;
       if(!light.visible)return;
-      const angle=travel*2.5-1.25, dy=53*Math.sin(angle);
-      light.position.copy(point(cx-15*sign*Math.cos(angle)+sign*.14*dy,cy+dy)).add(cap.position);
+      const angle=travel*2.5-1.25, dy=67*Math.sin(angle);
+      light.position.copy(point(cx-18*sign*Math.cos(angle)+sign*.14*dy,cy+dy)).add(cap.position);
       light.position.z+=10;
       light.scale.set(9,22,1);
       light.rotation.z=sign*.14;
     };
   });
   const eyes=[1,-1].map(sign=>{
-    const cx=sign>0?590:798, cy=sign>0?431:429;
-    const globeRadius=72;
+    const cx=sign>0?579:810, cy=sign>0?438:433;
+    const globeRadius=79;
     const anchor=point(cx,cy);
     anchor.z+=3-globeRadius;
     // Trace the palpebral opening from outer corner to tear duct.
     function margin(u:number) {
-      const x=cx+sign*(u*97-46);
+      const x=cx+sign*(u*132-70);
       const arch=Math.pow(Math.sin(Math.PI*u),.86);
-      const baseline=cy+4+u*14;
-      return {x,top:baseline-22*arch,bottom:baseline+6.5*arch,arch};
+      const baseline=cy+6+u*12;
+      return {x,top:baseline-26*arch,bottom:baseline+8.5*arch,arch};
     }
     function cornea(x:number,y:number,offset:number) {
       const p=point(x,y);
@@ -122,7 +122,7 @@ export function createPortrait(image: HTMLImageElement) {
     });
     const lid=surface(40,16,(u,v)=>{
       const {x,top,bottom,arch}=margin(u);
-      const y=top-(1-v)*32*arch+1;
+      const y=top-(1-v)*36*arch+1;
       // Skin stretches above the lash line while the lashes travel together.
       const shut=y+(bottom-top)*Math.min(1,v*1.33);
       return [cornea(x,y,2),x,y,cornea(x,shut,2)];
@@ -135,7 +135,7 @@ export function createPortrait(image: HTMLImageElement) {
     head.add(sparkle);
     const weights=Float32Array.from({length:uv.count},(_,i)=>{
       const x=rest[2*i]*width-cx,y=(1-rest[2*i+1])*height-cy;
-      const edge=Math.min(1,Math.max(0,(44-Math.abs(x))/17))*Math.min(1,Math.max(0,(21-Math.abs(y))/9));
+      const edge=Math.min(1,Math.max(0,(60-Math.abs(x))/21))*Math.min(1,Math.max(0,(23-Math.abs(y))/10));
       return edge*Math.sqrt(Math.max(0,globeRadius**2-x*x-y*y));
     });
     return (blink:number,yaw:number,pitch:number,energy:number)=>{
@@ -162,8 +162,8 @@ export function createPortrait(image: HTMLImageElement) {
       inverse.copy(head.quaternion).invert();
       for(let i=0;i<torsoGeometry.count;i++){
         const k=i*3;
-        if(base[k+1]>-203)continue;
-        const t=Math.min(1,(-base[k+1]-203)/241);
+        if(base[k+1]>-244)continue;
+        const t=Math.min(1,(-base[k+1]-244)/201);
         joint.fromArray(base,k).applyQuaternion(inverse);
         const w=t*t*(3-2*t);
         torsoGeometry.setXYZ(i,base[k]+w*(joint.x-base[k]),base[k+1]+w*(joint.y-base[k+1]),base[k+2]+w*(joint.z-base[k+2]));
