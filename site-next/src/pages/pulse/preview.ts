@@ -1,7 +1,6 @@
 import './preview.css';
 
-interface Reading { date:string; number:number; source:string; url:string; status:string }
-declare const __PULSE_EXAMPLES__: {name:string; unit:string; values:Reading[]}[];
+import { publicSeries as series, type Reading } from './public-series';
 
 const format = new Intl.NumberFormat('en-US',{maximumFractionDigits:3});
 const month = new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
@@ -18,7 +17,6 @@ function coordinates(values:Reading[]) {
 }
 
 export function mountPreview(root: HTMLElement, featured = false) {
-  const series=__PULSE_EXAMPLES__;
   const options=featured?null:root.parentElement!.querySelector('[data-market-options]');
   root.innerHTML = `<div class="market-sample">
     <div class="preview-meta"><span></span>

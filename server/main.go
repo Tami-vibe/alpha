@@ -178,8 +178,8 @@ func (s *service) static(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(name, "assets/") {
 		switch filepath.Ext(name) {
-		case ".glb":
-			w.Header().Set("Content-Type", "model/gltf-binary")
+		case ".ttf":
+			w.Header().Set("Content-Type", "font/ttf")
 		case ".js", ".css", ".woff2", ".woff", ".svg", ".png", ".jpg", ".webp", ".avif":
 		default:
 			http.NotFound(w, r)

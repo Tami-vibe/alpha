@@ -70,15 +70,21 @@ function criticalChrome(): Plugin {
         </header>`;
       };
       const groups: [string, string[][]][] = [
-        ['Explore', [['Products','products'],['Pulse','pulse'],['Capabilities','capabilities'],['Technology','technology']]],
+        ['Explore', [['Products','products'],['Technology','technology'],['Capabilities','capabilities']]],
         ['Company', [['Alpha','company'],['Approach','approach'],['Institutions','institutions'],['Contact','contact']]],
         ['Resources', [['Colophon','colophon'],['Brand identity','brand-identity'],['Accessibility','accessibility'],['Credits &amp; licenses','credits']]],
         ['Trust', [['Data &amp; security','data-security'],['Privacy policy','privacy'],['Cookie policy','cookies']]]
       ];
       const footer = `<footer class="alpha-footer theme-dark">
-        <div class="alpha-signature"><canvas aria-hidden="true" data-effect-pending></canvas><span class="sr-only">Alpha</span></div>
-        <nav aria-label="Footer">${groups.map(([name, items]) =>
-          `<div><h2>${name}</h2>${items.map(([text,slug])=>`<a href="/${slug}/">${text}</a>`).join('')}</div>`).join('')}</nav>
+        <div class="alpha-directory">
+          <div class="alpha-invitation">
+            <p>Understand your market.<br>Make your next move.</p>
+            <a data-session-link="explore" href="/pulse/">Explore Pulse</a>
+          </div>
+          <nav aria-label="Footer">${groups.map(([name, items]) =>
+            `<div><h2>${name}</h2>${items.map(([text,slug])=>`<a href="/${slug}/">${text}</a>`).join('')}</div>`).join('')}</nav>
+        </div>
+        <div class="alpha-signature"><canvas aria-hidden="true" data-effect-pending></canvas><span>Alpha</span></div>
         <div class="alpha-colophon"><span>© 2026 Alpha Digital Company</span><a href="#alpha-top">Back to top ↑</a></div>
       </footer>`;
       let out = html

@@ -28,12 +28,12 @@ function glyphMask(cols: number, rows: number, width: number, study: boolean): U
     });
   } else {
     // Center the visible characters, including the descender of the p.
-    context.letterSpacing = width < 560 ? '-2px' : '-4px';
+    context.letterSpacing = '-5px';
     const m = context.measureText('Alpha');
     const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
     const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-    context.translate(cols * .5, rows * .49);
-    context.scale(cols * .91 / w, Math.min(rows * .82, cols * .34) / h);
+    context.translate(cols * .5, rows * .485);
+    context.scale(cols * .928 / w, Math.min(rows * .865, cols * .34) / h);
     context.fillText('Alpha', m.actualBoundingBoxLeft - w / 2, m.actualBoundingBoxAscent - h / 2);
   }
   const pixels = context.getImageData(0, 0, cols, rows).data;
@@ -49,64 +49,75 @@ export function mountFooterWordmark(canvas: HTMLCanvasElement): () => void {
   let mask = new Uint8Array(0), heat = new Float32Array(0);
   let frame = 0, lastFrame = 0, lastTime = 0, frames = 0;
   let visible = false, disposed = false;
-  let elapsed = 0;
   // Keep one seeded set of target positions until the glyph mask changes.
-  const ink = ['#3157ff', '#ef3b36', '#ffffff'];
-  const particles: number[][] = [[], [], []];
+  const ink = [[24,54,183], [67,111,255], [250,73,66], [151,174,251], [246,248,255], [246,248,255]];
+  const streamInk = [[72,116,255], [255,75,67]];
+  const particles: number[][] = ink.map(() => []);
   let pulse = 0, cursorX = 0, cursorY = 0;
   function sampleLetters() {
     const random = randomSource(731);
     particles.forEach(batch => { batch.length = 0; });
     mask.forEach((filled, i) => {
       if (!filled) return;
-      const x = (i % cols + random()) * cell, y = (Math.floor(i / cols) + random()) * cell;
-      const depth = random(), pick = random();
-      // A cobalt back plane and signal-red edge flecks give the white face relief.
-      const tone = pick < .18 ? 0 : pick < .31 ? 1 : 2;
-      const size = cell * (.38 + depth * depth * .68);
-      const side = tone === 0 || (tone === 2 && random() < .5) ? 1 : -1;
-      const phase = x / canvas.width * Math.PI * 4 + random() * .7;
-      const u = side * Math.cos(phase), v = side * Math.sin(phase);
-      const delay = .6 * x / canvas.width + random() * .28;
+      const x = (i % cols + .36 + random() * .28) * cell;
+      const y = (Math.floor(i / cols) + .36 + random() * .28) * cell;
+      const px = x / canvas.width, py = y / canvas.height;
+      const shade = .5 + .5 * Math.sin(14 * px + 5 * py + Math.cos(18 * px));
+      const facing = !mask[i + cols * 2 - 1], rim = !mask[i - cols * 2 + 1];
+      const pick = random(), depth = random();
+      const tone = facing ? 1 : rim && pick < .57 ? 2 :
+        pick < .18 * shade ? 1 : pick < .15 + .28 * shade ? 3 : random() < .7 ? 4 : 5;
+      const size = cell * (.48 + .35 * depth + .15 * (1 - shade));
+      const side = tone === 2 || tone === 4 ? -1 : 1;
+      const phase = px * Math.PI * 3.7 + .95 * (py - .5);
+      const radius = side * (.52 + .47 * random());
+      const u = radius * Math.cos(phase), v = radius * Math.sin(phase);
+      const delay = .26 * px + .13 * random();
       particles[tone].push(x, y, size, u, v, delay);
-      if (!mask[i + cols * 2 - 1] || !mask[i - cols * 2 + 1]) {
-        const dz = (1 + random() * 2) * cell;
-        particles[mask[i - cols * 2 + 1] ? 0 : 1].push(x - dz * .6, y + dz, size * .77, -u, -v, delay);
+      if (facing) {
+        const dz = (1.2 + random() * 2) * cell;
+        particles[0].push(x - dz * .68, y + dz, size * .82, -u, -v, delay);
       }
     });
   }
-  function resolveLetters(ctx: CanvasRenderingContext2D, dt: number) {
-    elapsed = reduced.matches ? 2 : Math.min(2, elapsed + dt);
-    pulse = reduced.matches ? 0 : Math.max(0, pulse - dt * 1.15);
-    const radius = Math.min(canvas.width * .17, canvas.height * .4);
-    const cosine = Math.cos(3.7 * elapsed), sine = Math.sin(3.7 * elapsed);
+  function resolveLetters(ctx: CanvasRenderingContext2D, dt: number, bounds: DOMRect) {
+    // Progress is geometric, so moving the scroll wheel backwards traces the same path.
+    const progress = reduced.matches ? 1 : Math.max(0, Math.min(1,
+      ((innerHeight - bounds.top) / bounds.height - .14) / .86));
+    pulse = reduced.matches ? 0 : Math.max(0, pulse - dt * 1.55);
+    const radius = Math.min(canvas.width * .135, canvas.height * .38);
+    const cosine = Math.cos(6.1 * progress), sine = Math.sin(6.1 * progress);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.globalAlpha = .96;
     particles.forEach((batch, n) => {
-      ctx.fillStyle = ink[n];
+      const origin = streamInk[n === 2 || n === 4 ? 1 : 0];
+      const blend = Math.max(0, Math.min(1, (progress - .27) / .5));
+      ctx.fillStyle = 'rgb(' + ink[n].map((end, c) => Math.round(origin[c] + (end - origin[c]) * blend)).join(',') + ')';
       for (let i = 0; i < batch.length; i += 6) {
-        const t = Math.max(0, Math.min(1, (elapsed - batch[i + 5]) / 1.12));
+        const t = Math.max(0, Math.min(1, (progress - batch[i + 5]) / .61));
         const drift = 1 - t * t * (3 - 2 * t);
         const u = batch[i+3], v = batch[i+4];
         // Rotate two opposing streams through depth as they converge on the glyph.
         const z = (u * cosine - v * sine) * drift;
-        let x = batch[i] + z * radius * .26;
-        let y = batch[i+1] * (1 - drift) + drift * canvas.height * (.5 + .25 * (u * sine + v * cosine));
-        let size = batch[i+2] * (1 - drift * .52 + z * .21);
+        const perspective = 1 / (1 - .38 * z);
+        let x = batch[i] + z * radius * .28 * perspective;
+        const wave = .16 + progress * .39 + .18 * (u * sine + v * cosine) * perspective;
+        let y = batch[i+1] * (1 - drift) + drift * canvas.height * wave;
+        let size = batch[i+2] * (1 - drift * .44) * perspective;
         if (pulse) {
           const dx = x - cursorX, dy = y - cursorY;
           const proximity = Math.max(0, 1 - (dx * dx + dy * dy) / (radius * radius));
           const force = pulse * proximity * proximity;
-          x += (dx * .73 + dy * .42) * force;
-          y += (dy * .73 - dx * .42) * force;
-          size *= 1 + force * .68;
+          x += (-dx * .39 + dy * .47) * force;
+          y += (-dy * .39 - dx * .47) * force;
+          size *= 1 + force * .7;
         }
         ctx.fillRect(x - size * .5, y - size * .5, size, size);
       }
     });
     canvas.removeAttribute('data-effect-pending');
     canvas.dataset.footerFrames = String(++frames);
-    if (elapsed < 2 || pulse) schedule();
+    if (pulse) schedule();
   }
   function schedule(): void {
     if (!disposed && visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
@@ -119,13 +130,14 @@ export function mountFooterWordmark(canvas: HTMLCanvasElement): () => void {
     context ??= canvas.getContext('2d');
     if (!context) return;
     const bounds = canvas.getBoundingClientRect();
+    if (bounds.width < 1 || bounds.height < 1) return;
     const dpr = study ? 1 : Math.min(1.5, devicePixelRatio);
     const width = Math.round(bounds.width * dpr), height = Math.round(bounds.height * dpr);
     const resized = canvas.width !== width || canvas.height !== height;
     if (resized) {
       canvas.width = width; canvas.height = height;
     }
-    cell = study ? (width < 640 ? 3 : 4) : Math.max(2.5 * dpr, width / 285);
+    cell = study ? (width < 640 ? 3 : 4) : Math.max(2 * dpr, width / 355);
     const newCols = Math.ceil(width / cell), newRows = Math.ceil(height / cell);
     if (newCols !== cols || newRows !== rows || (!study && resized)) {
       cols = newCols; rows = newRows;
@@ -133,11 +145,11 @@ export function mountFooterWordmark(canvas: HTMLCanvasElement): () => void {
       if (study) heat = new Float32Array(cols * rows);
       else sampleLetters();
     }
-    const time = reduced.matches ? 9000 : timestamp;
+    const time = study && reduced.matches ? 9000 : timestamp;
     const seconds = time / 1000;
     const dt = lastTime ? Math.min((time - lastTime) / 1000, .1) : 1 / 24;
     lastTime = time;
-    if (!study) return resolveLetters(context, dt);
+    if (!study) return resolveLetters(context, dt, bounds);
     const decay = Math.exp(-dt * 3.2), tick = Math.floor(seconds * 2);
     context.clearRect(0, 0, width, height);
     for (let index = 0; index < heat.length; index++) {
@@ -161,7 +173,7 @@ export function mountFooterWordmark(canvas: HTMLCanvasElement): () => void {
     if (!reduced.matches) schedule();
   }
   function pointer(event: PointerEvent): void {
-    if (reduced.matches) return;
+    if (reduced.matches || event.pointerType === 'touch') return;
     const bounds = canvas.getBoundingClientRect();
     if (!study) {
       cursorX = (event.clientX - bounds.left) * canvas.width / bounds.width;
@@ -180,18 +192,21 @@ export function mountFooterWordmark(canvas: HTMLCanvasElement): () => void {
     }
   }
   function wake(): void { cancelAnimationFrame(frame); frame = 0; lastTime = 0; schedule(); }
+  function scroll(): void { if (!reduced.matches) schedule(); }
   const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); });
   const resize = new ResizeObserver(wake);
   observer.observe(canvas); resize.observe(canvas);
   canvas.addEventListener('pointermove', pointer);
   canvas.addEventListener('pointerdown', pointer);
   reduced.addEventListener('change', wake);
+  if (!study) window.addEventListener('scroll', scroll, {passive:true});
   document.addEventListener('visibilitychange', wake);
   void document.fonts.ready.then(() => { if (!disposed) { cols = 0; wake(); } });
   return () => {
     disposed = true; cancelAnimationFrame(frame); observer.disconnect(); resize.disconnect();
     canvas.removeEventListener('pointermove', pointer); canvas.removeEventListener('pointerdown', pointer);
     reduced.removeEventListener('change', wake); document.removeEventListener('visibilitychange', wake);
+    if (!study) window.removeEventListener('scroll', scroll);
     context?.clearRect(0, 0, canvas.width, canvas.height);
     mask = new Uint8Array(0); heat = new Float32Array(0);
     delete canvas.dataset.footerFrames;

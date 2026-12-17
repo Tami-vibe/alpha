@@ -78,10 +78,20 @@ html[data-page="home"] { background: #000; }
 }
 #journey .pm-copy small { display: flex; align-items: center; gap: .8rem; }
 #journey .pm-copy small::before { content: ""; width: 7px; height: 7px; background: var(--alpha-red); }
-#journey .pm-copy p { color: #bfc1cb; font-size: clamp(1rem,1.28vw,1.28rem); line-height: 1.5; max-width: 32ch; }
+#journey .pm-copy p { color: #bfc1cb; font-size: clamp(1rem,1.28vw,1.28rem); line-height: 1.5; max-width: 37ch; text-wrap:pretty; }
+#journey .pm-copy strong {
+  display:block; margin:0 0 .7em;
+  color:#f5f5f7; font-weight:450; font-size:1.28em; letter-spacing:-.025em; line-height:1.29;
+  text-wrap:balance;
+}
 #journey .pm-copy :is(h1,h2) { font-weight: 450; letter-spacing: -.055em; line-height: 1.015; }
-#journey .pm-copy h1 { font-size: clamp(3.3rem,6.1vw,7.25rem); }
-#journey .pm-copy { top: 47%; translate: 0 -50%; left: var(--alpha-gutter); width: 41%; }
+#journey .pm-copy h1 { font-size: clamp(3.3rem,6.6vw,9rem); }
+#journey .pm-copy { left: var(--alpha-gutter); width: 41%; }
+/* Reserve transforms for GSAP so rotation and resizing cannot retain an old
+   vertical offset after crossing the desktop breakpoint. */
+@media (min-width:801px) and (min-height:676px) {
+  #journey.particle-morph .pm-copy { inset-block:0 6%; margin-block:auto; height:fit-content; }
+}
 #journey .pm-track { background: #34353a; }
 #journey .pm-cta { border-radius: 2px; font-size: 16px; }
 #journey .pm-cta-primary:hover { background: white; }
@@ -90,20 +100,21 @@ html[data-page="home"] { background: #000; }
 #journey .pm-video-frame small { color: var(--alpha-red); }
 #journey .pm-video-frame span { font: var(--alpha-mono); letter-spacing: .08em; text-transform: uppercase; }
 #journey .pm-video-frame h2 { font-weight: 450; }
-#journey:not(.particle-morph) .pm-copy { translate: none; width: auto; }
+#journey:not(.particle-morph) .pm-copy { width: auto; }
 #journey:not(.particle-morph) .pm-copy p { max-width: 48ch; }
 #journey:not(.particle-morph) a.pm-cta { color: white; text-underline-offset: 6px; }
 @media (max-width: 800px) {
-  #journey .pm-copy { top: 8%; translate: none; width: 88%; left: 6%; }
+  #journey .pm-copy { top: 8%; width: 88%; left: 6%; }
   #journey .pm-copy h1 { font-size: clamp(38px, min(11vw,6.3svh),60px); }
   #journey .pm-copy :is(h1,h2) { margin-bottom: 15px; }
   #journey .pm-copy p { font-size: clamp(.875rem,1.85svh,1.1rem); max-width: 36ch; }
 }
 @media (max-height: 675px) {
-  #journey .pm-copy { top: 5%; translate:none; }
+  #journey .pm-copy { top: 5%; }
   #journey .pm-copy small { margin-bottom: 10px; }
   #journey .pm-copy h1 { font-size: 35px; }
   #journey .pm-copy p { font-size: 14px; line-height: 1.38; }
+  #journey .pm-copy strong { font-size: 1.1em; margin-bottom:.4em; }
 }
 
 .discover-products, .pulse-feature {
@@ -113,25 +124,26 @@ html[data-page="home"] { background: #000; }
   align-items: center;
   padding: clamp(4rem,9vw,9rem) var(--alpha-gutter);
 }
-.discover-products { color: var(--alpha-black); background: var(--alpha-white); }
-.discover-products .alpha-label { grid-column: 1/-1; }
+.discover-products { color: var(--alpha-black); background: var(--alpha-white); padding-block:clamp(3rem,6vw,7rem); }
+.discover-products .alpha-label { margin-bottom:1.25rem; }
 .discover-products h2, .pulse-feature h2 {
   font-size: clamp(2.35rem,5.4vw,6.2rem);
   font-weight: 500;
   line-height: .99;
   letter-spacing: -.06em;
 }
-.discover-products div p, .pulse-feature h2 + p {
+.discover-products h2 { font-size: clamp(5rem,10vw,13rem); margin-left:-.055em; }
+.discover-products h2 span { color: var(--alpha-red); }
+.discover-products div:last-child p, .pulse-feature h2 + p {
   font-size: clamp(1.05rem,1.46vw,1.35rem);
   line-height: 1.5;
-  max-width: 37ch;
-  margin-bottom: 2rem;
+  max-width: 41ch;
+  margin-bottom: 1.6rem; text-wrap:pretty;
 }
 .alpha-text-link { display:inline-flex; gap:2rem; align-items:center; border-bottom:1px solid; padding-block: .7rem; font-weight:550; }
 .alpha-text-link:hover { color: var(--alpha-blue); }
 .pulse-feature { background: var(--alpha-black); color: #fff; }
-.pulse-feature h2 { margin: 2rem 0; font-size: clamp(4rem,8vw,9rem); }
-.pulse-feature h2 span { color: var(--alpha-red); }
+.pulse-feature h2 { margin: 2rem 0; }
 .pulse-feature h2 + p { color: #c4c6cf; }
 @media (max-width: 800px) {
   .discover-products, .pulse-feature { grid-template-columns: minmax(0,1fr); padding-inline: 6%; }

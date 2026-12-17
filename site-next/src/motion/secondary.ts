@@ -1,62 +1,91 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-/** Original g4, lx, wD and _D timelines, scoped to their migrated documents. */
-export function initializeSecondaryMotion(page: 'technology' | 'approach'): void {
+type Render = (ctx:CanvasRenderingContext2D,w:number,h:number,step:number,time:number) => void;
+
+/** Preserve native scrolling. The explainer and its diagram share one playhead. */
+export function initializeApproachMotion(root:HTMLElement, render:Render):void {
+  const stage = root.querySelector<HTMLElement>('.approach-stage')!;
+  const canvas = stage.querySelector('canvas')!;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
   gsap.registerPlugin(ScrollTrigger);
+  const copies = [...stage.querySelectorAll<HTMLElement>('.approach-copy')];
+  const rail = stage.querySelector<HTMLElement>('nav')!;
+  const buttons = [...rail.querySelectorAll('button')];
+  const towers = stage.querySelector<HTMLElement>('.approach-towers')!;
+  const fill = stage.querySelector<HTMLElement>('[data-fill]')!;
+  const header = document.querySelector('body>header')!;
+  const state = {step:0,time:1};
   let media: gsap.MatchMedia | undefined;
-  function mount(): void {
+  let width=0, height=0;
+  function draw() {
+    if (width && height) render(ctx!,width,height,state.step,state.time);
+  }
+  function resize() {
+    const scale = Math.min(2,devicePixelRatio);
+    width=canvas.clientWidth; height=canvas.clientHeight;
+    canvas.width=Math.round(width*scale); canvas.height=Math.round(height*scale);
+    ctx!.setTransform(scale,0,0,scale,0,0);
+    draw();
+  }
+  const observer = new ResizeObserver(resize);
+  function mount() {
     if (media) return;
+    observer.observe(canvas);
     media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      if (page === 'technology') {
-        const panels = [...document.querySelectorAll<HTMLElement>('#engineering [data-panel]')];
-        const root = panels[0]?.parentElement?.parentElement;
-        if (root) {
-          gsap.set(root.querySelectorAll('[data-draw]'), { strokeDasharray: 1, strokeDashoffset: 1 });
-          gsap.set(root.querySelectorAll('[data-pop]'), { opacity: 0, y: 6 });
-          gsap.set(root.querySelectorAll('[data-link] > span'), { scaleX: 0, scaleY: 0 });
-          const links = root.querySelectorAll('[data-link] > span');
-          panels.forEach((panel, index) => {
-            // Each diagram enters separately when stacked on mobile.
-            const timeline = gsap.timeline({ defaults: { ease: 'power3.out' },
-              scrollTrigger: { trigger: panel, start: 'top 88%', once: true } });
-            const start = matchMedia('(max-width: 800px)').matches ? 0 : index * .4;
-            const paths = panel.querySelectorAll('[data-draw]');
-            const pops = panel.querySelectorAll('[data-pop]');
-            if (paths.length) timeline.to(paths, { strokeDashoffset: 0, duration: .9, stagger: .06 }, start);
-            if (pops.length) timeline.to(pops, { opacity: (_index, target) => target.getAttribute('opacity') ?? 1,
-              y: 0, duration: .6, stagger: .05 }, start + .2);
-            if (links[index]) timeline.to(links[index], { scaleX: 1, scaleY: 1, duration: .5 }, start + .45);
-          });
+    media.add('(prefers-reduced-motion:no-preference) and (min-height:620px) and (min-width:340px)', () => {
+      const events = new AbortController();
+      root.dataset.step='1';
+      rail.hidden=false;
+      const last=copies.length-1;
+      function paint(progress:number) {
+        state.step=progress*last;
+        const current=Math.round(state.step);
+        root.dataset.step=String(current+1);
+        for (const [i,panel] of copies.entries()) {
+          const delta=i-state.step;
+          const visible=i===current;
+          panel.style.opacity=visible?String(Math.min(1,(.66-Math.abs(delta))*4)):'0';
+          panel.style.transform='translateY('+Math.min(32,Math.max(-32,delta*60))+'px)';
+          panel.style.pointerEvents=visible?'auto':'none';
+          if (visible) buttons[i].setAttribute('aria-current','step');
+          else buttons[i].removeAttribute('aria-current');
         }
-      } else {
-        const fill = document.querySelector<HTMLElement>('#approach [data-fill]');
-        const progressRoot = fill?.parentElement?.parentElement;
-        if (fill && progressRoot) gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, ease: 'none',
-          scrollTrigger: { trigger: progressRoot, start: 'top 70%', end: 'bottom 60%', scrub: true } });
-        for (const svg of document.querySelectorAll<SVGSVGElement>('main svg[viewBox="0 0 200 120"]')) {
-          const timeline = gsap.timeline({ defaults: { ease: 'none' },
-            scrollTrigger: { trigger: svg, start: 'top 85%', end: 'top 35%', scrub: true } });
-          timeline.fromTo(svg.querySelectorAll('path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0 });
-          timeline.fromTo(svg.querySelectorAll('circle'), { scale: 0 }, { scale: 1, stagger: .12 }, 0);
-        }
-        const colors = ['#f4f4f5', '#fafafa', '#f0f1f3', '#fde4e4'];
-        document.querySelectorAll<HTMLElement>('#approach ol > li > div').forEach((stage, index) => {
-          const timeline = gsap.timeline({ defaults: { ease: 'none', immediateRender: false },
-            scrollTrigger: { trigger: stage, start: 'top center', end: 'bottom center', scrub: true } });
-          timeline.fromTo(document.documentElement, { backgroundColor: '#faf8f3' }, { backgroundColor: colors[index] });
-          timeline.fromTo(document.documentElement, { backgroundColor: colors[index] }, { backgroundColor: '#faf8f3' });
-        });
+        towers.style.opacity=String(Math.min(1, Math.max(0,(state.step-1.5)*3)));
+        fill.style.transform='scaleX('+((state.step+1)/copies.length)+')';
+        draw();
       }
+      const timeline = ScrollTrigger.create({
+        trigger:root, start:()=>'top '+header.clientHeight, end:'bottom bottom',
+        onUpdate:t=>paint(t.progress),onRefresh:t=>paint(t.progress)
+      });
+      paint(timeline.progress);
+      const goTo=(i:number) => window.scrollTo({top:timeline.start+i/last*(timeline.end-timeline.start),behavior:'instant'});
+      buttons.forEach((button,i)=>button.addEventListener('click',()=>goTo(i),{signal:events.signal}));
+      copies[last].addEventListener('focusin',()=>goTo(last),{signal:events.signal});
+      if (timeline.progress===0) gsap.fromTo(state,{time:0},{
+        time:1,duration:4.1,ease:'power2.out',onUpdate:()=>{ if (state.step<1) draw(); }
+      });
+      return () => {
+        events.abort();
+        delete root.dataset.step;
+        rail.hidden=true;
+        for (const panel of copies) panel.removeAttribute('style');
+        towers.style.opacity='0';
+        state.step=0;state.time=1;
+        draw();
+      };
     });
     ScrollTrigger.refresh();
   }
-  function dispose(): void { media?.revert(); media = undefined; }
-  window.addEventListener('pagehide', dispose);
-  window.addEventListener('pageshow', mount);
+  function dispose():void { observer.disconnect();media?.revert();media=undefined; }
+  window.addEventListener('pagehide',dispose);
+  window.addEventListener('pageshow',mount);
   mount();
-  if (import.meta.hot) import.meta.hot.dispose(() => {
-    dispose(); window.removeEventListener('pagehide', dispose); window.removeEventListener('pageshow', mount);
+  if (import.meta.hot) import.meta.hot.dispose(()=>{
+    dispose();
+    window.removeEventListener('pagehide',dispose);
+    window.removeEventListener('pageshow',mount);
   });
 }

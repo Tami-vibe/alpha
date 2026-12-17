@@ -39,6 +39,7 @@ export async function runPulseContract(p, base='http://127.0.0.1:8080') {
     for(const [name,value] of Object.entries(prefs)) await form('preferences').locator('[name='+name+']').fill(value);
     await submit('preferences');
     await rows.first().waitFor();
+    await p.locator('footer [data-session-link="explore"][href="/pulse/#dashboard"]').waitFor({state:'attached'});
     assert.ok(await rows.first().locator('.pmember-match').isVisible());
     assert.match(await rows.first().locator('a').first().getAttribute('href'),/^https:\/\//);
     console.log('PASS signup, preferences, ranked observations',await p.locator('[data-count]').innerText(), 'watch',await p.locator('.pmember-watch').count());
@@ -66,6 +67,7 @@ export async function runPulseContract(p, base='http://127.0.0.1:8080') {
     console.log('PASS filter, save, account export');
     await submit('logout');
     await p.waitForURL(base+'/pulse/');
+    await p.locator('footer [data-session-link="explore"][href="/pulse/"]').waitFor({state:'attached'});
     await anonymous();
     await p.goto(base+'/');
     await header('login').click();

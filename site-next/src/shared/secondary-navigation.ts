@@ -52,7 +52,7 @@ function initializeCorporateMenu(signal: AbortSignal): void {
     }
     function decode() {
       reset();
-      if (reduced.matches) return;
+      if (reduced.matches || link.closest('#mobile-menu')) return;
       span.style.width = span.getBoundingClientRect().width + 'px';
       let step = 0;
       timer = window.setInterval(() => {
@@ -65,16 +65,25 @@ function initializeCorporateMenu(signal: AbortSignal): void {
     link.addEventListener('focus', decode, {signal});
     signal.addEventListener('abort', reset);
   }
-  document.querySelector('.alpha-colophon a')?.addEventListener('click', event => {
-    event.preventDefault();
-    header.querySelector<HTMLAnchorElement>('.alpha-lockup')?.focus({preventScroll:true});
-    window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});
-  }, {signal});
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.alpha-colophon a, .alpha-invitation a')) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (link.hash !== '#alpha-top' && link.href !== location.href) return;
+      event.preventDefault();
+      header.querySelector<HTMLAnchorElement>('.alpha-lockup')?.focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});
+    }, {signal});
+  }
   if (!hasPulseService) return;
   const links = document.querySelectorAll<HTMLAnchorElement>('[data-session-link],[data-member-cta]');
   let revision = 0;
   function render(member: boolean) {
     for (const link of links) {
+      if (link.dataset.sessionLink === 'explore') {
+        link.href = member ? '/pulse/#dashboard' : '/pulse/';
+        link.textContent = member ? 'Open my dashboard' : 'Explore Pulse';
+        continue;
+      }
       const login = link.dataset.sessionLink === 'login';
       const route = member ? (login ? 'account' : 'dashboard') : (login ? 'login' : 'register');
       link.href = '/pulse/#' + route;

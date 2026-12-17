@@ -1,3 +1,4 @@
+import { publicSeries as series } from '../pulse/public-series';
 import { initializePage } from '../../shared/layout';
 import { initializeSecondaryNavigation } from '../../shared/secondary-navigation';
 import { mountCanvas } from '../colophon/math-lab';
@@ -6,11 +7,6 @@ import './style.css';
 initializePage('products');
 initializeSecondaryNavigation();
 
-// Reuse the same limited, attributed series as the public Pulse page.
-declare const __PULSE_EXAMPLES__: {
-  name:string; unit:string; values:{date:string; number:number; status:string; source:string; url:string}[];
-}[];
-const series = __PULSE_EXAMPLES__;
 const readout = document.querySelector<HTMLElement>('.product-readout')!;
 const [prev,next] = readout.querySelectorAll('button');
 let index = 0;

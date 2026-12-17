@@ -8,7 +8,8 @@ export const viewports = [{width:1440,height:900},{width:768,height:1024},{width
 export function measureHero() {
  const h=document.querySelector('main h1');
  const features={
-  '/company/':'#identity-face',
+  '/company/':'.identity-art',
+  '/approach/':'#approach canvas',
   '/products/':'.product-stage canvas',
   '/technology/':'.tech-layers [role="tab"][aria-selected="true"]',
   '/pulse/':'.market-sample .reading',
@@ -60,9 +61,42 @@ export async function runHeroContract(page,baseURL='http://localhost:5173',captu
    await page.evaluate(async()=>{await document.fonts.ready;});await page.waitForTimeout(600);
    const m=await page.evaluate(measureHero);assertHero(m);results.push(m);
    await capture(`${route}-${size.width}.jpg`,await page.screenshot());
+   if (size.width===1440) await inspectStory(page,route);
   }
  }
  return results;
+}
+
+// Check interactions after the opening frame is captured. No account or external
+// application is needed. Use the published numbers rather than frozen fixtures.
+async function inspectStory(page,route) {
+  const check=(ok,message)=>{if(!ok)throw new Error(route+' '+message)};
+  if(route==='approach') {
+    await page.locator('#approach [data-source][href]').waitFor({state:'attached'});
+    const numbers=await page.locator('[data-amount]').evaluateAll(nodes=>
+      nodes.map(n=>Number(n.textContent.replace(/[^\d.]/g,''))));
+    const change=await page.locator('[data-delta]').textContent();
+    check(numbers.length===2 && Number.parseFloat(change)===Number(((numbers[1]/numbers[0]-1)*100).toFixed(2)), 'change differs from displayed estimates');
+    if(await page.locator('.approach-steps').isVisible()){
+      for(const step of [2,3,4,5,4,3,2,1]){
+        await page.locator('.approach-steps button').nth(step-1).click();
+        await page.locator('#approach[data-step="'+step+'"]').waitFor();
+      }
+    }
+  } else if(route==='technology') {
+    const tabs=page.locator('.tech-layers [role=tab]');
+    await tabs.first().focus();
+    for (const [key,layer] of [['ArrowRight',2],['End',3],['Home',1]]) {
+      await page.keyboard.press(key);
+      await page.locator('.tech-stage[data-layer="'+layer+'"]').waitFor();
+      check(await page.locator('[role=tabpanel]:visible').count()===1,'layer content');
+    }
+    check(await page.locator('.tech-evidence a[href^="https://"]').isVisible(),'missing data source');
+  } else if(route==='company') {
+    check(await page.locator('.identity-art img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),'portrait fallback');
+  } else if(route==='contact') {
+    check(await page.locator('#contact-mail').getAttribute('href')==='mailto:'+await page.locator('#contact-address').textContent(),'recipient mismatch');
+  }
 }
 
 // Use the shared 1.90s study timeline, whose six chapters have different lengths.
