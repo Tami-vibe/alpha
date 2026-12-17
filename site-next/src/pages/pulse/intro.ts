@@ -129,6 +129,12 @@ function startStory(){
 window.addEventListener('pagehide',event=>{ if(!event.persisted)stopStory(); });
 if(import.meta.hot)import.meta.hot.dispose(stopStory);
 
+function focusIndicators() {
+  const target = document.getElementById('indicators')!;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({behavior:'instant'});
+}
+
 function openWorkspace() {
   if (!/^#(register|login|dashboard|saved|preferences|account)$/.test(location.hash)) return;
   if (!hasPulseService) {
@@ -139,8 +145,12 @@ function openWorkspace() {
     message.innerHTML = `<form method="dialog"><h2>Pulse accounts are offline</h2>
       <p>The public indicators are available. You can sign in and save research once the account service is connected.</p>
       ${local ? '<p>On your Mac, install Go and PostgreSQL 17, then restart <code>npm run dev</code> in <code>site-next</code>. Check Terminal for the Pulse startup message.</p>' : ''}
-      <button class="alpha-action">Explore public data</button></form>`;
-    message.addEventListener('close', () => { message.remove(); history.replaceState(null, '', '/pulse/'); }, {once:true});
+      <button class="alpha-action" value="explore">Explore public data</button></form>`;
+    message.addEventListener('close', () => {
+      message.remove();
+      history.replaceState(null, '', location.pathname + location.search + (message.returnValue==='explore' ? '#indicators' : ''));
+      if (message.returnValue==='explore') focusIndicators();
+    }, {once:true});
     document.body.append(message);
     message.showModal();
     return;
@@ -150,7 +160,13 @@ function openWorkspace() {
   document.getElementById('pulse-public')!.hidden = true;
   const root = document.getElementById('pulse-member')!;
   root.hidden = false;
-  void import('./member').then(({mountMember}) => mountMember(root)).catch(() => {
+  void import('./member').then(({mountMember}) => mountMember(root, () => {
+    root.hidden = true;
+    document.getElementById('pulse-public')!.hidden = false;
+    window.addEventListener('hashchange', openWorkspace);
+    startStory();
+    focusIndicators();
+  })).catch(() => {
     root.innerHTML = '<p role="alert">Could not load your workspace. <a href="/pulse/">Back to Pulse</a></p>';
   });
 }

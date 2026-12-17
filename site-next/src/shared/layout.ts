@@ -6,7 +6,7 @@ import '../styles/base.css';
 import '../typography/typography.css';
 import '../styles/layout.css';
 
-export type Page = 'home' | 'capabilities' | 'alpha' | 'colophon' | 'technology' | 'approach' | 'pulse' | 'contact' | 'institutions' | 'data-security' | 'accessibility' | 'privacy' | 'cookies' | 'products' | 'investors' | 'brand-identity' | 'credits';
+export type Page = 'home' | 'capabilities' | 'alpha' | 'colophon' | 'technology' | 'approach' | 'pulse' | 'contact' | 'institutions' | 'data-security' | 'accessibility' | 'privacy' | 'cookies' | 'products' | 'billing' | 'investors' | 'brand-identity' | 'credits';
 let disposeFooter: (() => void) | undefined;
 if (import.meta.hot) import.meta.hot.dispose(() => disposeFooter?.());
 

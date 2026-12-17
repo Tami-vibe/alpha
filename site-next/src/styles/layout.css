@@ -201,6 +201,9 @@ html[data-page]:not([data-page="colophon"]) :is(main,footer) :is(a,button,input,
 .alpha-header nav[aria-label="Main"] a:is([aria-current],:hover,:focus-visible)::before { color:var(--alpha-red); }
 .alpha-actions { display:flex; align-items:center; justify-content:end; gap:clamp(14px,1.55vw,38px); }
 .alpha-actions > a { min-height:44px; display:inline-flex; align-items:center; font-size:.94rem; font-weight:540; white-space:nowrap; }
+.alpha-actions .alpha-wave { color:currentColor; }
+.alpha-billing[aria-current] { text-decoration:underline; text-underline-offset:.35em; }
+@media (max-width:1023px) { .alpha-actions .alpha-billing { display:none; } }
 .alpha-actions > a:first-child:hover { text-decoration:underline; text-underline-offset:.35em; }
 .alpha-actions .alpha-action { padding-inline:1.08rem; gap:1.1rem; border-radius:2px; }
 .alpha-actions .alpha-action::after { content:"↗"; font-size:1.16rem; line-height:1; }

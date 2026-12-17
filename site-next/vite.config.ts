@@ -2,7 +2,7 @@ import { createReadStream, existsSync, readFileSync, realpathSync, statSync } fr
 import { pulseApiMiddleware } from './src/pulse/data-platform/api/dev-middleware.ts';
 import { resolve, relative } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
-const pages = ['capabilities', 'technology', 'approach', 'pulse', 'alpha', 'contact', 'colophon', 'institutions', 'data-security', 'accessibility', 'privacy', 'cookies', 'products', 'investors', 'brand-identity', 'credits'];
+const pages = ['capabilities', 'technology', 'approach', 'pulse', 'alpha', 'contact', 'colophon', 'institutions', 'data-security', 'accessibility', 'privacy', 'cookies', 'billing', 'investors', 'brand-identity', 'credits'];
 /** Canonical directory URLs work in Vite dev/preview and static multipage hosts. */
 function directoryRoutes(): Plugin {
   const middleware = (request: { url?: string }, response: { writeHead: (status: number, headers: Record<string, string>) => void; end: () => void }, next: () => void) => {
@@ -10,6 +10,9 @@ function directoryRoutes(): Plugin {
     const route = url.pathname.slice(1);
     if (['company', 'company/', 'company/index.html'].includes(route)) {
       response.writeHead(308, { Location: `/alpha/${url.search}` }); response.end(); return;
+    }
+    if (['products', 'products/', 'products/index.html'].includes(route)) {
+      response.writeHead(308, { Location: `/pulse/${url.search}` }); response.end(); return;
     }
     if (route === 'engineering' || route === 'engineering/') {
       response.writeHead(302, { Location: `/technology/${url.search}` }); response.end(); return;
@@ -48,41 +51,42 @@ function criticalChrome(): Plugin {
     name: 'critical-chrome',
     transformIndexHtml(html, ctx) {
       // The frame is shared across *every* page, including the unchanged motion study.
-      const destinations = [
-        ['Alpha','alpha'], ['Products','products'], ['Technology','technology'],
-        ['Approach','approach'], ['Pulse','pulse']
-      ];
+      const pulse = ctx.path.startsWith('/pulse/');
+      const wave = '<svg class="alpha-wave" width="24" height="19" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h5l3-6 4 13 4-14 3 7h7" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+      const destinations = [['Alpha','alpha'], ['Technology','technology'], ['Approach','approach']];
+      if (pulse) destinations.push(['Pulse','pulse']);
       const links = destinations.map(([label, slug], index) => {
         const href = '/' + slug + '/';
         const current = ctx.path.startsWith(href) ? ' aria-current="page"' : '';
-        const wave = slug === 'pulse' ? '<svg class="alpha-wave" width="24" height="19" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h5l3-6 4 13 4-14 3 7h7" stroke="currentColor" stroke-width="2" fill="none"/></svg>' : '';
-        return `<a href="${href}" aria-label="${label}"${current} data-index="0${index+1}">${wave}<span>${label}</span></a>`;
+        return `<a href="${href}" aria-label="${label}"${current} data-index="0${index+1}">${slug==='pulse'?wave:''}<span>${label}</span></a>`;
       }).join('');
+      const billing = `<a class="alpha-billing" href="/billing/"${ctx.path.startsWith('/billing/')?' aria-current="page"':''}>Billing help</a>`;
+      const actions = pulse
+        ? `<a data-session-link="login" href="/pulse/#login">Log in</a>
+           <a data-session-link="register" class="alpha-action" href="/pulse/#register">Register free</a>`
+        : `${billing}<a class="alpha-action" href="/pulse/">${wave}Pulse</a>`;
       const header = (previous: string) => {
         const logo = previous.match(/<a\b[^>]*href="\/"[^>]*>([\s\S]*?)<\/a>/)?.[1];
         if (!logo) throw new Error('Missing Alpha logo in ' + ctx.path);
         return `<header class="site-header alpha-header">
           <a href="/" class="alpha-lockup" aria-label="Alpha Digital Company, home">${logo}<span>Alpha</span><sup>Digital</sup></a>
           <nav aria-label="Main">${links}</nav>
-          <div class="alpha-actions">
-            <a data-session-link="login" href="/pulse/#login">Log in</a>
-            <a data-session-link="register" class="alpha-action" href="/pulse/#register">Register free</a>
-          </div>
+          <div class="alpha-actions">${actions}</div>
           <button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span aria-hidden="true"></span></button>
-          <nav id="mobile-menu" aria-label="Mobile" hidden>${links}</nav>
+          <nav id="mobile-menu" aria-label="Mobile" hidden>${links}<a href="/billing/" data-index="0${destinations.length+1}">Billing help</a></nav>
         </header>`;
       };
       const groups: [string, string[][]][] = [
-        ['Explore', [['Products','products'],['Technology','technology'],['Capabilities','capabilities']]],
-        ['Company', [['Alpha','alpha'],['Approach','approach'],['Institutions','institutions'],['Contact','contact']]],
+        ['Explore', [['Alpha','alpha'],['Technology','technology'],['Approach','approach']]],
+        ['Company', [['Billing help','billing'],['Institutions','institutions'],['Contact','contact']]],
         ['Resources', [['Colophon','colophon'],['Brand identity','brand-identity'],['Accessibility','accessibility'],['Credits &amp; licenses','credits']]],
         ['Trust', [['Data &amp; security','data-security'],['Privacy policy','privacy'],['Cookie policy','cookies']]]
       ];
       const footer = `<footer class="alpha-footer theme-dark">
         <div class="alpha-directory">
           <div class="alpha-invitation">
-            <p>Understand your market.<br>Make your next move.</p>
-            <a data-session-link="explore" href="/pulse/">Explore Pulse</a>
+            <p>Free market<br>research.</p>
+            <a${pulse ? ' data-session-link="explore"' : ''} href="/pulse/">Explore Pulse</a>
           </div>
           <nav aria-label="Footer">${groups.map(([name, items]) =>
             `<div><h2>${name}</h2>${items.map(([text,slug])=>`<a href="/${slug}/">${text}</a>`).join('')}</div>`).join('')}</nav>
@@ -213,6 +217,6 @@ export default defineConfig({
   server: { fs: { allow: ['..'] }, proxy: devAPI ? { '^/api/': { target: devAPI, changeOrigin: false } } : undefined },
   appType: 'mpa', publicDir: false, plugins: [slimItalyData(), directoryRoutes(), criticalChrome(), pulseApiAssets(), basemapFiles()],
   build: { outDir: 'dist', sourcemap: false, rollupOptions: {
-    input: { home: 'index.html', legacyCompany: 'company/index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },
+    input: { home: 'index.html', legacyCompany: 'company/index.html', legacyProducts: 'products/index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },
   } },
 });

@@ -30,11 +30,22 @@ export async function runPulseContract(p, base='http://127.0.0.1:8080') {
     await anonymous();
     await p.goto(base+'/pulse/#dashboard');
     await form('login').waitFor();
-    await p.goto(base+'/');
+    await p.goto(base+'/pulse/');
     await header('login').waitFor();
     await header('register').click();
     console.log('PASS signed-out market denial, dashboard redirect and header entry');
+    await p.locator('.pulse-auth aside a[href="#indicators"]').click();
+    await p.locator('#indicators').waitFor();
+    await p.waitForFunction(()=> {
+      const top=document.querySelector('#indicators').getBoundingClientRect().top;
+      return top>=0 && top<innerHeight/3;
+    });
+    await header('register').click();
     await credentials('register');
+    await p.getByRole('link',{name:'skip to your dashboard'}).click();
+    await rows.first().waitFor();
+    await nav('preferences');
+    console.log('PASS public sample return and optional preferences');
     const prefs={locations:'Italy',industries:'Automotive',interests:'Employment',objectives:'Compare markets',indicators:'Car registrations'};
     for(const [name,value] of Object.entries(prefs)) await form('preferences').locator('[name='+name+']').fill(value);
     await submit('preferences');
@@ -69,7 +80,7 @@ export async function runPulseContract(p, base='http://127.0.0.1:8080') {
     await p.waitForURL(base+'/pulse/');
     await p.locator('footer [data-session-link="explore"][href="/pulse/"]').waitFor({state:'attached'});
     await anonymous();
-    await p.goto(base+'/');
+    await p.goto(base+'/pulse/');
     await header('login').click();
     await p.setViewportSize({width:390,height:844});
     await form('login').waitFor();

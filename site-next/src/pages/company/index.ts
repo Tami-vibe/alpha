@@ -11,21 +11,46 @@ const toggle = document.querySelector<HTMLButtonElement>('[data-portrait-toggle]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let lifecycle: AbortController | undefined;
 
+// The supplied shell ends across a chord at y=0. Close that one missing
+// segment using the highlights along its rim, with the same projection for
+// both the still and the WebGL texture. Leave the original portrait intact.
+const shell = photo.decode().then(()=>{
+  const still = document.createElement('canvas');
+  still.width = photo.naturalWidth;
+  still.height = photo.naturalHeight+40;
+  const ctx = still.getContext('2d',{alpha:false});
+  if(!ctx)return;
+  ctx.drawImage(photo,0,40);
+  for(let row=0;row<30;row++){
+    const t = (row+.5)/30;
+    const radius = 132*Math.sqrt(1-t);
+    const cx = 691+7*t;
+    // Continue the curved seam over the far side of the dome.
+    const seam=cx+radius*(-.147+.34*Math.sin(t*Math.PI*.55));
+    ctx.drawImage(photo,559,0,113,1,cx-radius,39-row,seam-cx+radius+.5,1);
+    ctx.drawImage(photo,672,0,151,1,seam,39-row,cx+radius-seam,1);
+  }
+  still.setAttribute('aria-hidden','true');
+  photo.after(still);
+  return still;
+}).catch(()=>undefined);
+
 async function mount(signal: AbortSignal) {
   const context = canvas.getContext('webgl2', {alpha:false,antialias:false,powerPreference:'low-power'});
   if(!context)return;
-  const [T, {createPortrait}] = await Promise.all([import('three'),import('./portrait'),photo.decode()]);
-  if(signal.aborted)return;
+  const [T, {createPortrait},still] = await Promise.all([import('three'),import('./portrait'),shell]);
+  if(signal.aborted||!still)return;
   const renderer=new T.WebGLRenderer({canvas,context});
   const scene=new T.Scene();
   const w=photo.naturalWidth/2,h=photo.naturalHeight/2;
-  const camera=new T.OrthographicCamera(-w,w,h,-h,1,1800);
+  const camera=new T.OrthographicCamera(-w,w,still.height-h,-h,1,1800);
   camera.position.z=1000;
-  const portrait=createPortrait(photo);
+  const portrait=createPortrait(still);
   scene.add(portrait.head);
   let frame=0,visible=false,previous=0,time=0,goalX=0,goalY=0,yaw=0,pitch=0;
   let gazeX=0,gazeY=0,scroll=0,activeUntil=5;
   let pulse=-1,paused=false,rest=0,nextBlink=performance.now()+1800;
+  let bounds: DOMRect | undefined,near=false,focus=0;
   function draw(now:number){
     frame=0;
     if(paused||document.hidden||!visible||signal.aborted||context!.isContextLost())return;
@@ -36,12 +61,13 @@ async function mount(signal: AbortSignal) {
     const follow=1-Math.exp(-dt*4);
     const glance=1-Math.exp(-dt*10);
     const age=time-pulse;
-    const energy=age<.86?Math.sin(Math.PI*Math.pow(age/.86,.58))**2:0;
+    focus+=(Number(near)-focus)*follow;
+    const energy=Math.max(.48*focus,age<.86?Math.sin(Math.PI*Math.pow(age/.86,.58))**2:0);
     const x=goalX+scroll*.15;
-    yaw+=(x*.078+.004*breath-yaw)*follow;
-    pitch+=(goalY*.043+scroll*.016+energy*.018+.002*breath-pitch)*follow;
-    gazeX+=(x*.082-gazeX)*glance;
-    gazeY+=(goalY*.034-gazeY)*glance;
+    yaw+=(x*.092+.004*breath-yaw)*follow;
+    pitch+=(goalY*.049+scroll*.016+energy*.022+.002*breath-pitch)*follow;
+    gazeX+=(x*.114-gazeX)*glance;
+    gazeY+=(goalY*.047-gazeY)*glance;
     const phase=(now-nextBlink)/1000;
     if(phase>=.238)nextBlink=now+3800+Math.sin(time)*650;
     const blink=phase<0?0:phase<.085?phase/.085:Math.max(0,1-(phase-.085)/.153);
@@ -67,6 +93,7 @@ async function mount(signal: AbortSignal) {
     cancelAnimationFrame(frame);frame=0;previous=0;
   }
   function resize(){
+    bounds=undefined;
     renderer.setPixelRatio(Math.min(2,devicePixelRatio,1380/Math.max(1,canvas.clientWidth)));
     renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
     wake();
@@ -78,6 +105,7 @@ async function mount(signal: AbortSignal) {
   });
   const observer=new ResizeObserver(resize);
   observer.observe(canvas); viewport.observe(canvas);
+  window.addEventListener('resize',()=>{bounds=undefined},{signal});
   function direct(x:number,y:number){
     goalX=x;goalY=y;activeUntil=Math.max(activeUntil,time+1.3);wake();
   }
@@ -91,23 +119,34 @@ async function mount(signal: AbortSignal) {
     if(value){
       sleep();
       canvas.removeAttribute('data-ready');
-      pulse=-1;
+      pulse=-1;near=false;focus=0;
     }else direct(0,0);
   }
   setPaused(false);
   toggle?.addEventListener('click',()=>setPaused(!paused),{signal});
-  window.addEventListener('alpha:impulse',({detail:{x,y}})=>{
+  // Use the eye line, not the screen centre, as the origin of her gaze.
+  // The eyes lead the head. Crossing the silhouette wakes the ear lights.
+  function attend(x:number,y:number,tap=false) {
     if(!visible||paused)return;
-    pulse=time;
-    direct(x/innerWidth*2-1,y/innerHeight*2-1);
+    bounds??=canvas.getBoundingClientRect();
+    if(!bounds.width||!bounds.height)return;
+    const dx=(x-bounds.left)/bounds.width-.515,dy=(y-bounds.top)/bounds.height-.394;
+    const inside=(dx/.25)**2+(dy/.35)**2<1;
+    if(tap||(!near&&inside&&time-pulse>.82))pulse=time;
+    near=inside&&!tap;
+    direct(Math.tanh(dx*5),Math.tanh(dy*3.3));
+  }
+  window.addEventListener('alpha:impulse',({detail:{x,y}})=>{
+    attend(x,y,true);
   },{signal});
   window.addEventListener('pointermove',event=>{
-    if(event.pointerType!=='mouse'||!visible)return;
-    direct(event.clientX/innerWidth*2-1,event.clientY/innerHeight*2-1);
+    if(event.pointerType==='mouse'||event.pointerType==='pen')attend(event.clientX,event.clientY);
   },{passive:true,signal});
-  document.documentElement.addEventListener('pointerleave',()=>direct(0,0),{signal});
+  document.documentElement.addEventListener('pointerleave',()=>{near=false;direct(0,0)},{signal});
   window.addEventListener('scroll',()=>{
+    bounds=undefined;
     if(!visible)return;
+    near=false;
     scroll=Math.min(1,window.scrollY/innerHeight);
     direct(0,scroll);
   },{passive:true,signal});
@@ -139,6 +178,7 @@ window.addEventListener('pagehide',leave);
 reduced.addEventListener('change',start);
 if(import.meta.hot)import.meta.hot.dispose(()=>{
   stop();
+  void shell.then(still=>still?.remove());
   window.removeEventListener('pagehide',leave);
   reduced.removeEventListener('change',start);
 });

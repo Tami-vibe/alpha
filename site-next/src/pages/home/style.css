@@ -98,7 +98,7 @@ html[data-page="home"] { background: #000; }
 #journey .pm-cta-explore:hover { outline: 1px solid #fafafa; outline-offset: 4px; }
 #journey .pm-video-frame { background-color: #0c0d10; }
 #journey .pm-video-frame small { color: var(--alpha-red); }
-#journey .pm-video-frame span { font: var(--alpha-mono); letter-spacing: .08em; text-transform: uppercase; }
+#journey .pm-video-frame p { max-width:38ch; margin:0 auto; color:#d5d6de; font-size:clamp(1rem,1.6vw,2rem); line-height:1.35; }
 #journey .pm-video-frame h2 { font-weight: 450; }
 #journey:not(.particle-morph) .pm-copy { width: auto; }
 #journey:not(.particle-morph) .pm-copy p { max-width: 48ch; }
@@ -117,24 +117,24 @@ html[data-page="home"] { background: #000; }
   #journey .pm-copy strong { font-size: 1.1em; margin-bottom:.4em; }
 }
 
-.discover-products, .pulse-feature {
+.billing-note {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: clamp(2rem,6vw,7rem);
   align-items: center;
   padding: clamp(4rem,9vw,9rem) var(--alpha-gutter);
 }
-.discover-products { color: var(--alpha-black); background: var(--alpha-white); padding-block:clamp(3rem,6vw,7rem); }
-.discover-products .alpha-label { margin-bottom:1.25rem; }
-.discover-products h2, .pulse-feature h2 {
+.billing-note { color: var(--alpha-black); background: var(--alpha-white); padding-block:clamp(3rem,6vw,7rem); }
+.billing-note .alpha-label { margin-bottom:1.25rem; }
+.billing-note h2 {
   font-size: clamp(2.35rem,5.4vw,6.2rem);
   font-weight: 500;
   line-height: .99;
   letter-spacing: -.06em;
 }
-.discover-products h2 { font-size: clamp(5rem,10vw,13rem); margin-left:-.055em; }
-.discover-products h2 span { color: var(--alpha-red); }
-.discover-products div:last-child p, .pulse-feature h2 + p {
+.billing-note h2 { max-width:12ch; text-wrap:balance; }
+.billing-note h2 span { color: var(--alpha-red); }
+.billing-note div:last-child p {
   font-size: clamp(1.05rem,1.46vw,1.35rem);
   line-height: 1.5;
   max-width: 41ch;
@@ -142,11 +142,8 @@ html[data-page="home"] { background: #000; }
 }
 .alpha-text-link { display:inline-flex; gap:2rem; align-items:center; border-bottom:1px solid; padding-block: .7rem; font-weight:550; }
 .alpha-text-link:hover { color: var(--alpha-blue); }
-.pulse-feature { background: var(--alpha-black); color: #fff; }
-.pulse-feature h2 { margin: 2rem 0; }
-.pulse-feature h2 + p { color: #c4c6cf; }
 @media (max-width: 800px) {
-  .discover-products, .pulse-feature { grid-template-columns: minmax(0,1fr); padding-inline: 6%; }
+  .billing-note { grid-template-columns: minmax(0,1fr); padding-inline: 6%; }
 }
 
 /* Let the expanding frame reach the top edge. Keyboard focus restores navigation. */

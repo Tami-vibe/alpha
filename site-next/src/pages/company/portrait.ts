@@ -7,6 +7,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial,
 const width = 1346, height = 1168;
 const profile = [
   // height down the image, center, half width, front depth
+  [-40,698,1,1],[-30,698,14,9],[-14,694,96,73],
   [0,691,128,97],[16,688,160,119],[45,676,208,156],[110,665,273,205],
   [212,676,309,260],[302,684,321,282],[410,685,335,274],
   [498,686,316,270],[586,691,252,281],[670,695,217,273],
@@ -30,7 +31,8 @@ function point(x:number, y:number) {
   return new Vector3(x-width/2,height/2-y,z);
 }
 
-export function createPortrait(image: HTMLImageElement) {
+export function createPortrait(image: HTMLCanvasElement) {
+  const crown=image.height-height;
   const texture = new Texture(image);
   texture.colorSpace=SRGBColorSpace;
   texture.needsUpdate=true;
@@ -46,7 +48,7 @@ export function createPortrait(image: HTMLImageElement) {
       const [p,x,y,lid]=sample(i/cols,j/rows);
       positions.push(p.x,p.y,p.z);
       if(lid)closed.push(lid.x,lid.y,lid.z);
-      uv.push(x/width,1-y/height);
+      uv.push(x/width,1-(y+crown)/image.height);
       if(i<cols && j<rows) {
         const a=j*(cols+1)+i,b=a+cols+1;
         indices.push(a,b,a+1,a+1,b,b+1);
@@ -62,14 +64,16 @@ export function createPortrait(image: HTMLImageElement) {
     return mesh;
   }
 
-  const bust = surface(70,90,(u,v)=>{
-    const x=u*width,y=v*height;
+  const bust = surface(80,100,(u,v)=>{
+    const x=u*width,y=v*image.height-crown;
     return [point(x,y),x,y];
   });
   // The collar stays aligned with the chest as the skull turns.
   const torsoGeometry=bust.geometry.getAttribute('position');
   const base=torsoGeometry.array.slice();
   const glint=new MeshBasicMaterial({color:0xa7dcff,vertexColors:true,transparent:true,depthWrite:false,blending:AdditiveBlending});
+  const ceramicLight=glint.clone();
+  ceramicLight.color.setHex(0x4982ff);
   const lens=new CircleGeometry(1,14);
   const falloff=new Float32BufferAttribute(new Float32Array(lens.getAttribute('position').count*4),4);
   falloff.setXYZW(0,1,1,1,1);
@@ -84,17 +88,21 @@ export function createPortrait(image: HTMLImageElement) {
       p.z+=6;
       return [p,x,y];
     });
-    const light=new Mesh(lens,glint);
-    head.add(light);
+    const light=new Mesh(lens,glint),halo=new Mesh(lens,ceramicLight);
+    head.add(light,halo);
     return (travel:number)=>{
       cap.position.set(-sign*travel*3,0,travel*5);
-      light.visible=travel>0;
+      light.visible=halo.visible=travel>.01;
       if(!light.visible)return;
       const angle=travel*2.5-1.25, dy=67*Math.sin(angle);
       light.position.copy(point(cx-18*sign*Math.cos(angle)+sign*.14*dy,cy+dy)).add(cap.position);
       light.position.z+=10;
-      light.scale.set(9,22,1);
+      light.scale.set(12,24,1);
       light.rotation.z=sign*.14;
+      halo.position.copy(light.position);
+      halo.position.z+=30;
+      halo.scale.set(56,83,1);
+      halo.rotation.z=sign*.14;
     };
   });
   const eyes=[1,-1].map(sign=>{
@@ -134,7 +142,7 @@ export function createPortrait(image: HTMLImageElement) {
     const sparkle=new Mesh(lens,glint);
     head.add(sparkle);
     const weights=Float32Array.from({length:uv.count},(_,i)=>{
-      const x=rest[2*i]*width-cx,y=(1-rest[2*i+1])*height-cy;
+      const x=rest[2*i]*width-cx,y=(1-rest[2*i+1])*image.height-crown-cy;
       const edge=Math.min(1,Math.max(0,(60-Math.abs(x))/21))*Math.min(1,Math.max(0,(23-Math.abs(y))/10));
       return edge*Math.sqrt(Math.max(0,globeRadius**2-x*x-y*y));
     });
@@ -156,7 +164,7 @@ export function createPortrait(image: HTMLImageElement) {
   return {
     head,
     pose(yaw:number,pitch:number,breath:number,blink:number,eyeX:number,eyeY:number,energy:number){
-      head.rotation.set(pitch,yaw,0);
+      head.rotation.set(pitch,yaw,-yaw*.17);
       head.position.y=breath;
       // Inverse joint transform below the jaw keeps the shoulders planted.
       inverse.copy(head.quaternion).invert();
@@ -169,13 +177,14 @@ export function createPortrait(image: HTMLImageElement) {
         torsoGeometry.setXYZ(i,base[k]+w*(joint.x-base[k]),base[k+1]+w*(joint.y-base[k+1]),base[k+2]+w*(joint.z-base[k+2]));
       }
       torsoGeometry.needsUpdate=true;
-      glint.opacity=.9*energy;
-      for(const move of ears) move(energy);
+      glint.opacity=ceramicLight.opacity=.96*energy;
+      ears[0](energy*(1-Math.max(0,eyeX)*4));
+      ears[1](energy*(1+Math.min(0,eyeX)*4));
       for(const move of eyes) move(blink,eyeX,eyeY,energy);
     },
     dispose(){
       for(const mesh of meshes)mesh.geometry.dispose();
-      glint.dispose();lens.dispose();material.dispose();texture.dispose();
+      ceramicLight.dispose();glint.dispose();lens.dispose();material.dispose();texture.dispose();
     }
   };
 }

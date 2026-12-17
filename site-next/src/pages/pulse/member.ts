@@ -40,7 +40,7 @@ function auth(register: boolean) {
       <p class="alpha-label">Free market intelligence</p>
       <p class="pulse-auth-brand">Pulse<span>.</span></p>
       <svg viewBox="0 0 600 280" aria-hidden="true">${waves}</svg>
-      <a href="/pulse/">Explore public indicators ↗</a>
+      <a href="#indicators">Explore public indicators ↗</a>
     </aside>
     <div class="pmember-form">
     <h1>${register ? 'Create your account' : 'Log in to Pulse'}</h1>
@@ -58,6 +58,7 @@ function auth(register: boolean) {
 
 function preferences(user: User) {
   return `<h1>Your markets</h1>
+    <p>All fields are optional. Start with one market or <a href="#dashboard">skip to your dashboard</a>. You can update these choices later.</p>
     <p>Separate choices with commas. Include a country when adding a city. Coverage varies by place and sector.</p>
     <form data-action="preferences">
     ${fields.map(([key,label,hint])=>`<label>${label}<input name="${key}" placeholder="${hint}" maxlength="1000" value="${escape(user.preferences[key].join(', '))}"></label>`).join('')}
@@ -176,8 +177,10 @@ function workspace(body: HTMLElement, user: User, rows: Metric[], savedOnly: boo
   return display;
 }
 
-export function mountMember(root: HTMLElement): void {
+export function mountMember(root: HTMLElement, showIndicators: () => void): void {
   root.classList.add('pmember');
+  const lifetime = new AbortController();
+  const options = {signal:lifetime.signal};
   let active: AbortController;
   let owner: string | undefined;
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel('pulse-session') : null;
@@ -191,6 +194,12 @@ export function mountMember(root: HTMLElement): void {
     const path=location.hash.slice(1);
     const pages = {dashboard:'My Pulse',saved:'Saved research',preferences:'Preferences',account:'Account'};
     const publicForm=path==='register'||path==='login';
+    if (path==='indicators') {
+      lifetime.abort();
+      channel?.close();
+      showIndicators();
+      return;
+    }
     if (!publicForm && !Object.hasOwn(pages,path)) {location.replace('/pulse/');return}
     active=new AbortController();
     const {signal}=active;
@@ -281,9 +290,9 @@ export function mountMember(root: HTMLElement): void {
     }
   }
   // Remove member data before page snapshots and revalidate when returning to a tab.
-  window.addEventListener('pagehide',clear);
-  window.addEventListener('pageshow',event=>{if(event.persisted) void route()});
-  window.addEventListener('hashchange',route);
+  window.addEventListener('pagehide',clear,options);
+  window.addEventListener('pageshow',event=>{if(event.persisted) void route()},options);
+  window.addEventListener('hashchange',route,options);
   channel?.addEventListener('message',route);
   document.addEventListener('visibilitychange',async ()=>{
     if (document.hidden || !owner) return;
@@ -293,6 +302,6 @@ export function mountMember(root: HTMLElement): void {
       const {user}: Session=await session.json();
       if (owner===previous && user?.email!==owner) void route();
     } catch {if (owner===previous) void route()}
-  });
+  },options);
   void route();
 }

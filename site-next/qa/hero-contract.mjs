@@ -3,14 +3,14 @@
  * can persist browser-native bytes. The connected-browser adapter uses the same
  * evaluate function and assertions. Run against a Vite dev or preview server.
  */
-export const routes = ['capabilities','technology','approach','alpha','products','pulse','institutions','data-security','accessibility','investors','contact','privacy','cookies','colophon','brand-identity','credits'];
+export const routes = ['capabilities','technology','approach','alpha','billing','pulse','institutions','data-security','accessibility','investors','contact','privacy','cookies','colophon','brand-identity','credits'];
 export const viewports = [{width:1440,height:900},{width:768,height:1024},{width:390,height:844}];
 export function measureHero() {
  const h=document.querySelector('main h1');
  const features={
   '/alpha/':'.identity-art',
   '/approach/':'#approach canvas',
-  '/products/':'.product-stage a[href="/pulse/"]',
+  '/billing/':'#billing #contact-mail',
   '/technology/':'.tech-layers [role="tab"][aria-selected="true"]',
   '/pulse/':'.market-sample .reading',
   '/credits/':'#portrait'
@@ -23,7 +23,10 @@ export function measureHero() {
  const s=getComputedStyle(e);
  return {path:location.pathname,v:[innerWidth,innerHeight],fonts:document.fonts.status,
  feature, ready:visible(h)&&(!feature||visible(document.querySelector(feature))),
- accounts:['login','register'].every(key=>visible(header.querySelector('a[href="/pulse/#'+key+'"]'))),
+ accounts:location.pathname==='/pulse/'
+   ? ['login','register'].every(key=>visible(header.querySelector('a[href="/pulse/#'+key+'"]')))
+   : !header.querySelector('[data-session-link]') && visible(header.querySelector('a[href="/pulse/"]')),
+ directory:!document.querySelector('a[href="/products/"]') && !!document.querySelector('footer a[href="/billing/"]'),
  shell:[header,document.querySelector('body>footer.alpha-footer')].every(el=>Math.abs(el?.getBoundingClientRect().width-innerWidth)<2),
  header:header.getBoundingClientRect().height,position:getComputedStyle(header).position,
  gap:e.getBoundingClientRect().top-header.getBoundingClientRect().bottom,
@@ -40,6 +43,7 @@ export function assertHero(m) {
  if(m.fonts!=='loaded')fail.push('fonts not loaded');
  if(!near(m.header,72)||m.position!=='fixed')fail.push('header geometry');
  if(!m.shell||!m.accounts)fail.push('shared navigation and account access');
+ if(!m.directory)fail.push('billing or retired Products links');
  if(!m.ready)fail.push('missing heading or feature');
  if(m.feature) {
   if(m.gap<0||m.gap>=m.v[1]-m.header)fail.push('heading outside viewport');
@@ -103,12 +107,10 @@ async function inspectStory(page,route) {
     check(await pause.getAttribute('data-paused')==='true','portrait pause');
     await pause.press('Enter');
     await page.waitForSelector('#identity-face[data-ready]');
-  } else if(route==='products') {
-    const sample = page.locator('.product-datum h3');
-    const initial = await sample.textContent();
-    await page.getByRole('button',{name:'Next indicator'}).click();
-    check(initial && (await sample.textContent())!==initial,'indicator navigation');
-    check(await page.locator('.product-datum a[href^="https://"]').isVisible(),'missing source');
+  } else if(route==='billing') {
+    check((await page.locator('#contact-mail').getAttribute('href')).startsWith('mailto:'),'billing recipient');
+    check(await page.locator('#contact-copy').isVisible(),'copy billing address');
+    check(!(await page.locator('main input').count()),'no customer data collection');
   } else if(route==='pulse') {
     await page.waitForSelector('.pulse-story[data-scroll]');
     const span = await page.locator('.pulse-story').evaluate(el=>el.offsetHeight-el.firstElementChild.offsetHeight);
@@ -147,12 +149,11 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   check(await root.locator('.pm-copy').count() === 4, 'Four narrative panels');
   check(!await root.locator('.pm-replay,.pm-settings').count(), 'Study controls on homepage');
   check(!await page.locator('header a[href="/contact/"]').count(), 'Contact in header');
-  for (const action of ['login','register']) {
-    check(await page.locator('header a[href="/pulse/#'+action+'"]').isVisible(), 'Missing account action '+action);
-  }
+  check(!await page.locator('header [data-session-link]').count(), 'Corporate account prompt');
+  check(await page.locator('main a[href="/billing/"]').isVisible(), 'Invoice help missing');
   check(await page.locator('footer a[href="/contact/"]').count() === 1, 'Missing footer Contact');
   const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll(items => items.map(a=>a.pathname));
-  check(links.join(',')==='/alpha/,/products/,/technology/,/approach/,/pulse/', 'Primary navigation');
+  check(links.join(',')==='/alpha/,/technology/,/approach/', 'Primary navigation');
   const sound = root.locator('.pm-sound');
   if (await page.evaluate(()=>!!window.AudioContext)) {
     check(await sound.getAttribute('aria-pressed') === 'false', 'Audio default');
@@ -162,10 +163,11 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
     check(await sound.getAttribute('aria-pressed') === 'false', 'Mute');
   }
   check(await page.locator('footer a[href="/alpha/"]').count() === 1,'Footer Alpha missing');
-  check(await page.locator('header a[href="/pulse/"]').count() === 2, 'Pulse navigation');
+  check(await page.locator('header a[href="/pulse/"]').isVisible(), 'Pulse navigation');
   if (page.viewportSize().width < 1024) {
     await page.locator('[aria-controls="mobile-menu"]').click();
     check(await page.locator('#mobile-menu').isVisible(),'Mobile navigation');
+    check(await page.locator('#mobile-menu a[href="/billing/"]').isVisible(),'Mobile billing help');
     await page.keyboard.press('Escape');
     const trigger = page.locator('[aria-controls="mobile-menu"]');
     check(await trigger.evaluate(el => document.activeElement===el && el.getAttribute("aria-expanded")==="false"), "Restore menu focus");

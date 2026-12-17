@@ -127,7 +127,7 @@ function initializeCorporateMenu(signal: AbortSignal): void {
       window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});
     }, {signal});
   }
-  if (!hasPulseService) return;
+  if (!hasPulseService || document.documentElement.dataset.page !== 'pulse') return;
   const links = document.querySelectorAll<HTMLAnchorElement>('[data-session-link],[data-member-cta]');
   let revision = 0;
   function render(member: boolean) {

@@ -1,7 +1,6 @@
 /// <reference types="vite/client" />
 import { initializePage } from '../../shared/layout';
 import './style.css';
-import { mountPreview } from '../pulse/preview';
 import { initializeSecondaryNavigation } from '../../shared/secondary-navigation';
 initializePage('home');
 initializeSecondaryNavigation();
@@ -47,5 +46,3 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
   stopJourney();
 });
 startJourney();
-
-mountPreview(document.querySelector<HTMLElement>('[data-market-preview]')!, true);

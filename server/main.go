@@ -172,8 +172,14 @@ func (s *service) static(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := strings.TrimPrefix(r.URL.Path, "/")
-	if name == "company" || name == "company/" || name == "company/index.html" {
-		target := "/alpha/"
+	var target string
+	switch name {
+	case "company", "company/", "company/index.html":
+		target = "/alpha/"
+	case "products", "products/", "products/index.html":
+		target = "/pulse/"
+	}
+	if target != "" {
 		if r.URL.RawQuery != "" {
 			target += "?" + r.URL.RawQuery
 		}

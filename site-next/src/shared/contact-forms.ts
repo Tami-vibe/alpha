@@ -15,7 +15,7 @@ function initializeContact(): void {
   // Only the public listing identifier can enter a claim draft. Never copy a query
   // string into the subject, recipient or headers.
   const query = new URLSearchParams(location.search);
-  if (query.get('topic') === 'claim') {
+  if (location.pathname.startsWith('/contact/') && query.get('topic') === 'claim') {
     const id = query.get('listing') ?? '';
     const reference = /^[a-zA-Z0-9._:-]{1,80}$/.test(id) ? ' (' + id + ')' : '';
     const draft = 'I would like to claim or correct a Pulse listing' + reference + '.\r\n\r\nBusiness name and location: ';

@@ -136,5 +136,7 @@ export function mountPreview(root: HTMLElement, featured = false) {
     };
     show();
   }
-  plot(0);
+  const indicator = new URLSearchParams(location.search).get('indicator');
+  const selected = featured ? 0 : series.findIndex(item=>item.name===indicator);
+  plot(Math.max(0,selected));
 }

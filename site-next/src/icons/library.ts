@@ -8,6 +8,8 @@ export const iconManifest = JSON.parse(rawManifest) as {counts:{icons:number;art
 import catalog from './official-catalog.json';
 import { officialIcons } from './geometry';
 import { comparisonEntries, comparisonGroups, comparisonRow, comparisonSearch, role } from './comparisons';
+// Historical icon placements on the retired directory have no public target.
+for (const entry of iconManifest.entries) entry.usage = entry.usage.filter(u => u.route !== '/products/');
 type Asset = typeof catalog[number];
 export function mountIconLibrary():()=>void {
  const host=document.querySelector<HTMLElement>('#icon-library');if(!host)return()=>{};

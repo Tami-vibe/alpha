@@ -4,16 +4,17 @@
   height:calc(100svh - var(--header-height)); min-height:410px;
 }
 .identity-art {
-  position:absolute; height:min(100%,115vw); aspect-ratio:1346/1168; left:50%; top:50%;
+  position:absolute; height:min(95cqh,115vw); aspect-ratio:1346/1208; left:50%; top:52.5%;
   transform:translate(-51.3%,-50%); pointer-events:none;
   mask-image:linear-gradient(to top,transparent,rgba(0,0,0,.45) 21%,#000 33%);
 }
-.identity-art img, #identity-face { width:100%; height:100%; display:block; position:absolute; inset:0; }
+.identity-art img, .identity-art canvas { width:100%; height:100%; display:block; position:absolute; inset:0; }
+.identity-art img { height:auto; top:auto; }
 #identity-face { opacity:0; }
 #identity-face[data-ready] { opacity:1; }
-.identity-art:has([data-ready]) img { visibility:hidden; }
+.identity-art:has([data-ready]) :is(img,canvas:not(#identity-face)) { visibility:hidden; }
 .identity-orbit {
-  position:absolute; width:min(87cqh,74vw); top:40%; left:50%; transform:translate(-50%,-50%);
+  position:absolute; width:min(85cqh,74vw); top:45%; left:50%; transform:translate(-50%,-50%);
   color:#bbbcc7; pointer-events:none;
   mask-image:linear-gradient(to right,#000 10%,transparent 25% 75%,#000 90%);
 }
@@ -24,7 +25,7 @@
 [data-portrait-toggle][data-paused=true]::before { width:0; border:7px solid transparent; border-left:11px solid; margin-left:9px; }
 [data-portrait-toggle]:is(:hover,:focus-visible) { color:var(--alpha-red); }
 .identity-caption {
-  position:absolute; top:39%; inset-inline:var(--alpha-gutter); transform:translateY(-50%); display:flex;
+  position:absolute; top:42%; inset-inline:var(--alpha-gutter); transform:translateY(-50%); display:flex;
   justify-content:space-between; font-size:clamp(1.4rem,3.25vw,7rem); font-weight:480;
   letter-spacing:-.054em; line-height:1.04;
 }
@@ -52,7 +53,10 @@
   .identity-caption { bottom:10%; }
   #alpha-title { bottom:21%; }
 }
-@media (max-height:540px) { #alpha-title {bottom:15%;} }
+@media (max-height:540px) and (orientation:landscape) {
+  .identity-frame { min-height:300px; }
+  #alpha-title { bottom:17%; }
+}
 @media (prefers-reduced-motion:reduce) {
   #identity-face { display:none; } .identity-art img { visibility:visible!important; }
   .identity-next span { transition:none; }
