@@ -46,8 +46,35 @@ function criticalChrome(): Plugin {
     transformIndexHtml(html, ctx) {
       // Keep the study as a visual reference. Company remains in the footer everywhere.
       const study = /\/colophon(?:\/|$)/.test(ctx.path);
-      let out = study ? html : html.replace(/<header\b[^>]*class="site-header\b[\s\S]*?<\/header>/,
-        header => header.replace(/<a\b[^>]*href="\/company\/?"[^>]*>Company<\/a>/g, ''));
+      const outHeader = (header: string) => {
+        const logo = header.match(/<a\b[^>]*href="\/"[^>]*>([\s\S]*?)<\/a>/)?.[1];
+        const toggle = header.match(/<button\b[^>]*aria-controls="mobile-menu"[^>]*>([\s\S]*?)<\/button>/)?.[1];
+        if (!logo || !toggle) throw new Error('Missing header assets in ' + ctx.path);
+        const links = ['Products', 'Technology', 'Approach', 'Pulse'].map(label => {
+          const href = '/' + label.toLowerCase() + '/';
+          const current = ctx.path.startsWith(href) ? ' aria-current="page"' : '';
+          return `<a href="${href}" aria-label="${label}"${current}><span>${label}</span></a>`;
+        }).join('');
+        const login = '<a hidden data-session-link="login" href="/pulse/#login">Log in</a>';
+        return `<header class="site-header alpha-header">
+          <a href="/" aria-label="Alpha Digital Company, home">${logo}</a>
+          <nav aria-label="Main">${links}</nav>
+          <div class="alpha-actions">${login}<a hidden data-session-link="register" class="alpha-action" href="/pulse/#register">Get started</a></div>
+          <button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">${toggle}</button>
+          <nav id="mobile-menu" aria-label="Mobile" hidden>${links}${login}</nav>
+        </header>`;
+      };
+      let out = study ? html : html
+        .replace(/<header\b[^>]*class="site-header\b[\s\S]*?<\/header>/, outHeader)
+        .replace(/<footer\b[\s\S]*?<\/footer>/, footer => footer
+          .replace('Every square above is computed live.', '')
+          .replace(/<nav\b[^>]*aria-label="Footer"[^>]*>[\s\S]*?<\/nav>/, nav => {
+            const items = [...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+              .map(([, href, body]) => [href, body.replace(/<svg[\s\S]*?<\/svg>/g, '').trim()]);
+            items.splice(1, 0, ['/contact/', 'Contact'], ['/products/', 'Products'], ['/pulse/', 'Pulse'], ['/capabilities/', 'Capabilities']);
+            return '<nav aria-label="Footer" class="container-site">' + items.map(([href, label]) =>
+              `<a href="${href}">${label}</a>`).join('') + '</nav>';
+          }));
       if (!out.includes('id="critical-icon-size"')) {
         out = out.replace('</head>', `${iconStyle}</head>`);
       }
@@ -97,7 +124,13 @@ function pulseApiAssets(): Plugin {
       if (local && (candidate || process.env.PULSE_LOCAL_QA === '1')) {
         server.middlewares.use(pulseApiMiddleware(from));
       } else {
-        server.middlewares.use('/pulse/api', (_req, res) => {
+        // Vite is a developer tool. Block direct source as well as snapshot paths
+        // during normal previews. Deployed traffic uses the Go allowlist.
+        server.middlewares.use((req, res, next) => {
+          let path: string;
+          try { path = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname); }
+          catch { res.writeHead(400).end(); return; }
+          if (!/(?:^|\/)(?:pulse\/api|src\/data)(?:\/|$)/i.test(path)) return next();
           res.statusCode = 403;
           res.setHeader('Cache-Control', 'no-store');
           res.end();
@@ -124,7 +157,31 @@ function basemapFiles(): Plugin {
     });
   } };
 }
+// Project only approved public examples. Never import the country catalogs into client code.
+function publicExamples() {
+  const read = (id: string) => JSON.parse(readFileSync(resolve('pulse/api/v1/countries', id+'.json'),'utf8')).catalog;
+  const us = read('US'), it = read('IT');
+  return [
+    [us,'BEA:MVSALES:US:LIGHT_SAAR:', 'US light vehicle sales', 'million vehicles · seasonally adjusted annual rate', '2025-11','2026-10'],
+    [it,'EUROSTAT:nama_10_gdp:IT:A:CP_MEUR:', 'Italy GDP', '€ millions · current prices', '2020','2025'],
+    [it,'ISTAT:HH-CONSUMPTION:IT:MEAN:', 'Italy household spending', '€ per household · monthly average', '2024','2025'],
+    [it,'ISTAT:HH-CONSUMPTION:IT:FOOD:', 'Italy food and non-alcoholic beverages', '€ per household · monthly average', '2024','2025'],
+  ].map(([catalog,prefix,name,unit,first,last]) => {
+    const rows = catalog.filter((r:any) => r.id===prefix+r.date && r.date>=first && r.date<=last);
+    rows.sort((a:any,b:any)=>a.date.localeCompare(b.date));
+    if (!rows.length || !rows.every((r:any)=>r.comparisonEligible && Number.isFinite(r.valueNumeric) &&
+      /^https:\/\//.test(r.sourceUrl) && r.license?.attribution && /^[0-9a-f]{64}$/i.test(r.sourceHash)
+      && (['permitted','attribution-required'].includes(r.license.redistribution) ||
+          (r.license.id==='US-Gov-Public-Domain' && !r.license.redistribution)))) {
+      throw new Error('Check public preview eligibility for '+name);
+    }
+    return {name,unit,values:rows.map((r:any)=>({date:r.date,number:r.valueNumeric,status:r.status,
+      source:r.license.attribution,url:r.sourceUrl}))};
+  });
+}
+
 export default defineConfig({
+  define: { __PULSE_EXAMPLES__: JSON.stringify(publicExamples()) },
   server: { fs: { allow: ['..'] } },
   appType: 'mpa', publicDir: false, plugins: [slimItalyData(), directoryRoutes(), criticalChrome(), pulseApiAssets(), basemapFiles()],
   build: { outDir: 'dist', sourcemap: false, rollupOptions: {

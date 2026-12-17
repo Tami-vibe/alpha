@@ -1,0 +1,122 @@
+package main
+
+import (
+	"crypto/rand"
+	"encoding/json"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestPublicFiles(t *testing.T) {
+	dir := t.TempDir()
+	os.MkdirAll(dir+"/pulse/api/v1", 0700)
+	os.WriteFile(dir+"/pulse/api/v1/data.json", []byte("PRIVATE"), 0600)
+	os.WriteFile(dir+"/pulse/index.html", []byte("Public"), 0600)
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	s := service{public: root}
+	for path, want := range map[string]int{"/pulse/": 200, "/pulse": 302, "/pulse/api/v1/data.json": 404, "/pulse/api/": 404, "/pulse/api/%2e%2e/index.html": 404, "/assets/../pulse/index.html": 404} {
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != want || strings.Contains(w.Body.String(), "PRIVATE") {
+			t.Errorf("%s = %d", path, w.Code)
+		}
+	}
+}
+
+func TestAccountLifecycle(t *testing.T) {
+	url := os.Getenv("TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("Set TEST_DATABASE_URL to run PostgreSQL account tests")
+	}
+	ctx := t.Context()
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		t.Fatal("invalid test database URL")
+	}
+	name := "test_" + strings.ToLower(rand.Text())
+	cfg.ConnConfig.RuntimeParams["search_path"] = name
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	if _, err = pool.Exec(ctx, "CREATE SCHEMA "+name); err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Exec(ctx, "DROP SCHEMA "+name+" CASCADE")
+	if _, err = pool.Exec(ctx, schema); err != nil {
+		t.Fatal(err)
+	}
+	s := service{db: pool}
+	const origin = "http://localhost:8080"
+	request := func(method, path, body string, cookie *http.Cookie, expected int) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequest(method, origin+"/api/"+path, strings.NewReader(body))
+		req.Header.Set("Origin", origin)
+		if path == "forbidden" {
+			req.Header.Set("Origin", "https://foreign.invalid")
+		}
+		req.Header.Set("Content-Type", "application/json")
+		if cookie != nil {
+			req.AddCookie(cookie)
+		}
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, req)
+		if w.Code != expected || w.Header().Get("Cache-Control") != "private, no-store" {
+			t.Fatalf("%s %s got %d, want %d. %.100s", method, path, w.Code, expected, w.Body.String())
+		}
+		return w
+	}
+	const cred = `{"email":"alpha@example.org","password":"long-account-password"}`
+	const other = `{"email":"beta@example.org","password":"second-strong-password"}`
+	const prefs = `{"locations":["Italy"],"industries":["Automotive"],"interests":[],"objectives":["Expansion"],"indicators":[]}`
+	request("POST", "forbidden", cred, nil, 403)
+	request("GET", "market", "", nil, 401)
+	request("GET", "session", "", nil, 200)
+	request("POST", "register", `{"email":"alpha@example.org","password":"short"}`, nil, 400)
+	c := request("POST", "register", cred, nil, 200).Result().Cookies()[0]
+	if !c.HttpOnly || c.SameSite != http.SameSiteStrictMode {
+		t.Fatal("missing cookie protection")
+	}
+	request("POST", "register", cred, nil, 409)
+	request("PUT", "preferences", prefs, c, 200)
+	request("PUT", "preferences", `{}`, c, 400)
+	data := request("GET", "market", "", c, 200)
+	var rows []Indicator
+	if err := json.Unmarshal(data.Body.Bytes(), &rows); err != nil || len(rows) == 0 {
+		t.Fatal("missing market")
+	}
+	save := `{"id":"` + rows[0].ID + `","saved":true}`
+	request("PUT", "saved", save, c, 200)
+	request("PUT", "saved", save, c, 200)
+	request("PUT", "saved", `{"id":"missing","saved":true}`, c, 400)
+	d := request("POST", "register", other, nil, 200).Result().Cookies()[0]
+	if strings.Contains(request("GET", "export", "", d, 200).Body.String(), rows[0].ID) {
+		t.Fatal("account isolation")
+	}
+	request("POST", "logout", "{}", c, 200)
+	request("GET", "market", "", c, 401)
+	request("POST", "login", `{"email":"alpha@example.org","password":"wrong-password"}`, nil, 401)
+	c = request("POST", "login", cred, nil, 200).Result().Cookies()[0]
+	result := request("GET", "export", "", c, 200)
+	if !strings.Contains(result.Body.String(), "Expansion") || strings.Count(result.Body.String(), rows[0].ID) != 1 || strings.Contains(result.Body.String(), "password") {
+		t.Fatal("wrong export")
+	}
+	another := request("POST", "login", cred, nil, 200).Result().Cookies()[0]
+	request("DELETE", "account", `{"password":"incorrect"}`, c, 403)
+	request("DELETE", "account", `{"password":"long-account-password"}`, c, 200)
+	request("GET", "market", "", another, 401)
+	request("POST", "login", cred, nil, 401)
+	for range 12 {
+		request("POST", "login", `{}`, nil, 400)
+	}
+	request("POST", "login", `{}`, nil, 429)
+}

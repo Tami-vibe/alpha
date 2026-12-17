@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { initializePage } from '../../shared/layout';
 import './style.css';
+import { mountPreview } from '../pulse/preview';
 import { initializeSecondaryNavigation } from '../../shared/secondary-navigation';
 initializePage('home');
 initializeSecondaryNavigation();
@@ -47,70 +48,4 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
 });
 startJourney();
 
-// Defer the market globe until it is nearly visible.
-import { mountCinematicGlobe, type GlobeController } from '../../effects/cinematic-globe';
-import { mountHeroEntrance } from '../../motion/hero-entrance';
-const hero = document.querySelector<HTMLElement>('#top');
-const heroGlobe = document.querySelector<HTMLCanvasElement>('#hero-globe');
-let heroEntrance: ReturnType<typeof mountHeroEntrance> | undefined;
-let disposeGlobe: GlobeController | undefined;
-
-function loadGlobe(): void {
-  if (!hero || !heroGlobe || heroEntrance) return;
-  heroEntrance = mountHeroEntrance(hero, heroGlobe);
-  try {
-    disposeGlobe = mountCinematicGlobe(heroGlobe);
-  } catch (error) {
-    console.error('Homepage globe could not start', error);
-  }
-  heroEntrance.reveal();
-}
-
-function disposeHero(): void {
-  market.disconnect();
-  disposeGlobe?.();
-  disposeGlobe = undefined;
-  heroEntrance?.dispose();
-  heroEntrance = undefined;
-}
-const market = new IntersectionObserver(([entry]) => {
-  if (entry.isIntersecting) loadGlobe();
-}, { rootMargin: '240px' });
-function observeMarket() { if (hero) market.observe(hero); }
-window.addEventListener('pagehide', disposeHero);
-window.addEventListener('pageshow', observeMarket);
-if (import.meta.hot) import.meta.hot.dispose(() => {
-  window.removeEventListener('pagehide', disposeHero);
-  window.removeEventListener('pageshow', observeMarket);
-  market.disconnect();
-  disposeHero();
-});
-observeMarket();
-
-// Shared section motion; the existing hero retains its own lifecycle.
-import { mountSectionMotion } from '../../motion/home';
-let disposeSectionMotion: (() => void) | undefined;
-function loadSectionMotion(): void {
-  disposeSectionMotion ??= mountSectionMotion();
-}
-window.addEventListener('pagehide', () => {
-  disposeSectionMotion?.();
-  disposeSectionMotion = undefined;
-});
-window.addEventListener('pageshow', loadSectionMotion);
-loadSectionMotion();
-if (import.meta.hot) import.meta.hot.dispose(() => disposeSectionMotion?.());
-
-// Card-local Canvas 2D backgrounds, independent of hero and shared motion.
-import { mountCapabilityCanvases } from '../../effects/capability-canvases';
-let disposeCapabilityCanvases: (() => void) | undefined;
-function loadCapabilityCanvases(): void {
-  disposeCapabilityCanvases ??= mountCapabilityCanvases();
-}
-window.addEventListener('pagehide', () => {
-  disposeCapabilityCanvases?.();
-  disposeCapabilityCanvases = undefined;
-});
-window.addEventListener('pageshow', loadCapabilityCanvases);
-loadCapabilityCanvases();
-if (import.meta.hot) import.meta.hot.dispose(() => disposeCapabilityCanvases?.());
+mountPreview(document.querySelector<HTMLElement>('[data-market-preview]')!, true);

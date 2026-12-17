@@ -1,0 +1,45 @@
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestMarketCoverage(t *testing.T) {
+	rows, err := market()
+	if err != nil {
+		t.Fatal(err)
+	}
+	required := map[string]float64{
+		"EUROSTAT:nama_10_gdp:IT:A:CP_MEUR:2025": 2265002.5,
+		"ISTAT:HH-CONSUMPTION:IT:MEAN:2025":      2782.36,
+		"ISTAT:HH-CONSUMPTION:IT:FOOD:2025":      552.06,
+		"BEA:MVSALES:US:LIGHT_SAAR:2026-10":      15.542,
+	}
+	locations, sectors, ids := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	for _, row := range rows {
+		if row.MetricID == "" || row.GeographyID == "" {
+			t.Fatalf("missing source identifiers on %q", row.ID)
+		}
+		if row.ID == "CENSUS:POPEST2025:US:POP:2025" && row.ComparisonEligible {
+			t.Fatal("population estimate must retain the source comparison exclusion")
+		}
+		if row.ID == "BEA:MVSALES:US:LIGHT_SAAR:2026-10" && (row.MetricID != "BEA:MVSALES:LIGHT_SAAR" || row.GeographyID != "US" || !row.ComparisonEligible) {
+			t.Fatal("vehicle sales comparison metadata changed")
+		}
+		if ids[row.ID] || strings.HasPrefix(row.ID, "MOVIMPRESE:") || row.Source == "" || !strings.HasPrefix(row.URL, "https://") {
+			t.Fatalf("invalid row %q", row.ID)
+		}
+		locations[row.Location], sectors[row.Industry], ids[row.ID] = true, true, true
+		if v, want := required[row.ID]; want {
+			if row.Value != v {
+				t.Errorf("%s: got %v, expected %v", row.ID, row.Value, v)
+			}
+			delete(required, row.ID)
+		}
+	}
+	if len(required) > 0 || !locations["United States"] || !locations["Italy"] || !locations["Liguria, Italy"] || !sectors["Automotive"] || !sectors["Hospitality"] {
+		t.Fatalf("missing preview or geographic coverage: %v", required)
+	}
+	t.Logf("%d observations, %d locations, %d sectors", len(rows), len(locations), len(sectors))
+}

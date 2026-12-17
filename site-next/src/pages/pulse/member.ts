@@ -1,0 +1,281 @@
+import { formatChange, formatFinancialValue } from './financial-model';
+import './member.css';
+
+type Preferences = Record<'locations'|'industries'|'interests'|'objectives'|'indicators', string[]>;
+interface User {email: string; preferences: Preferences; saved: string[]}
+interface Session {user: User | null}
+interface Metric {
+  id: string; location: string; industry: string; indicator: string; period: string;
+  value: number; unit: string; source: string; url: string; status: string;
+  metricId: string; geographyId: string; comparisonEligible: boolean;
+}
+
+// Keep the public entry independent of the data-bearing legacy dashboard.
+const escape = (s: string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const normalize = (s: string) => s.trim().toLowerCase();
+const unique = (items: string[]) => Array.from(new Set(items));
+const options = (items: string[]) => unique(items).sort().map(s => `<option value="${escape(s)}">${escape(s)}</option>`).join('');
+const button = (label: string) => `<button type="submit" class="alpha-action">${label}</button>`;
+const fields: [keyof Preferences, string, string][] = [
+  ['locations','Countries, regions or cities','Italy, Liguria, Genova'],
+  ['industries','Industries and niche markets','Automotive, tire dealers'],
+  ['interests','Business interests','Household spending, employment'],
+  ['objectives','Research objectives','Compare markets, track demand'],
+  ['indicators','Preferred indicators','GDP, new car registrations']
+];
+
+function auth(register: boolean) {
+  return `<div class="pmember-form">
+    <p class="alpha-label">Pulse / Free access</p>
+    <h1>${register ? 'Create your account' : 'Log in to Pulse'}</h1>
+    <p>${register ? 'Choose your markets, compare indicators and save research. Access is free.' : 'Continue exploring your markets and saved research.'}</p>
+    <form data-action="${register ? 'register' : 'login'}">
+      <label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
+      <label>Password<input type="password" name="password" autocomplete="${register ? 'new' : 'current'}-password" required minlength="12" maxlength="128">
+      ${register ? '<small>Use at least 12 characters.</small>' : ''}</label>
+      ${button(register ? 'Create free account' : 'Log in')}
+    </form>
+    <p>${register ? 'Already registered? <a href="#login">Log in</a>' : 'New to Pulse? <a href="#register">Create a free account</a>'}</p>
+  </div>`;
+}
+
+function preferences(user: User) {
+  return `<h1>Your markets</h1>
+    <p>Separate choices with commas. Include a country when adding a city. Coverage varies by place and sector.</p>
+    <form data-action="preferences">
+    ${fields.map(([key,label,hint])=>`<label>${label}<input name="${key}" placeholder="${hint}" maxlength="1000" value="${escape(user.preferences[key].join(', '))}"></label>`).join('')}
+    ${button('Save preferences')}</form>`;
+}
+
+function account(user: User) {
+  return `<h1>Account</h1><p>${escape(user.email)}</p>
+    <p><a href="/api/export" download>Export account, preferences and saved IDs (JSON)</a></p>
+    <form data-action="logout">${button('Log out')}</form>
+    <details><summary>Delete account</summary>
+      <p>This permanently deletes your account, preferences and saved research.</p>
+      <form data-action="delete">
+        <label>Confirm password<input type="password" name="password" autocomplete="current-password" required></label>
+        ${button('Permanently delete account')}
+      </form>
+    </details>`;
+}
+
+// Score relevance only. A keyword match never implies growth or market potential.
+function rank(rows: Metric[], prefs: Preferences) {
+  const places = prefs.locations.map(normalize);
+  const terms = unique([...prefs.industries,...prefs.indicators,...prefs.objectives,...prefs.interests]
+    .flatMap(item=>normalize(item).split(/\s+/)).filter(word=>word.length>2 && !['and','the','for','with'].includes(word)));
+  return rows.map(row=>{
+    const place = normalize(row.location).split(', ');
+    const area = places.some(p=>place.includes(p));
+    const description = normalize(row.industry+' '+row.indicator);
+    const matches = terms.filter(t=>description.includes(t));
+    return {row, score: (area ? 5 : 0)+matches.length, area, matches};
+  }).sort((a,b)=>b.score-a.score || b.row.period.localeCompare(a.row.period));
+}
+
+// Only compare the most recent adjacent observations of one eligible series.
+function marketWatch(ranked: ReturnType<typeof rank>, prefs: Preferences) {
+  const latest = new Map<string,Metric>();
+  for (const {row,area,matches} of ranked) {
+    if (!matches.length || (prefs.locations.length && !area) || !row.metricId || !row.geographyId) continue;
+    const series = JSON.stringify([row.metricId,row.geographyId,row.location,row.industry,row.indicator]);
+    const current = latest.get(series);
+    if (!current) {latest.set(series,row);continue}
+    if (!current.comparisonEligible || !row.comparisonEligible || current.source!==row.source ||
+        current.url!==row.url || current.unit!==row.unit || current.status!==row.status ||
+        /%|percent|ratio/i.test(row.unit) || row.value<=0 || current.value<0) continue;
+    const date = /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/.exec(current.period);
+    if (!date) continue;
+    const [,year,month] = date;
+    const prior = !month ? String(+year-1) : month==='01' ? `${+year-1}-12` : `${year}-${String(+month-1).padStart(2,'0')}`;
+    if (row.period!==prior) continue;
+    const change = (current.value-row.value)/row.value*100;
+    if (!Number.isFinite(change) || Math.abs(change)<.005) continue;
+    const value = (n: number) => n.toLocaleString('en-US',{maximumFractionDigits:6});
+    return `<section class="pmember-watch" aria-label="Market watch">
+      <div><span class="alpha-label">Market watch · ${escape(current.industry)}</span>
+        <h2>${escape(current.indicator)} · ${escape(current.location)}</h2>
+        <a href="${escape(current.url)}" target="_blank" rel="noopener noreferrer">${escape(current.source)} ↗</a>
+      </div>
+      <div><strong>${formatChange(change)}</strong>
+        <small>${row.period} · ${value(row.value)} → ${current.period} · ${value(current.value)}</small>
+        <small>${escape(current.unit)} · ${escape(current.status)}</small>
+      </div>
+    </section>`;
+  }
+  return '';
+}
+
+function workspace(body: HTMLElement, user: User, rows: Metric[], savedOnly: boolean, signal: AbortSignal) {
+  const ranked = rank(rows,user.preferences);
+  const places = rows.map(row=>row.location);
+  const missing = user.preferences.locations.filter(name=>!places.some(place=>normalize(place).split(', ').includes(normalize(name))));
+  const hasPrefs = Object.values(user.preferences).some(values=>values.length);
+  body.innerHTML = `<h1>${savedOnly?'Saved research':'My Pulse'}</h1>
+    ${savedOnly?'':`<p>${hasPrefs ? 'Your chosen places and matching topics appear first.' : 'Choose your markets to bring relevant observations to the top.'} <a href="#preferences">Edit preferences</a></p>
+    ${missing.length ? `<p>No direct coverage for ${escape(missing.join(', '))}. Other places are shown separately.</p>` : ''}`}
+    ${savedOnly ? '' : marketWatch(ranked,user.preferences)}
+    <div class="pmember-filters">
+      <label>Location<select name="location"><option value="">All locations</option>${options(places)}</select></label>
+      <label>Industry<select name="industry"><option value="">All industries</option>${options(rows.map(row=>row.industry))}</select></label>
+      <label>Find an indicator<input type="search" name="query" placeholder="Search by topic or period"></label>
+    </div>
+    <p data-count aria-live="polite"></p>
+    <div data-rows></div>
+    <button type="button" data-more>Show more</button>`;
+  const list = body.querySelector<HTMLElement>('[data-rows]')!;
+  const more = body.querySelector<HTMLButtonElement>('[data-more]')!;
+  const filter = (key: string) => body.querySelector<HTMLInputElement|HTMLSelectElement>(`[name="${key}"]`)!.value;
+  let limit = 12;
+  function display() {
+    const query = normalize(filter('query')), location=filter('location'), industry=filter('industry');
+    const saved = new Set(user.saved);
+    const results = ranked.filter(({row})=>(!savedOnly || saved.has(row.id)) &&
+      (!location || location===row.location) && (!industry || industry===row.industry) &&
+      normalize(row.indicator+' '+row.industry+' '+row.period).includes(query));
+    body.querySelector('[data-count]')!.textContent = results.length ?
+      `${Math.min(limit,results.length)} of ${results.length.toLocaleString()} observations` :
+      savedOnly && !saved.size ? 'No saved research yet. Save a figure from My Pulse.' : 'No observations match these filters.';
+    more.hidden=limit>=results.length;
+    list.innerHTML=results.slice(0,limit).map(({row,score,area,matches})=>{
+      const reason = [...(area?['Your location']:[]), ...matches.slice(0,2)].join(' · ');
+      return `<article>
+        <div><small>${escape(row.industry)} · ${escape(row.location)}</small>
+          <h2>${escape(row.indicator)}</h2>
+          <a href="${escape(row.url)}" target="_blank" rel="noopener noreferrer">${escape(row.source)} ↗</a>
+        </div>
+        <div><strong>${escape(formatFinancialValue(row))}</strong>
+          <small>${escape(row.period)} · ${escape(row.status)}</small>
+          ${score && !savedOnly ? `<small class="pmember-match">Matched · ${escape(reason)}</small>` : ''}
+        </div>
+        <button type="button" data-save="${escape(row.id)}" aria-pressed="${saved.has(row.id)}">${saved.has(row.id)?'Saved':'Save'}</button>
+      </article>`;
+    }).join('');
+  }
+  body.querySelector('.pmember-filters')!.addEventListener('input',()=>{limit=12;display()},{signal});
+  more.onclick=()=>{limit+=12;display()};
+  display();
+  return display;
+}
+
+export function mountMember(root: HTMLElement): void {
+  root.classList.add('pmember');
+  let active: AbortController;
+  let owner: string | undefined;
+  const channel = 'BroadcastChannel' in window ? new BroadcastChannel('pulse-session') : null;
+  function clear() {
+    active?.abort();
+    owner=undefined;
+    root.replaceChildren();
+  }
+  async function route() {
+    clear();
+    const path=location.hash.slice(1);
+    const pages = {dashboard:'My Pulse',saved:'Saved research',preferences:'Preferences',account:'Account'};
+    const publicForm=path==='register'||path==='login';
+    if (!publicForm && !Object.hasOwn(pages,path)) {location.replace('/pulse/');return}
+    active=new AbortController();
+    const {signal}=active;
+    window.scrollTo(0,0);
+    root.innerHTML='<div class="pmember-nav"></div><p role="alert"></p><div class="pmember-body">Loading Pulse…</div>';
+    const body=root.querySelector<HTMLElement>('.pmember-body')!;
+    const alert=root.querySelector<HTMLElement>('[role=alert]')!;
+    const nav=root.querySelector<HTMLElement>('.pmember-nav')!;
+    const failure = (error: unknown) => {
+      if (signal.aborted) return;
+      alert.textContent=error instanceof Error ? error.message : 'Please try again.';
+      alert.scrollIntoView({block:'nearest'});
+    };
+    async function request<T>(action:string,method='GET',data?:unknown): Promise<T> {
+      const response=await fetch('/api/'+action,{method,signal,cache:'no-store',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      if (response.status===401 && !publicForm && action!=='account') {
+        clear();
+        location.hash='login';
+        throw new Error('Session expired');
+      }
+      if (!response.headers.get('Content-Type')?.includes('application/json')) throw Error('Pulse accounts are currently unavailable.');
+      const result=await response.json();
+      signal.throwIfAborted();
+      if (!response.ok) throw Error(result.error || 'Please try again.');
+      return result;
+    }
+    try {
+      const {user}=await request<Session>('session');
+      if (!user && !publicForm) {location.hash='login';return}
+      if (user && publicForm) {location.hash='dashboard';return}
+      owner=user?.email;
+      if (user) nav.innerHTML=`<nav aria-label="My Pulse">${Object.entries(pages).map(([name,label])=>
+        `<a href="#${name}" ${path===name?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
+      if (user && (path==='dashboard'||path==='saved')) {
+        const rows=await request<Metric[]>('market');
+        const update=workspace(body,user,rows,path==='saved',signal);
+        body.addEventListener('click',async event=>{
+          const save=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-save]');
+          if (!save) return;
+          const id=save.dataset.save!;
+          alert.textContent='';
+          save.disabled=true;
+          try {
+            const result=await request<Session>('saved','PUT',{id,saved:!user.saved.includes(id)});
+            user.saved=result.user!.saved;
+            update();
+            const next=Array.from(body.querySelectorAll<HTMLButtonElement>('[data-save]'));
+            (next.find(el=>el.dataset.save===id) ?? next[0] ?? body.querySelector('input'))?.focus({preventScroll:true});
+          } catch (error) {save.disabled=false;failure(error)}
+        },{signal});
+      } else {
+        body.innerHTML=user ? (path==='preferences'?preferences(user):account(user)) : auth(path==='register');
+      }
+      const title=body.querySelector('h1')!;
+      title.tabIndex=-1;
+      title.focus({preventScroll:true});
+      document.title=title.textContent+' · Alpha Digital';
+      body.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.target as HTMLFormElement;
+        const action=form.dataset.action!;
+        const submit=form.querySelector('button')!;
+        if (submit.disabled) return;
+        alert.textContent='';
+        submit.disabled=true;
+        const values=new FormData(form);
+        try {
+          if (action==='preferences') {
+            const prefs=Object.fromEntries(fields.map(([key])=>[key,unique(String(values.get(key)).split(',').map(s=>s.trim()).filter(Boolean))]));
+            await request('preferences','PUT',prefs);
+            location.hash='dashboard';
+          } else {
+            const result=await request<Session>(action==='delete'?'account':action,action==='delete'?'DELETE':'POST',Object.fromEntries(values));
+            clear();
+            window.dispatchEvent(new CustomEvent('alpha-session',{detail:result}));
+            channel?.postMessage('changed');
+            if (!result.user) location.replace('/pulse/');
+            else location.hash=action==='register'?'preferences':'dashboard';
+          }
+        } catch(error) {submit.disabled=false;failure(error)}
+      },{signal});
+    } catch(error) {
+      if (!signal.aborted) {
+        body.innerHTML='<a href="/pulse/">Back to Pulse</a>';
+        failure(error);
+      }
+    }
+  }
+  // Remove member data before page snapshots and revalidate when returning to a tab.
+  window.addEventListener('pagehide',clear);
+  window.addEventListener('pageshow',event=>{if(event.persisted) void route()});
+  window.addEventListener('hashchange',route);
+  channel?.addEventListener('message',route);
+  document.addEventListener('visibilitychange',async ()=>{
+    if (document.hidden || !owner) return;
+    const previous=owner;
+    try {
+      const session=await fetch('/api/session',{cache:'no-store',signal:active.signal});
+      const {user}: Session=await session.json();
+      if (owner===previous && user?.email!==owner) void route();
+    } catch {if (owner===previous) void route()}
+  });
+  void route();
+}

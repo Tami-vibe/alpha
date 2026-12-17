@@ -1,0 +1,19 @@
+.market-sample {
+  border-block: 1px solid currentColor; padding: 1.6rem 0; min-width: 0;
+  font: var(--alpha-mono); letter-spacing: .06em; text-transform: uppercase;
+}
+[data-market-preview] { min-width:0; }
+.market-sample > p, .market-sample select {
+  color:inherit; display:block; width:100%; padding:.75rem 0; cursor:pointer;
+  font: 500 clamp(1rem,1.55vw,1.35rem)/1.4 Geist, sans-serif; letter-spacing:-.02em;
+  background:transparent; border:0; border-bottom:1px solid #80808070; margin-bottom:1.75rem;
+}
+.market-sample option { color:#000; background:white; }
+.market-sample strong { display:block; font:500 clamp(2rem,4vw,4.4rem)/1 Geist,sans-serif; letter-spacing:-.055em; }
+.market-sample small { display:block; margin:.65rem 0 1.6rem; font:inherit; letter-spacing:.04em; }
+.market-sample svg { width:100%; height:clamp(75px,9vw,140px); }
+.market-sample input { width:100%; accent-color:var(--alpha-red); display:block; height:32px; cursor:ew-resize; }
+.market-sample .periods { display:flex; justify-content:space-between; }
+.market-sample a { display:inline-block; margin-top:1.35rem; font:400 .79rem/1.5 Geist,sans-serif; letter-spacing:0; text-transform:none; text-decoration:underline; text-underline-offset:4px; }
+
+.market-sample > p { cursor:auto; text-transform:none; }

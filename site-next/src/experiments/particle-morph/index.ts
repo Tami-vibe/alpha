@@ -2,6 +2,8 @@ import { warpTravel, smoothRange } from './warp';
 import type { MotionDependencies } from '../../motion/types';
 import { randomSource, sampleShape, sampleNarrativeTargets, type MorphShape } from './samplers';
 import { style } from './style';
+import { LineSegments } from 'three';
+import { mountFlightSound } from './sound';
 
 export interface ParticleMorphConfig {
   /** Use the homepage's static panels with the same study renderer and timeline. */
@@ -46,6 +48,10 @@ void main(){
   view.xy+=normalize(delta+vec2(.0001))*proximity*pointerAmount*.12;
   gl_Position=projectionMatrix*view;
   gl_PointSize=clamp(size*mix(1.,1.18,resolve)*pixelRatio*mix(7.,18.,departure)/max(.18,-view.z),.75*pixelRatio,mix(10.,90.,departure)*pixelRatio);
+  #ifdef ALPHA_FLIGHT
+  // At speed, let the exposure trail carry the light instead of large square heads.
+  gl_PointSize=min(gl_PointSize,mix(10.,3.5,departure)*pixelRatio);
+  #endif
   vColor=color;
   float fieldAlpha=mix(1.-ease(.88,.99,progress),1.,ease(.025,.15,warp));
   float reading=ease(.52,.72,warp);
@@ -54,6 +60,26 @@ void main(){
   vAlpha*=mix(1.,.48,reading)*(1.-textZone*reading*.8);
 }`;
 const fragmentShader=`precision mediump float;varying vec3 vColor;varying float vAlpha;void main(){if(vAlpha<.01)discard;gl_FragColor=vec4(vColor,vAlpha);}`;
+// The paired vertices share a star's world position. Interpolate opacity along
+// the camera's actual path, never across the point where a star recycles.
+const trailShader = `
+attribute vec3 color;
+uniform float warp;
+uniform float exposure;
+varying vec3 vColor;
+varying float vAlpha;
+void main() {
+  vec3 star = position;
+  star.z -= max(0.,ceil((star.z-cameraPosition.z+.15)/420.))*420.;
+  vec4 view = modelViewMatrix * vec4(star,1.);
+  float depth = -view.z;
+  float tail = float(gl_VertexID % 2);
+  view.z -= tail * clamp(exposure, -depth*.46, depth*.8);
+  gl_Position = projectionMatrix * view;
+  vAlpha = (1.-tail)*smoothstep(.4,2.,depth)*(1.-smoothstep(22.,250.,depth));
+  vAlpha *= smoothstep(.09,.3,warp)*(1.-smoothstep(.47,.64,warp))*.85;
+  vColor = color;
+}`;
 const copy=[
   ['01 / Introduction','From one idea.<br>A connected whole.','Alpha builds software, experiences, and systems around the work your business needs to do.'],
   ['02 / Transformation','A new form.<br>The same idea.','From A to α, the same particles carry one idea forward. The shape changes; the connection remains.'],
@@ -95,6 +121,10 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const state={progress:0,overall:0,warp:0,fill:0,cameraDistance:8,cameraX:0,rotation:0};
   let ambientDistance=0;
+  const sound = config.homepage ? mountFlightSound(stage) : undefined;
+  let trails: LineSegments | undefined;
+  let trailMaterial: any;
+  let lastWarp = 0, lastOverall = 0, direction = 1;
   const pointer={x:0,y:0,amount:0,target:0};
   let destroyed=false,visible=false,frame=0,last=0,timeline:gsap.core.Timeline|undefined,trigger:ReturnType<MotionDependencies['ScrollTrigger']['create']>|undefined;
   let geometry:any,points:any,renderer:any,scene:any,camera:any,material:any,revision=0,currentPhase=-1;
@@ -115,7 +145,10 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   function render(time:number){
     frame=0;if(destroyed||!renderer)return;
     const ambient=visible&&!reduced.matches&&state.warp>.52;
-    if(ambient&&time-last<1000/30-1){frame=requestAnimationFrame(render);return;}
+    // Only idle drift uses the study's 30 Hz budget. Scrubbed flight follows the display.
+    const scrubbing = config.homepage && state.overall !== lastOverall;
+    lastOverall = state.overall;
+    if(ambient&&!scrubbing&&time-last<1000/30-1){frame=requestAnimationFrame(render);return;}
     const dt=Math.min((time-last)/1000||1/60,.05);last=time;
     if(ambient)ambientDistance+=dt*.25;
     pointer.amount+=(pointer.target-pointer.amount)*(1-Math.exp(-dt*10));
@@ -125,13 +158,23 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     material.uniforms.warp.value=reduced.matches?0:state.warp;
     camera.position.z=reduced.matches?11:state.cameraDistance*(stage.clientWidth<=800?1.55:1)-warpTravel(state.warp)-ambientDistance*smoothRange(.52,.72,state.warp);
     camera.position.x=state.cameraX;camera.lookAt(camera.position.x,0,camera.position.z-1);points.rotation.y=state.rotation;
+    if (trails) {
+      trails.visible = state.warp > .09 && state.warp < .64;
+      if (state.warp !== lastWarp) direction = Math.sign(state.warp - lastWarp);
+      lastWarp = state.warp;
+      if (trails.visible) {
+        trails.rotation.y = points.rotation.y;
+        const speed = warpTravel(state.warp) - warpTravel(state.warp - .04);
+        trailMaterial.uniforms.exposure.value = speed * direction * (compact ? .7 : 1.15);
+      }
+    }
     renderer.render(scene,camera);
-    section.dataset.phase=String(state.warp>.01?6:Math.min(5,1+Math.floor(state.progress*5)));
+    section.dataset.phase=String(currentPhase < 0 ? 1 : currentPhase + 1);
     section.dataset.progress=state.progress.toFixed(4);
     section.dataset.overall=state.overall.toFixed(4);
     section.dataset.warp=state.warp.toFixed(4);section.dataset.fill=state.fill.toFixed(4);
     section.dataset.cameraZ=camera.position.z.toFixed(3);
-    if(visible&&(ambient||Math.abs(pointer.amount-pointer.target)>.001))frame=requestAnimationFrame(render);
+    if(visible&&(ambient||scrubbing||Math.abs(pointer.amount-pointer.target)>.001))frame=requestAnimationFrame(render);
   }
   function wake(){if(!destroyed&&visible&&!frame){last=performance.now();frame=requestAnimationFrame(render);}}
   async function rebuildGeometry(){
@@ -145,6 +188,26 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     next.setAttribute('position',next.attributes.latinA);
     if(points){const old=geometry;points.geometry=next;geometry=next;old.dispose();}
     else{geometry=next;points=new deps.three.Points(geometry,material);points.frustumCulled=false;scene.add(points);}
+    if (config.homepage) {
+      const nextLines = new deps.three.Geometry();
+      for (const [name, source] of [['position',targets.warpField], ['color',palette]] as const) {
+        const pair = new Float32Array(count * 6);
+        for (let j=0; j<source.length; j+=3) {
+          for (let k=0; k<3; k++) pair[j*2+k]=pair[j*2+k+3]=source[j+k];
+        }
+        nextLines.setAttribute(name,new deps.three.Attribute(pair,3));
+      }
+      if (trails) {
+        trails.geometry.dispose();
+        trails.geometry = nextLines;
+      } else {
+        trailMaterial = new deps.three.Material({transparent:true,depthWrite:false,
+          vertexShader:trailShader,fragmentShader,uniforms:{warp:material.uniforms.warp,exposure:{value:0}}});
+        trails = new LineSegments(nextLines,trailMaterial);
+        trails.frustumCulled=false;
+        scene.add(trails);
+      }
+    }
     section.dataset.particles=String(count);section.dataset.particleRevision=String(version);wake();
   }
   function setScrollLength(){
@@ -190,7 +253,12 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     syncAccessibility();wake();
   }
   function syncAccessibility(){
-    const phase=state.warp>.01?5:Math.min(4,Math.floor(state.progress*5));
+    if (config.homepage) {
+      const time = state.overall * 1.9;
+      sound?.update(time);
+      section.classList.toggle('pm-screen', time > 1.045 && time < 1.22);
+    }
+    const phase=(config.homepage ? state.overall >= 1.57/1.9 : state.warp > .01) ? 5 : Math.min(4,Math.floor(state.progress*5));
     progressBar.style.transform=`scaleX(${state.overall})`;updateFill(state.fill);
     if(currentPhase!==phase){
       currentPhase=phase;phaseLabel.textContent=`0${phase+1} / 06`;
@@ -253,7 +321,7 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   try{
     const T=deps.three;renderer=new T.Renderer({alpha:false,antialias:false,powerPreference:'low-power'});renderer.setClearColor(0x000000,1);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.domElement.className='pm-canvas';renderer.domElement.setAttribute('aria-hidden','true');stage.prepend(renderer.domElement);
     scene=new T.Scene();camera=new T.Camera(44,1,.1,600);
-    material=new T.Material({transparent:true,depthWrite:false,vertexShader,fragmentShader,uniforms:{progress:{value:0},warp:{value:0},pixelRatio:{value:Math.min(devicePixelRatio,1.5)},mobile:{value:0},pointer:{value:new Float32Array(2)},pointerAmount:{value:0}}});
+    material=new T.Material({defines:config.homepage ? {ALPHA_FLIGHT:1} : {},transparent:true,depthWrite:false,vertexShader,fragmentShader,uniforms:{progress:{value:0},warp:{value:0},pixelRatio:{value:Math.min(devicePixelRatio,1.5)},mobile:{value:0},pointer:{value:new Float32Array(2)},pointerAmount:{value:0}}});
     void rebuildGeometry().then(()=>{if(destroyed)return;configureNarrative();resizeObserver.observe(stage);intersection.observe(stage);resize();deps.ScrollTrigger.refresh();}).catch(showError);
   }catch(error){showError(error);}
   return dispose;
@@ -261,6 +329,8 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     if (destroyed) return;
     destroyed=true;revision++;cancelAnimationFrame(frame);trigger?.kill();timeline?.kill();resizeObserver.disconnect();intersection.disconnect();video?.pause();
     replayButton.removeEventListener('click',replay);settings.removeEventListener('change',settingsChange);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',leave);reduced.removeEventListener('change',preference);
+    if (config.homepage) section.classList.remove('pm-screen');
+    sound?.dispose();trails?.geometry.dispose();trailMaterial?.dispose();
     geometry?.dispose();material?.dispose();renderer?.dispose();section.replaceChildren();
     if (original !== undefined) {
       section.innerHTML=original;

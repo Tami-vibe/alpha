@@ -57,13 +57,27 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   await page.waitForFunction(() => document.querySelector('#journey')?.dataset.phase === '1');
   check(await root.locator('.pm-copy').count() === 4, 'Four narrative panels');
   check(!await root.locator('.pm-replay,.pm-settings').count(), 'Study controls on homepage');
-  check(!await page.locator('header a[href="/company/"]').count(), 'Company in header');
+  check(!await page.locator('header a[href="/company/"],header a[href="/contact/"]').count(), 'Corporate links in header');
+  check(await page.locator('footer a[href="/contact/"]').count() === 1, 'Missing footer Contact');
+  const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll(items => items.map(a=>a.pathname));
+  check(links.join(',')==='/products/,/technology/,/approach/,/pulse/', 'Primary navigation');
+  const sound = root.locator('.pm-sound');
+  if (await page.evaluate(()=>!!window.AudioContext)) {
+    check(await sound.getAttribute('aria-pressed') === 'false', 'Audio default');
+    await sound.click();
+    check(await sound.getAttribute('aria-pressed') === 'true', 'Audio opt-in');
+    await sound.click();
+    check(await sound.getAttribute('aria-pressed') === 'false', 'Mute');
+  }
   check(await page.locator('footer a[href="/company/"]').count() === 1,'Footer Company missing');
   check(await page.locator('header a[href="/pulse/"]').count() === 2, 'Pulse navigation');
   if (page.viewportSize().width < 1024) {
     await page.locator('[aria-controls="mobile-menu"]').click();
     check(await page.locator('#mobile-menu').isVisible(),'Mobile navigation');
     await page.keyboard.press('Escape');
+    const trigger = page.locator('[aria-controls="mobile-menu"]');
+    check(await trigger.evaluate(el => document.activeElement===el && el.getAttribute("aria-expanded")==="false"), "Restore menu focus");
+    await trigger.blur();
   }
   const seek = async (time, number) => {
     await root.evaluate((el, fraction) => {
@@ -85,6 +99,7 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   await seek(.985,5);
   check(await clip()>20,'Expected a framed film');
   await seek(1.135,5);
+  await page.waitForFunction(() => document.querySelector('header.alpha-header').getBoundingClientRect().bottom < 1);
   const box = await root.locator('.pm-video-frame').boundingBox();
   check(await clip()<.1 && Math.abs(box.y)<2 && Math.abs(box.height-page.viewportSize().height)<2 &&
     Math.abs(box.width-page.viewportSize().width)<2, 'Film did not cover the viewport');
@@ -97,6 +112,7 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
     await link.focus();
     check(await link.evaluate(el=>document.activeElement===el),'Keyboard focus '+name);
   }
+  for (const [time,step] of [[1.45,5],[.69,4],[.49,3],[.29,2],[.08,1]]) await seek(time, step);
   await page.emulateMedia({reducedMotion:'reduce'});
   await root.locator('.pm-stage').waitFor({state:'detached'});
   check(await root.locator('.pm-copy:visible').count()===4 && await root.locator('a:visible').count()===2 &&
