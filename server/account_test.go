@@ -1,15 +1,59 @@
 package main
 
 import (
+	"bytes"
+	"compress/gzip"
 	"crypto/rand"
 	"encoding/json"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+func TestMarketEncoding(t *testing.T) {
+	for input, want := range map[string]string{
+		"": "identity", "br": "identity", "br, GZip": "gzip",
+		"gzip;q=0, *": "identity", "gzip;q=0.3,identity;q=1": "identity",
+		"gzip;q=bad": "identity", "*;q=0": "", "*;q=0, gzip": "gzip",
+	} {
+		header := make(http.Header)
+		header.Set("Accept-Encoding", input)
+		if got := marketEncoding(header); got != want {
+			t.Errorf("encoding %q gave %q, want %q", input, got, want)
+		}
+	}
+	plain := httptest.NewRecorder()
+	req := httptest.NewRequest("GET", "/api/market", nil)
+	serveMarket(plain, req)
+	zipped := httptest.NewRecorder()
+	req.Header.Set("Accept-Encoding", "gzip")
+	serveMarket(zipped, req)
+	if zipped.Header().Get("Content-Encoding") != "gzip" || zipped.Header().Get("Vary") != "Accept-Encoding" {
+		t.Fatal("missing gzip response headers")
+	}
+	raw, err := gzip.NewReader(bytes.NewReader(zipped.Body.Bytes()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer raw.Close()
+	data, err := io.ReadAll(raw)
+	if err != nil || !bytes.Equal(data, plain.Body.Bytes()) {
+		t.Fatal("compressed projection differs")
+	}
+	t.Logf("%d bytes as JSON, %d over gzip", len(data), zipped.Body.Len())
+
+	// Advertising gzip must not bypass the authorization check.
+	anonymous := httptest.NewRecorder()
+	(&service{}).account(anonymous, req, "GET /api/market")
+	if anonymous.Code != 401 || anonymous.Header().Get("Content-Encoding") != "" {
+		t.Fatal("unauthorized market response")
+	}
+}
 
 func TestPublicFiles(t *testing.T) {
 	dir := t.TempDir()

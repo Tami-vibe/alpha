@@ -1,12 +1,18 @@
 package main
 
 import (
+	"bytes"
+	"compress/gzip"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"mime"
+	"net/http"
 	"net/url"
 	"os"
 	"sort"
+	"strconv"
+	"strings"
 	"sync"
 )
 
@@ -25,16 +31,22 @@ type Indicator struct {
 	Unit               string  `json:"unit"`
 	Source             string  `json:"source"`
 	URL                string  `json:"url"`
+	LicenseID          string  `json:"licenseId"`
+	LicenseURL         string  `json:"licenseUrl"`
 	Status             string  `json:"status"`
 }
 
 type observation struct {
 	ID, MetricID, GeographyID, Sector, Label, Date, Unit, SourceURL, Status, SourceHash string
 	QualityFlag, SuppressionStatus, Level                                               string
-	Year                                                                                int
 	Partial, ComparisonEligible                                                         bool
 	ValueNumeric                                                                        *float64
-	License                                                                             struct{ ID, Attribution, Redistribution string }
+	License                                                                             struct{ ID, URL, Attribution, Redistribution string }
+}
+
+func sourceLink(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && u.Scheme == "https" && u.Hostname() != "" && u.User == nil
 }
 
 func (r observation) eligible() bool {
@@ -49,9 +61,8 @@ func (r observation) eligible() bool {
 	default:
 		return false
 	}
-	u, err := url.Parse(r.SourceURL)
 	hash, hashErr := hex.DecodeString(r.SourceHash)
-	return err == nil && u.Scheme == "https" && u.Hostname() != "" && u.User == nil &&
+	return sourceLink(r.SourceURL) && sourceLink(license.URL) &&
 		hashErr == nil && len(hash) == 32 && license.Attribution != "" && r.ID != "" && r.Label != "" &&
 		r.Date != "" && r.Unit != "" && r.Sector != "" && r.ValueNumeric != nil && !r.Partial &&
 		(r.Status == "actual" || r.Status == "estimate") && r.QualityFlag == "" && r.SuppressionStatus == "not-suppressed"
@@ -74,9 +85,13 @@ var market = sync.OnceValues(func() ([]Indicator, error) {
 		return nil, err
 	}
 	locations := map[string]string{"IT": "Italy", "US": "United States"}
+	// Keep the published NUTS area names. They have no exact counterpart
+	// in the administrative hierarchy and must never be called cities.
+	levels := map[string]string{}
 	for _, n := range geo.Nodes {
-		if n.CountryCode == "IT" && (n.Level == "admin1" || n.Level == "admin2") {
+		if n.CountryCode == "IT" && (n.Level == "admin1" || n.Level == "admin2" || n.Level == "statistical") {
 			locations[n.ID] = n.Name + ", Italy"
+			levels[n.ID] = n.Level
 		}
 	}
 	var it struct{ Observations []observation }
@@ -85,7 +100,7 @@ var market = sync.OnceValues(func() ([]Indicator, error) {
 	}
 	var rows []observation
 	for _, r := range it.Observations {
-		if r.Year >= 2022 && (r.Level == "admin1" || r.Level == "admin2") {
+		if level, ok := levels[r.GeographyID]; ok && r.Level == level {
 			rows = append(rows, r)
 		}
 	}
@@ -123,6 +138,7 @@ var market = sync.OnceValues(func() ([]Indicator, error) {
 			ID: r.ID, MetricID: r.MetricID, GeographyID: r.GeographyID, ComparisonEligible: r.ComparisonEligible,
 			Location: place, Industry: industry, Indicator: r.Label, Period: r.Date, Value: *r.ValueNumeric,
 			Unit: r.Unit, Source: r.License.Attribution, URL: r.SourceURL, Status: r.Status,
+			LicenseID: r.License.ID, LicenseURL: r.License.URL,
 		})
 	}
 	if len(out) == 0 {
@@ -136,3 +152,79 @@ var market = sync.OnceValues(func() ([]Indicator, error) {
 	})
 	return out, nil
 })
+
+// Only the immutable market projection is shared in process. There
+// are no passwords, session tokens or personalized fields in this payload.
+var compressedMarket = sync.OnceValues(func() ([]byte, error) {
+	rows, err := market()
+	if err != nil {
+		return nil, err
+	}
+	var out bytes.Buffer
+	writer := gzip.NewWriter(&out)
+	if err := json.NewEncoder(writer).Encode(rows); err != nil {
+		return nil, err
+	}
+	if err := writer.Close(); err != nil {
+		return nil, err
+	}
+	return out.Bytes(), nil
+})
+
+// Explicit gzip and identity preferences take priority over a wildcard.
+func marketEncoding(header http.Header) string {
+	weights := map[string]float64{}
+	for _, h := range header.Values("Accept-Encoding") {
+		for _, field := range strings.Split(h, ",") {
+			coding, params, err := mime.ParseMediaType(strings.TrimSpace(field))
+			if err != nil || (coding != "gzip" && coding != "identity" && coding != "*") {
+				continue
+			}
+			q := 1.0
+			if raw, found := params["q"]; found {
+				q, err = strconv.ParseFloat(raw, 64)
+				if err != nil || !(q >= 0 && q <= 1) {
+					q = 0
+				}
+			}
+			weights[coding] = q
+		}
+	}
+	compressed, explicit := weights["gzip"]
+	wildcard, star := weights["*"]
+	if !explicit {
+		compressed = wildcard
+	}
+	plain, explicit := weights["identity"]
+	if compressed > 0 && compressed >= plain {
+		return "gzip"
+	}
+	if plain > 0 || (!explicit && (!star || wildcard > 0)) {
+		return "identity"
+	}
+	return ""
+}
+
+func serveMarket(w http.ResponseWriter, r *http.Request) {
+	w.Header().Add("Vary", "Accept-Encoding")
+	switch marketEncoding(r.Header) {
+	case "gzip":
+		data, err := compressedMarket()
+		if err != nil {
+			fail(w, 503, "Market data unavailable.")
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Content-Encoding", "gzip")
+		w.Write(data)
+	case "identity":
+		rows, err := market()
+		if err != nil {
+			fail(w, 503, "Market data unavailable.")
+			return
+		}
+		respond(w, 200, rows)
+	default:
+		fail(w, 406, "Use gzip or identity encoding.")
+	}
+}

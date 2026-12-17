@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
     "build": "npm run pulse:publish && npm run build:site",
     "build:site": "tsc --noEmit && vite build",
     "preview": "vite preview",

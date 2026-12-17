@@ -3,15 +3,27 @@
  * can persist browser-native bytes. The connected-browser adapter uses the same
  * evaluate function and assertions. Run against a Vite dev or preview server.
  */
-export const routes = ['capabilities','technology','approach','company','products','institutions','data-security','accessibility','investors','contact','privacy','cookies','colophon','brand-identity'];
+export const routes = ['capabilities','technology','approach','company','products','pulse','institutions','data-security','accessibility','investors','contact','privacy','cookies','colophon','brand-identity','credits'];
 export const viewports = [{width:1440,height:900},{width:768,height:1024},{width:390,height:844}];
 export function measureHero() {
- const e=document.querySelector('.hero-eyebrow,.brand-intro .brand-label');
  const h=document.querySelector('main h1');
+ const features={
+  '/company/':'#identity-face',
+  '/products/':'.product-stage canvas',
+  '/technology/':'.tech-layers [role="tab"][aria-selected="true"]',
+  '/pulse/':'.market-sample .reading',
+  '/credits/':'#portrait'
+ };
+ const feature=features[location.pathname];
+ const e=feature?h:document.querySelector('.hero-eyebrow,.brand-intro .brand-label');
+ const visible=el=>!!el?.getClientRects().length && getComputedStyle(el).visibility==='visible';
  const d=document.querySelector('.hero-description');
  const header=document.querySelector('body>header');
  const s=getComputedStyle(e);
  return {path:location.pathname,v:[innerWidth,innerHeight],fonts:document.fonts.status,
+ feature, ready:visible(h)&&(!feature||visible(document.querySelector(feature))),
+ accounts:['login','register'].every(key=>visible(header.querySelector('a[href="/pulse/#'+key+'"]'))),
+ shell:[header,document.querySelector('body>footer.alpha-footer')].every(el=>Math.abs(el?.getBoundingClientRect().width-innerWidth)<2),
  header:header.getBoundingClientRect().height,position:getComputedStyle(header).position,
  gap:e.getBoundingClientRect().top-header.getBoundingClientRect().bottom,
  eh:h.getBoundingClientRect().top-e.getBoundingClientRect().bottom,
@@ -26,11 +38,17 @@ export function assertHero(m) {
  const fail=[];const near=(a,b)=>Math.abs(a-b)<=2;
  if(m.fonts!=='loaded')fail.push('fonts not loaded');
  if(!near(m.header,72)||m.position!=='fixed')fail.push('header geometry');
- if(!near(m.gap,80))fail.push('header-to-eyebrow');
- if(m.font!=='12px'||m.line!=='16px'||m.tracking!=='2.16px')fail.push('eyebrow type');
- if(m.transform!=='none'&&m.transform!=='matrix(1, 0, 0, 1, 0, 0)')fail.push('eyebrow transform');
- if(m.path!=='/brand-identity/'&&!near(m.eh,20))fail.push('eyebrow-to-title');
- if(m.hd!==null&&!near(m.hd,24))fail.push('title-to-description');
+ if(!m.shell||!m.accounts)fail.push('shared navigation and account access');
+ if(!m.ready)fail.push('missing heading or feature');
+ if(m.feature) {
+  if(m.gap<0||m.gap>=m.v[1]-m.header)fail.push('heading outside viewport');
+ } else {
+  if(!near(m.gap,80))fail.push('header-to-eyebrow');
+  if(m.font!=='12px'||m.line!=='16px'||m.tracking!=='2.16px')fail.push('eyebrow type');
+  if(m.transform!=='none'&&m.transform!=='matrix(1, 0, 0, 1, 0, 0)')fail.push('eyebrow transform');
+  if(m.path!=='/brand-identity/'&&!near(m.eh,20))fail.push('eyebrow-to-title');
+  if(m.hd!==null&&!near(m.hd,24))fail.push('title-to-description');
+ }
  if(m.overflow>0)fail.push('horizontal overflow');
  if(m.bands.some(b=>!near(b.left,0)||!near(b.right,m.v[0])))fail.push('boxed band');
  if(fail.length)throw new Error(`${m.path} ${m.v.join('x')}: ${fail.join(', ')}`);
@@ -57,10 +75,13 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   await page.waitForFunction(() => document.querySelector('#journey')?.dataset.phase === '1');
   check(await root.locator('.pm-copy').count() === 4, 'Four narrative panels');
   check(!await root.locator('.pm-replay,.pm-settings').count(), 'Study controls on homepage');
-  check(!await page.locator('header a[href="/company/"],header a[href="/contact/"]').count(), 'Corporate links in header');
+  check(!await page.locator('header a[href="/contact/"]').count(), 'Contact in header');
+  for (const action of ['login','register']) {
+    check(await page.locator('header a[href="/pulse/#'+action+'"]').isVisible(), 'Missing account action '+action);
+  }
   check(await page.locator('footer a[href="/contact/"]').count() === 1, 'Missing footer Contact');
   const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll(items => items.map(a=>a.pathname));
-  check(links.join(',')==='/products/,/technology/,/approach/,/pulse/', 'Primary navigation');
+  check(links.join(',')==='/company/,/products/,/technology/,/approach/,/pulse/', 'Primary navigation');
   const sound = root.locator('.pm-sound');
   if (await page.evaluate(()=>!!window.AudioContext)) {
     check(await sound.getAttribute('aria-pressed') === 'false', 'Audio default');

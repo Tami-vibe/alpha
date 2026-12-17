@@ -7,6 +7,7 @@ interface Session {user: User | null}
 interface Metric {
   id: string; location: string; industry: string; indicator: string; period: string;
   value: number; unit: string; source: string; url: string; status: string;
+  licenseId: string; licenseUrl: string;
   metricId: string; geographyId: string; comparisonEligible: boolean;
 }
 
@@ -15,6 +16,10 @@ const escape = (s: string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').r
 const normalize = (s: string) => s.trim().toLowerCase();
 const unique = (items: string[]) => Array.from(new Set(items));
 const options = (items: string[]) => unique(items).sort().map(s => `<option value="${escape(s)}">${escape(s)}</option>`).join('');
+function attribution(row: Metric) {
+  const link = (href:string, label:string) => `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a>`;
+  return `${link(row.url, row.source)} · ${link(row.licenseUrl, row.licenseId)}`;
+}
 const button = (label: string) => `<button type="submit" class="alpha-action">${label}</button>`;
 const fields: [keyof Preferences, string, string][] = [
   ['locations','Countries, regions or cities','Italy, Liguria, Genova'],
@@ -25,10 +30,21 @@ const fields: [keyof Preferences, string, string][] = [
 ];
 
 function auth(register: boolean) {
-  return `<div class="pmember-form">
-    <p class="alpha-label">Pulse / Free access</p>
+  // A decorative ribbon echoing the public chart, separate from observations.
+  const waves=Array.from({length:38},(_,i)=>{
+    const n=i/37;
+    return `<path opacity="${.4+n*.6}" d="M0 140 C140 ${145-n*105} 170 ${-110+n*420} 290 138 S445 ${275-n*330} 600 110"/>`;
+  }).join('');
+  return `<div class="pulse-auth">
+    <aside>
+      <p class="alpha-label">Free market intelligence</p>
+      <p class="pulse-auth-brand">Pulse<span>.</span></p>
+      <svg viewBox="0 0 600 280" aria-hidden="true">${waves}</svg>
+      <a href="/pulse/">Explore public indicators ↗</a>
+    </aside>
+    <div class="pmember-form">
     <h1>${register ? 'Create your account' : 'Log in to Pulse'}</h1>
-    <p>${register ? 'Choose your markets, compare indicators and save research. Access is free.' : 'Continue exploring your markets and saved research.'}</p>
+    <p>${register ? 'Follow your markets and save research with a free account.' : 'Welcome back. Continue with your markets and saved research.'}</p>
     <form data-action="${register ? 'register' : 'login'}">
       <label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
       <label>Password<input type="password" name="password" autocomplete="${register ? 'new' : 'current'}-password" required minlength="12" maxlength="128">
@@ -36,6 +52,7 @@ function auth(register: boolean) {
       ${button(register ? 'Create free account' : 'Log in')}
     </form>
     <p>${register ? 'Already registered? <a href="#login">Log in</a>' : 'New to Pulse? <a href="#register">Create a free account</a>'}</p>
+    </div>
   </div>`;
 }
 
@@ -96,7 +113,7 @@ function marketWatch(ranked: ReturnType<typeof rank>, prefs: Preferences) {
     return `<section class="pmember-watch" aria-label="Market watch">
       <div><span class="alpha-label">Market watch · ${escape(current.industry)}</span>
         <h2>${escape(current.indicator)} · ${escape(current.location)}</h2>
-        <a href="${escape(current.url)}" target="_blank" rel="noopener noreferrer">${escape(current.source)} ↗</a>
+        ${attribution(current)}
       </div>
       <div><strong>${formatChange(change)}</strong>
         <small>${row.period} · ${value(row.value)} → ${current.period} · ${value(current.value)}</small>
@@ -143,7 +160,7 @@ function workspace(body: HTMLElement, user: User, rows: Metric[], savedOnly: boo
       return `<article>
         <div><small>${escape(row.industry)} · ${escape(row.location)}</small>
           <h2>${escape(row.indicator)}</h2>
-          <a href="${escape(row.url)}" target="_blank" rel="noopener noreferrer">${escape(row.source)} ↗</a>
+          ${attribution(row)}
         </div>
         <div><strong>${escape(formatFinancialValue(row))}</strong>
           <small>${escape(row.period)} · ${escape(row.status)}</small>

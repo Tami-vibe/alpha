@@ -168,12 +168,7 @@ func (s *service) account(w http.ResponseWriter, r *http.Request, route string) 
 		w.Header().Set("Content-Disposition", `attachment; filename="my-pulse.json"`)
 	case "GET /api/session":
 	case "GET /api/market":
-		rows, err := market()
-		if err != nil {
-			fail(w, 503, "Market data unavailable.")
-			return
-		}
-		respond(w, 200, rows)
+		serveMarket(w, r)
 		return
 	case "PUT /api/preferences":
 		var p preferences

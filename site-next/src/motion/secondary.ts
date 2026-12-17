@@ -15,21 +15,18 @@ export function initializeSecondaryMotion(page: 'technology' | 'approach'): void
         if (root) {
           gsap.set(root.querySelectorAll('[data-draw]'), { strokeDasharray: 1, strokeDashoffset: 1 });
           gsap.set(root.querySelectorAll('[data-pop]'), { opacity: 0, y: 6 });
-          gsap.set(root.querySelectorAll('[data-cell]'), { opacity: 0 });
           gsap.set(root.querySelectorAll('[data-link] > span'), { scaleX: 0, scaleY: 0 });
-          const timeline = gsap.timeline({ defaults: { ease: 'power3.out' },
-            scrollTrigger: { trigger: root, start: 'top 78%', once: true } });
           const links = root.querySelectorAll('[data-link] > span');
           panels.forEach((panel, index) => {
-            const start = index * .55;
+            // Each diagram enters separately when stacked on mobile.
+            const timeline = gsap.timeline({ defaults: { ease: 'power3.out' },
+              scrollTrigger: { trigger: panel, start: 'top 88%', once: true } });
+            const start = matchMedia('(max-width: 800px)').matches ? 0 : index * .4;
             const paths = panel.querySelectorAll('[data-draw]');
             const pops = panel.querySelectorAll('[data-pop]');
-            const cells = panel.querySelectorAll('[data-cell]');
             if (paths.length) timeline.to(paths, { strokeDashoffset: 0, duration: .9, stagger: .06 }, start);
             if (pops.length) timeline.to(pops, { opacity: (_index, target) => target.getAttribute('opacity') ?? 1,
               y: 0, duration: .6, stagger: .05 }, start + .2);
-            if (cells.length) timeline.to(cells, { opacity: (_index, target) => Number(target.getAttribute('data-o')),
-              duration: .5, stagger: { each: .012, grid: [10, 16], from: 'start', axis: 'x' } }, start);
             if (links[index]) timeline.to(links[index], { scaleX: 1, scaleY: 1, duration: .5 }, start + .45);
           });
         }

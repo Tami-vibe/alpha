@@ -7,30 +7,41 @@ function field(x: number, y: number, time: number): number {
   return .5 + .25 * Math.sin(x * .07 + time * .5 + 1.7 * Math.sin(y * .09 - time * .31))
     + .25 * Math.sin(y * .11 - time * .4 + 1.3 * Math.sin(x * .05 + time * .23));
 }
-function glyphMask(cols: number, rows: number, width: number): Uint8Array<ArrayBuffer> {
+function glyphMask(cols: number, rows: number, width: number, study: boolean): Uint8Array<ArrayBuffer> {
   const mask = new Uint8Array(cols * rows);
   const buffer = document.createElement('canvas');
   buffer.width = cols;
   buffer.height = rows;
   const context = buffer.getContext('2d');
   if (!context) return mask;
-  const lines = width < 560 ? TEXT.split(' ') : ['Alpha Digital', 'Company'];
   const family = getComputedStyle(document.body).fontFamily;
   context.font = `700 100px ${family}`;
-  const widest = Math.max(...lines.map(line => context.measureText(line).width));
-  const size = Math.min(rows * .82 / lines.length, cols * 90 / widest);
-  context.font = `700 ${size}px ${family}`;
-  context.textBaseline = 'middle';
-  context.textAlign = 'center';
-  lines.forEach((line, index) => {
-    context.fillText(line, cols / 2, rows / 2 + (index - (lines.length - 1) / 2) * size * .95);
-  });
+  if (study) {
+    const lines = width < 560 ? TEXT.split(' ') : ['Alpha Digital', 'Company'];
+    const widest = Math.max(...lines.map(line => context.measureText(line).width));
+    const size = Math.min(rows * .82 / lines.length, cols * 90 / widest);
+    context.font = `700 ${size}px ${family}`;
+    context.textBaseline = 'middle';
+    context.textAlign = 'center';
+    lines.forEach((line, index) => {
+      context.fillText(line, cols / 2, rows / 2 + (index - (lines.length - 1) / 2) * size * .95);
+    });
+  } else {
+    // Center the visible characters, including the descender of the p.
+    context.letterSpacing = width < 560 ? '-2px' : '-4px';
+    const m = context.measureText('Alpha');
+    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    context.translate(cols * .5, rows * .49);
+    context.scale(cols * .91 / w, Math.min(rows * .82, cols * .34) / h);
+    context.fillText('Alpha', m.actualBoundingBoxLeft - w / 2, m.actualBoundingBoxAscent - h / 2);
+  }
   const pixels = context.getImageData(0, 0, cols, rows).data;
   mask.forEach((_, index) => { mask[index] = pixels[index * 4 + 3] > 110 ? 1 : 0; });
   return mask;
 }
 export function mountFooterWordmark(canvas: HTMLCanvasElement): () => void {
-  const study = document.documentElement.dataset.page === 'colophon';
+  const study = document.documentElement.dataset.page === 'colophon' && !canvas.closest('.alpha-footer');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const pending = canvas.getAttribute('data-effect-pending');
   let context: CanvasRenderingContext2D | null = null;
@@ -40,39 +51,62 @@ export function mountFooterWordmark(canvas: HTMLCanvasElement): () => void {
   let visible = false, disposed = false;
   let elapsed = 0;
   // Keep one seeded set of target positions until the glyph mask changes.
-  const ink = ['#ef3b36', '#3157ff', '#ffffff'];
+  const ink = ['#3157ff', '#ef3b36', '#ffffff'];
   const particles: number[][] = [[], [], []];
+  let pulse = 0, cursorX = 0, cursorY = 0;
   function sampleLetters() {
     const random = randomSource(731);
     particles.forEach(batch => { batch.length = 0; });
     mask.forEach((filled, i) => {
       if (!filled) return;
-      const pick = random();
       const x = (i % cols + random()) * cell, y = (Math.floor(i / cols) + random()) * cell;
-      const batch = particles[pick < .18 ? 0 : pick < .4 ? 1 : 2];
-      const size = cell * (.36 + random() * .5);
-      const travel = (.3 + random()) * Math.min(210, canvas.height * .52);
-      const delay = .35 * x / canvas.width + random() * .17;
-      // Each fleck approaches from one of two counter-moving streams.
-      batch.push(x, y, size, (random() < .5 ? 1 : -1) * travel, (random() - .5) * travel, delay);
+      const depth = random(), pick = random();
+      // A cobalt back plane and signal-red edge flecks give the white face relief.
+      const tone = pick < .18 ? 0 : pick < .31 ? 1 : 2;
+      const size = cell * (.38 + depth * depth * .68);
+      const side = tone === 0 || (tone === 2 && random() < .5) ? 1 : -1;
+      const phase = x / canvas.width * Math.PI * 4 + random() * .7;
+      const u = side * Math.cos(phase), v = side * Math.sin(phase);
+      const delay = .6 * x / canvas.width + random() * .28;
+      particles[tone].push(x, y, size, u, v, delay);
+      if (!mask[i + cols * 2 - 1] || !mask[i - cols * 2 + 1]) {
+        const dz = (1 + random() * 2) * cell;
+        particles[mask[i - cols * 2 + 1] ? 0 : 1].push(x - dz * .6, y + dz, size * .77, -u, -v, delay);
+      }
     });
   }
   function resolveLetters(ctx: CanvasRenderingContext2D, dt: number) {
-    elapsed = reduced.matches ? 1.5 : Math.min(1.5, elapsed + dt);
+    elapsed = reduced.matches ? 2 : Math.min(2, elapsed + dt);
+    pulse = reduced.matches ? 0 : Math.max(0, pulse - dt * 1.15);
+    const radius = Math.min(canvas.width * .17, canvas.height * .4);
+    const cosine = Math.cos(3.7 * elapsed), sine = Math.sin(3.7 * elapsed);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.globalAlpha = .96;
     particles.forEach((batch, n) => {
       ctx.fillStyle = ink[n];
       for (let i = 0; i < batch.length; i += 6) {
-        const t = Math.max(0, Math.min(1, (elapsed - batch[i+5]) / .98));
+        const t = Math.max(0, Math.min(1, (elapsed - batch[i + 5]) / 1.12));
         const drift = 1 - t * t * (3 - 2 * t);
-        const size = batch[i+2] * (1 - drift * .74);
-        ctx.fillRect(batch[i] + batch[i+3] * drift, batch[i+1] + batch[i+4] * drift, size, size);
+        const u = batch[i+3], v = batch[i+4];
+        // Rotate two opposing streams through depth as they converge on the glyph.
+        const z = (u * cosine - v * sine) * drift;
+        let x = batch[i] + z * radius * .26;
+        let y = batch[i+1] * (1 - drift) + drift * canvas.height * (.5 + .25 * (u * sine + v * cosine));
+        let size = batch[i+2] * (1 - drift * .52 + z * .21);
+        if (pulse) {
+          const dx = x - cursorX, dy = y - cursorY;
+          const proximity = Math.max(0, 1 - (dx * dx + dy * dy) / (radius * radius));
+          const force = pulse * proximity * proximity;
+          x += (dx * .73 + dy * .42) * force;
+          y += (dy * .73 - dx * .42) * force;
+          size *= 1 + force * .68;
+        }
+        ctx.fillRect(x - size * .5, y - size * .5, size, size);
       }
     });
     canvas.removeAttribute('data-effect-pending');
     canvas.dataset.footerFrames = String(++frames);
-    if (elapsed < 1.5) schedule();
+    if (elapsed < 2 || pulse) schedule();
   }
   function schedule(): void {
     if (!disposed && visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
@@ -91,11 +125,11 @@ export function mountFooterWordmark(canvas: HTMLCanvasElement): () => void {
     if (resized) {
       canvas.width = width; canvas.height = height;
     }
-    cell = study ? (width < 640 ? 3 : 4) : Math.max(2 * dpr, width / 495);
+    cell = study ? (width < 640 ? 3 : 4) : Math.max(2.5 * dpr, width / 285);
     const newCols = Math.ceil(width / cell), newRows = Math.ceil(height / cell);
     if (newCols !== cols || newRows !== rows || (!study && resized)) {
       cols = newCols; rows = newRows;
-      mask = glyphMask(cols, rows, study ? width : bounds.width);
+      mask = glyphMask(cols, rows, study ? width : bounds.width, study);
       if (study) heat = new Float32Array(cols * rows);
       else sampleLetters();
     }
@@ -129,6 +163,13 @@ export function mountFooterWordmark(canvas: HTMLCanvasElement): () => void {
   function pointer(event: PointerEvent): void {
     if (reduced.matches) return;
     const bounds = canvas.getBoundingClientRect();
+    if (!study) {
+      cursorX = (event.clientX - bounds.left) * canvas.width / bounds.width;
+      cursorY = (event.clientY - bounds.top) * canvas.height / bounds.height;
+      pulse = 1;
+      schedule();
+      return;
+    }
     const px = (event.clientX - bounds.left) / cell, py = (event.clientY - bounds.top) / cell;
     const radius = 18;
     for (let y = Math.max(0, Math.floor(py - radius)); y < Math.min(rows, Math.ceil(py + radius)); y++) {
@@ -142,10 +183,8 @@ export function mountFooterWordmark(canvas: HTMLCanvasElement): () => void {
   const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); });
   const resize = new ResizeObserver(wake);
   observer.observe(canvas); resize.observe(canvas);
-  if (study) {
-    canvas.addEventListener('pointermove', pointer);
-    canvas.addEventListener('pointerdown', pointer);
-  }
+  canvas.addEventListener('pointermove', pointer);
+  canvas.addEventListener('pointerdown', pointer);
   reduced.addEventListener('change', wake);
   document.addEventListener('visibilitychange', wake);
   void document.fonts.ready.then(() => { if (!disposed) { cols = 0; wake(); } });

@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"encoding/json"
+	"fmt"
 	"io"
 	"io/fs"
 	"log"
@@ -49,15 +50,23 @@ func main() {
 	if _, err = db.Exec(ctx, schema); err != nil {
 		log.Fatal("Could not initialize Pulse tables. Check DATABASE_URL and database permissions.")
 	}
-	root, err := os.OpenRoot("../site-next/dist")
-	if err != nil {
-		log.Fatal("Build site-next before starting the server")
+	var root *os.Root
+	if os.Getenv("ALPHA_API_ONLY") != "1" {
+		root, err = os.OpenRoot("../site-next/dist")
+		if err != nil {
+			log.Fatal("Build site-next before starting the server")
+		}
+		defer root.Close()
 	}
-	defer root.Close()
 	srv := http.Server{Addr: "127.0.0.1:" + port, Handler: &service{db, root},
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
-	log.Printf("Alpha listening on http://%s", srv.Addr)
-	log.Fatal(srv.ListenAndServe())
+	listener, err := net.Listen("tcp4", srv.Addr)
+	if err != nil {
+		log.Fatal(err)
+	}
+	// The dev launcher reads the actual OS-assigned port after the schema is ready.
+	fmt.Printf("Alpha listening on http://%s\n", listener.Addr())
+	log.Fatal(srv.Serve(listener))
 }
 
 func respond(w http.ResponseWriter, status int, value any) {
@@ -109,6 +118,10 @@ func (s *service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Frame-Options", "DENY")
 	path := r.URL.Path
 	if !strings.HasPrefix(path, "/api/") {
+		if s.public == nil {
+			http.NotFound(w, r)
+			return
+		}
 		s.static(w, r)
 		return
 	}
@@ -165,6 +178,8 @@ func (s *service) static(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(name, "assets/") {
 		switch filepath.Ext(name) {
+		case ".glb":
+			w.Header().Set("Content-Type", "model/gltf-binary")
 		case ".js", ".css", ".woff2", ".woff", ".svg", ".png", ".jpg", ".webp", ".avif":
 		default:
 			http.NotFound(w, r)
@@ -213,7 +228,7 @@ func (s *service) static(w http.ResponseWriter, r *http.Request) {
 	}
 	// Only a same-origin service can enable the account links. Standalone
 	// previews remain usable without attempting any account requests.
-	if filepath.Ext(name) == ".html" && name != "colophon/index.html" {
+	if filepath.Ext(name) == ".html" {
 		html, err := io.ReadAll(file)
 		if err != nil {
 			http.Error(w, "Page unavailable", 500)

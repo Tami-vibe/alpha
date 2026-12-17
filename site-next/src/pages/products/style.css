@@ -1,0 +1,61 @@
+#products, .product-fineprint { color: var(--alpha-black); background: var(--alpha-white); }
+.product-stage {
+  display: grid; grid-template-columns: 42% 58%; align-items:center;
+  background: var(--alpha-red); padding-inline: var(--alpha-gutter);
+  min-height: clamp(510px,calc(76svh - var(--header-height)),66vw);
+}
+.product-copy { padding: clamp(3rem,5vw,7rem) 0; position:relative; z-index:1; }
+.product-index, .product-readout-index, .product-datum p {
+  text-transform: uppercase; font:var(--alpha-mono); letter-spacing:.075em;
+}
+.product-index { display:flex; align-items:center; gap:1rem; }
+.product-index span { display:flex; align-items:center; gap:.7rem; }
+.product-index span::before { content:''; display:block; width:.55rem; height:.55rem; background: currentColor; }
+.product-index span::after { content:''; width:clamp(1rem,3vw,5rem); height:1px; background:currentColor; }
+#products h1 { margin:clamp(1.5rem,3.6vw,5rem) 0 clamp(1.25rem,2vw,3.25rem) -.043em; font-size:15vw; line-height:.89; letter-spacing:-.06em; font-weight:540; }
+.product-pitch { max-width:31ch; font-weight:480; font-size:clamp(1.15rem,1.64vw,2.5rem); line-height:1.33; letter-spacing:-.025em; text-wrap:balance; }
+.product-copy .alpha-action { gap:3rem; color:#fff; background:var(--alpha-black); min-height:54px; margin-top:clamp(1.75rem,3.2vw,4.5rem); }
+.product-copy .alpha-action span { font-size:1.3em; }
+.product-copy .alpha-action:is(:hover,:focus-visible) { color:var(--alpha-black); background:white; border-color:transparent; }
+.product-art { position:relative; height:100%; }
+.product-art canvas { position:absolute; inset:0; width:100%; height:100%; }
+.product-art button, .product-steps button {
+  display:grid; place-items:center; border:1px solid; width:48px; height:48px; color:inherit; cursor:pointer;
+}
+.product-art button[hidden], .product-readout[hidden] { display:none; }
+.product-art button { position:absolute; bottom:1.4rem; right:0; width:44px; height:44px; border-color:transparent; }
+.product-art button::before { content:''; width:12px; height:14px; border-inline:4px solid; }
+.product-art button[aria-label^="Play"]::before { width:0; border:8px solid transparent; border-left:12px solid; margin-left:12px; }
+.product-art button:is(:hover,:focus-visible),.product-steps button:is(:hover,:focus-visible) { background:var(--alpha-black); color:white; }
+.product-readout, .product-fineprint { display:flex; align-items:center; gap:3vw; padding-inline:var(--alpha-gutter); }
+.product-readout { min-height:clamp(172px,20svh,340px); padding-block:2rem; }
+.product-readout-index { min-width:13vw; display:grid; gap:.75rem; }
+.product-readout-index h2 { display:flex; align-items:center; gap:.55rem; }
+.product-readout-index h2::before { content:''; width:7px; height:7px; background:var(--alpha-red); }
+.product-readout-index span { color:#505259; }
+.product-datum { flex:1; display:grid; align-items:center; grid-template-columns:1.08fr 1fr; gap:3vw; }
+.product-datum > div { border-left:1px solid #c4c4ca; padding-inline-start:3vw; }
+.product-datum h3, .product-datum strong { display:block; font-weight:520; font-size:clamp(1.5rem,2.2vw,3.7rem); letter-spacing:-.045em; line-height:1.09; }
+.product-datum strong { font-size:clamp(2.2rem,3.5vw,5rem); line-height:.95; }
+.product-datum p, .product-datum a { display:block; margin-top:.7rem; color:#484852; }
+.product-datum a { font-size:.82rem; max-width:44ch; line-height:1.35; }
+.product-steps { display:flex; gap:5px; }
+.product-steps button { font-size:1.45rem; }
+.product-fineprint { justify-content:space-between; border-top:1px solid #ccc; font-size:.9rem; padding-block:1.6rem; }
+.product-fineprint a { font-weight:570; }
+.product-datum a:hover, .product-fineprint a:hover { text-decoration:underline; text-underline-offset:.3em; }
+@media(max-width: 840px) {
+  .product-stage { min-height:0; grid-template-columns:1fr; }
+  .product-copy { padding:2.5rem 0 0; }
+  #products h1 { font-size:clamp(6rem,28vw,10rem); }
+  .product-pitch { max-width:37ch; }
+  .product-art { height:clamp(245px,85vw,460px); }
+  .product-readout { display:grid; grid-template-columns:1fr auto; gap:1.4rem; }
+  .product-datum { grid-column:1/-1; grid-row:2; gap:1.3rem; }
+  .product-datum > div { padding:0; border:0; }
+  .product-fineprint { flex-direction:column; align-items:flex-start; gap:1.2rem; }
+}
+@media(max-width: 560px) {
+  .product-datum { grid-template-columns:1fr; }
+  .product-index { gap:.65rem; font-size:.65rem; }
+}

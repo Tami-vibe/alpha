@@ -1,4 +1,3 @@
-import { pixelIconMarkup } from '../icons/geometry';
 /** Native multipage navigation with the original keyboard dismissal behavior. */
 export function initializeSecondaryNavigation(): void {
   const button = document.querySelector<HTMLButtonElement>('[aria-controls="mobile-menu"]');
@@ -8,24 +7,20 @@ export function initializeSecondaryNavigation(): void {
   const behindMenu = button.closest('.alpha-header')
     ? [...document.querySelectorAll<HTMLElement>('body > main,body > footer')] : [];
   if (button.closest('.alpha-header')) initializeCorporateMenu(events.signal);
-  const closedIcon = button.innerHTML;
   const desktop = matchMedia('(min-width: 1024px)');
   function setOpen(open: boolean): void {
     menu!.hidden = !open;
     behindMenu.forEach(el => el.inert = open);
     button!.setAttribute('aria-expanded', String(open));
     button!.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    button!.innerHTML = open
-      ? pixelIconMarkup('runtime-close').replace('<svg', '<svg class="size-7" width="24" height="24"')
-      : closedIcon;
     if (open) menu!.querySelector<HTMLAnchorElement>('a')?.focus();
   }
   button.addEventListener('click', () => setOpen(menu.hidden), { signal: events.signal });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !menu.hidden) { setOpen(false); button.focus(); }
   }, { signal: events.signal });
-  menu.addEventListener('click', event => {
-    if ((event.target as Element).closest('a')) setOpen(false);
+  button.closest('header')!.addEventListener('click', event => {
+    if (!menu.hidden && (event.target as Element).closest('a')) setOpen(false);
   }, { signal: events.signal });
   const closeOnDesktop = (): void => {
     if (!desktop.matches || menu!.hidden) return;
@@ -70,17 +65,22 @@ function initializeCorporateMenu(signal: AbortSignal): void {
     link.addEventListener('focus', decode, {signal});
     signal.addEventListener('abort', reset);
   }
+  document.querySelector('.alpha-colophon a')?.addEventListener('click', event => {
+    event.preventDefault();
+    header.querySelector<HTMLAnchorElement>('.alpha-lockup')?.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});
+  }, {signal});
   if (!hasPulseService) return;
   const links = document.querySelectorAll<HTMLAnchorElement>('[data-session-link],[data-member-cta]');
   let revision = 0;
-  function render(member: boolean, available = true) {
+  function render(member: boolean) {
     for (const link of links) {
       const login = link.dataset.sessionLink === 'login';
       const route = member ? (login ? 'account' : 'dashboard') : (login ? 'login' : 'register');
       link.href = '/pulse/#' + route;
       link.textContent = member ? (login ? 'Account' : 'My Pulse')
-        : login ? 'Log in' : link.hasAttribute('data-member-cta') ? 'Create your free account' : 'Get started';
-      link.hidden = !available;
+        : login ? 'Log in' : link.hasAttribute('data-member-cta') ? 'Create your free account' : 'Register free';
+      link.hidden = false;
     }
   }
   async function refresh() {
@@ -90,7 +90,7 @@ function initializeCorporateMenu(signal: AbortSignal): void {
       if (!response.ok) throw new Error();
       const session = await response.json();
       if (current === revision) render(!!session.user);
-    } catch { if (current === revision) render(false, false); }
+    } catch { if (current === revision) render(false); }
   }
   window.addEventListener('alpha-session', event => {
     revision++;

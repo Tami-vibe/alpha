@@ -1,5 +1,5 @@
 import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { pulseApiMiddleware } from './src/pulse/data-platform/api/dev-middleware';
+import { pulseApiMiddleware } from './src/pulse/data-platform/api/dev-middleware.ts';
 import { resolve, relative } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 const pages = ['capabilities', 'technology', 'approach', 'pulse', 'company', 'contact', 'colophon', 'institutions', 'data-security', 'accessibility', 'privacy', 'cookies', 'products', 'investors', 'brand-identity', 'credits'];
@@ -44,37 +44,48 @@ function criticalChrome(): Plugin {
   return {
     name: 'critical-chrome',
     transformIndexHtml(html, ctx) {
-      // Keep the study as a visual reference. Company remains in the footer everywhere.
-      const study = /\/colophon(?:\/|$)/.test(ctx.path);
-      const outHeader = (header: string) => {
-        const logo = header.match(/<a\b[^>]*href="\/"[^>]*>([\s\S]*?)<\/a>/)?.[1];
-        const toggle = header.match(/<button\b[^>]*aria-controls="mobile-menu"[^>]*>([\s\S]*?)<\/button>/)?.[1];
-        if (!logo || !toggle) throw new Error('Missing header assets in ' + ctx.path);
-        const links = ['Products', 'Technology', 'Approach', 'Pulse'].map(label => {
-          const href = '/' + label.toLowerCase() + '/';
-          const current = ctx.path.startsWith(href) ? ' aria-current="page"' : '';
-          return `<a href="${href}" aria-label="${label}"${current}><span>${label}</span></a>`;
-        }).join('');
-        const login = '<a hidden data-session-link="login" href="/pulse/#login">Log in</a>';
+      // The frame is shared across *every* page, including the unchanged motion study.
+      const destinations = [
+        ['Alpha','company'], ['Products','products'], ['Technology','technology'],
+        ['Approach','approach'], ['Pulse','pulse']
+      ];
+      const links = destinations.map(([label, slug], index) => {
+        const href = '/' + slug + '/';
+        const current = ctx.path.startsWith(href) ? ' aria-current="page"' : '';
+        const wave = slug === 'pulse' ? '<svg class="alpha-wave" width="24" height="19" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h5l3-6 4 13 4-14 3 7h7" stroke="currentColor" stroke-width="2" fill="none"/></svg>' : '';
+        return `<a href="${href}" aria-label="${label}"${current} data-index="0${index+1}">${wave}<span>${label}</span></a>`;
+      }).join('');
+      const header = (previous: string) => {
+        const logo = previous.match(/<a\b[^>]*href="\/"[^>]*>([\s\S]*?)<\/a>/)?.[1];
+        if (!logo) throw new Error('Missing Alpha logo in ' + ctx.path);
         return `<header class="site-header alpha-header">
-          <a href="/" aria-label="Alpha Digital Company, home">${logo}</a>
+          <a href="/" class="alpha-lockup" aria-label="Alpha Digital Company, home">${logo}<span>Alpha</span><sup>Digital</sup></a>
           <nav aria-label="Main">${links}</nav>
-          <div class="alpha-actions">${login}<a hidden data-session-link="register" class="alpha-action" href="/pulse/#register">Get started</a></div>
-          <button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">${toggle}</button>
-          <nav id="mobile-menu" aria-label="Mobile" hidden>${links}${login}</nav>
+          <div class="alpha-actions">
+            <a data-session-link="login" href="/pulse/#login">Log in</a>
+            <a data-session-link="register" class="alpha-action" href="/pulse/#register">Register free</a>
+          </div>
+          <button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span aria-hidden="true"></span></button>
+          <nav id="mobile-menu" aria-label="Mobile" hidden>${links}</nav>
         </header>`;
       };
-      let out = study ? html : html
-        .replace(/<header\b[^>]*class="site-header\b[\s\S]*?<\/header>/, outHeader)
-        .replace(/<footer\b[\s\S]*?<\/footer>/, footer => footer
-          .replace('Every square above is computed live.', '')
-          .replace(/<nav\b[^>]*aria-label="Footer"[^>]*>[\s\S]*?<\/nav>/, nav => {
-            const items = [...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
-              .map(([, href, body]) => [href, body.replace(/<svg[\s\S]*?<\/svg>/g, '').trim()]);
-            items.splice(1, 0, ['/contact/', 'Contact'], ['/products/', 'Products'], ['/pulse/', 'Pulse'], ['/capabilities/', 'Capabilities']);
-            return '<nav aria-label="Footer" class="container-site">' + items.map(([href, label]) =>
-              `<a href="${href}">${label}</a>`).join('') + '</nav>';
-          }));
+      const groups: [string, string[][]][] = [
+        ['Explore', [['Products','products'],['Pulse','pulse'],['Capabilities','capabilities'],['Technology','technology']]],
+        ['Company', [['Alpha','company'],['Approach','approach'],['Institutions','institutions'],['Contact','contact']]],
+        ['Resources', [['Colophon','colophon'],['Brand identity','brand-identity'],['Accessibility','accessibility'],['Credits &amp; licenses','credits']]],
+        ['Trust', [['Data &amp; security','data-security'],['Privacy policy','privacy'],['Cookie policy','cookies']]]
+      ];
+      const footer = `<footer class="alpha-footer theme-dark">
+        <div class="alpha-signature"><canvas aria-hidden="true" data-effect-pending></canvas><span class="sr-only">Alpha</span></div>
+        <nav aria-label="Footer">${groups.map(([name, items]) =>
+          `<div><h2>${name}</h2>${items.map(([text,slug])=>`<a href="/${slug}/">${text}</a>`).join('')}</div>`).join('')}</nav>
+        <div class="alpha-colophon"><span>© 2026 Alpha Digital Company</span><a href="#alpha-top">Back to top ↑</a></div>
+      </footer>`;
+      let out = html
+        .replace(/<header\b[^>]*class="site-header\b[\s\S]*?<\/header>/, header)
+        .replace(/<footer\b[^>]*class="theme-dark[^"]*"[\s\S]*?<\/footer>/, footer)
+        .replace('<body>', '<body id="alpha-top">');
+      if (ctx.server && devAPI) out = out.replace('<head>', '<head><meta name="pulse-service" content="same-origin">');
       if (!out.includes('id="critical-icon-size"')) {
         out = out.replace('</head>', `${iconStyle}</head>`);
       }
@@ -180,9 +191,13 @@ function publicExamples() {
   });
 }
 
+// The developer launcher supplies a loopback port only after the real API responds.
+const devAPI = process.env.ALPHA_DEV_API;
+if (devAPI && !/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(devAPI)) throw Error('Expected a loopback Pulse service');
+
 export default defineConfig({
   define: { __PULSE_EXAMPLES__: JSON.stringify(publicExamples()) },
-  server: { fs: { allow: ['..'] } },
+  server: { fs: { allow: ['..'] }, proxy: devAPI ? { '^/api/': { target: devAPI, changeOrigin: false } } : undefined },
   appType: 'mpa', publicDir: false, plugins: [slimItalyData(), directoryRoutes(), criticalChrome(), pulseApiAssets(), basemapFiles()],
   build: { outDir: 'dist', sourcemap: false, rollupOptions: {
     input: { home: 'index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },

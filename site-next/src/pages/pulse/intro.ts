@@ -28,7 +28,21 @@ window.addEventListener('pageshow', event => { if (event.persisted) observer.obs
 if (import.meta.hot) import.meta.hot.dispose(stopGlobe);
 
 function openWorkspace() {
-  if (!hasPulseService || !/^#(register|login|dashboard|saved|preferences|account)$/.test(location.hash)) return;
+  if (!/^#(register|login|dashboard|saved|preferences|account)$/.test(location.hash)) return;
+  if (!hasPulseService) {
+    // A static preview cannot accept passwords or create accounts.
+    const message = document.createElement('dialog');
+    message.className = 'pulse-availability';
+    const local = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+    message.innerHTML = `<form method="dialog"><h2>Pulse accounts are offline</h2>
+      <p>The public indicators are available. You can sign in and save research once the account service is connected.</p>
+      ${local ? '<p>On your Mac, install Go and PostgreSQL 17, then restart <code>npm run dev</code> in <code>site-next</code>. Check Terminal for the Pulse startup message.</p>' : ''}
+      <button class="alpha-action">Explore public data</button></form>`;
+    message.addEventListener('close', () => { message.remove(); history.replaceState(null, '', '/pulse/'); }, {once:true});
+    document.body.append(message);
+    message.showModal();
+    return;
+  }
   window.removeEventListener('hashchange', openWorkspace);
   stopGlobe();
   document.getElementById('pulse-public')!.hidden = true;

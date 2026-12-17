@@ -16,7 +16,9 @@ export async function runPulseContract(p, base='http://127.0.0.1:8080') {
   const anonymous=async()=>{
     assert.equal((await request.get(base+'/api/market')).status(),401);
     assert.equal((await request.get(base+'/api/export')).status(),401);
-    assert.equal((await request.get(base+'/pulse/api/v1/hierarchy.json')).status(),404);
+    // Vite explicitly denies the archive. The Go site omits it entirely.
+    const archive=await request.get(base+'/pulse/api/v1/hierarchy.json');
+    assert.ok([403,404].includes(archive.status()),'Private archive must be inaccessible');
   };
   const credentials=async action=>{
     const el=form(action);
@@ -38,7 +40,7 @@ export async function runPulseContract(p, base='http://127.0.0.1:8080') {
     await submit('preferences');
     await rows.first().waitFor();
     assert.ok(await rows.first().locator('.pmember-match').isVisible());
-    assert.match(await rows.first().locator('a').getAttribute('href'),/^https:\/\//);
+    assert.match(await rows.first().locator('a').first().getAttribute('href'),/^https:\/\//);
     console.log('PASS signup, preferences, ranked observations',await p.locator('[data-count]').innerText(), 'watch',await p.locator('.pmember-watch').count());
     const query=p.locator('.pmember-filters input[name=query]');
     await query.fill('smoke-'+randomUUID());
