@@ -38,9 +38,62 @@ export function initializeSecondaryNavigation(): void {
 
 export const hasPulseService = !!document.querySelector('meta[name="pulse-service"][content="same-origin"]');
 
+declare global {
+  interface WindowEventMap {
+    /** A tap on a non-interactive surface, in viewport CSS pixels. */
+    'alpha:impulse': CustomEvent<{ x: number; y: number }>;
+  }
+}
+
+function initializeSurface(header: HTMLElement, reduced: MediaQueryList, signal: AbortSignal) {
+  const logo = header.querySelector<HTMLAnchorElement>('.alpha-lockup')!;
+  const sweep = () => { if (!reduced.matches) header.classList.add('alpha-return'); };
+  function clear(event: AnimationEvent) {
+    if (event.animationName === 'alpha-sweep') header.classList.remove('alpha-return');
+  }
+  header.addEventListener('animationend', clear, {signal});
+  header.addEventListener('animationcancel', clear, {signal});
+  // Continue the sweep on arrival without delaying navigation or capturing account screens.
+  if (location.pathname === '/' && document.referrer.startsWith(location.origin + '/')) sweep();
+  const modified = (e: MouseEvent) => e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey;
+  logo.addEventListener('click', event => {
+    if (modified(event)) return;
+    sweep();
+    if (logo.href !== location.href) return;
+    event.preventDefault();
+    window.scrollTo({top: 0, behavior: reduced.matches ? 'instant' : 'smooth'});
+  }, {signal});
+
+  let press: PointerEvent | undefined;
+  document.addEventListener('pointerdown', e => { press = e.isPrimary ? e : undefined; }, {signal, passive:true, capture:true});
+  document.addEventListener('pointercancel', () => { press = undefined; }, {signal, capture:true});
+  document.addEventListener('click', event => {
+    const start = press;
+    press = undefined;
+    const {clientX:x, clientY:y} = event;
+    if (!start || modified(event) || !event.detail || reduced.matches || !(event.target instanceof Element)
+      || Math.hypot(x-start.clientX, y-start.clientY) > 9 || window.getSelection()?.isCollapsed === false
+      || event.target.closest('a,button,label,input,textarea,select,form,dialog,summary,[contenteditable],[role="button"],#pulse-member')) return;
+    window.dispatchEvent(new CustomEvent('alpha:impulse', {detail:{x,y}}));
+    const wave = document.createElement('span');
+    wave.className = 'alpha-impulse';
+    wave.setAttribute('aria-hidden', 'true');
+    wave.style.left = x + 'px';
+    wave.style.top = y + 'px';
+    for (let i = 0; i < 9; i++) {
+      const spark = document.createElement('i');
+      spark.style.rotate = (i * 40 + x % 40) + 'deg';
+      wave.append(spark);
+    }
+    document.body.append(wave);
+    window.setTimeout(() => wave.remove(), 560);
+  }, {signal});
+}
+
 function initializeCorporateMenu(signal: AbortSignal): void {
   const header = document.querySelector<HTMLElement>('.alpha-header')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (document.documentElement.dataset.page !== 'colophon') initializeSurface(header, reduced, signal);
   for (const link of header.querySelectorAll<HTMLAnchorElement>('nav a[aria-label]')) {
     const span = link.querySelector('span')!;
     const label = link.getAttribute('aria-label')!;

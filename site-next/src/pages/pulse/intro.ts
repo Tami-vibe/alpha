@@ -9,23 +9,125 @@ initializeSecondaryNavigation();
 
 mountPreview(document.querySelector<HTMLElement>('[data-market-preview]')!);
 
+const field = document.querySelector<HTMLCanvasElement>('#pulse-universe')!;
 const globe = document.querySelector<HTMLCanvasElement>('#hero-globe')!;
-let dispose: (() => void) | undefined;
-const observer = new IntersectionObserver(async ([entry]) => {
-  if (!entry.isIntersecting) return;
-  observer.disconnect();
-  const { mountCinematicGlobe } = await import('../../effects/cinematic-globe');
-  if (globe.getClientRects().length) dispose = mountCinematicGlobe(globe);
-}, {rootMargin:'260px'});
-observer.observe(globe);
-function stopGlobe() {
-  observer.disconnect();
-  dispose?.();
-  dispose = undefined;
+const story = document.querySelector<HTMLElement>('.pulse-story')!;
+const opening = story.querySelector<HTMLElement>('.pulse-opening')!;
+const world = story.querySelector<HTMLElement>('.pulse-world')!;
+const stage = story.querySelector<HTMLElement>('.pulse-stage')!;
+const caption = story.querySelector<HTMLElement>('.pulse-caption')!;
+const counter = caption.querySelector('[data-phase]')!;
+const beat = caption.querySelector('[data-beat]')!;
+const label = opening.querySelector('.alpha-label')!;
+const summary = [...opening.querySelectorAll<HTMLElement>('.pulse-summary p')];
+const chapters = [
+  'Scroll to explore ↓', 'Shared needs create demand', 'Suppliers respond',
+  'A new idea emerges', 'Early adopters draw others in', 'A market takes shape'
+];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let controller: AbortController | undefined;
+let paused = false;
+
+// Native scrolling drives both layers. Measure text before enabling the pin so
+// short screens and zoomed text always fall back to ordinary document flow.
+async function mountStory(signal:AbortSignal) {
+  const [{mountCinematicGlobe}, {mountUniverse}] = await Promise.all([
+    import('../../effects/cinematic-globe'), import('./universe')
+  ]);
+  if (signal.aborted) return;
+  const art = mountUniverse(field);
+  globe.dataset.paused='true';
+  const dispose = mountCinematicGlobe(globe,{network:true});
+  const toggles = [...story.querySelectorAll<HTMLButtonElement>('.pulse-toggle')];
+  let frame = 0, chapter = -1, distance = 0, start = 0, pinned = false;
+  let lastArt:boolean|undefined, lastGlobe:boolean|undefined, lastProgress = -1;
+  function sync() {
+    frame = 0;
+    const progress = pinned ? Math.min(1,Math.max(0,(scrollY-start)/distance)) : 0;
+    const t = Math.min(1,progress/.77);
+    const transition = pinned ? Math.min(1,Math.max(0,(progress-.775)/.10)) : 1;
+    const active = transition >= .5;
+    if (opening.inert !== (pinned && active)) opening.inert = pinned && active;
+    if (world.inert !== (pinned && !active)) world.inert = pinned && !active;
+    story.style.setProperty('--handoff',String(transition*transition*(3-2*transition)));
+    const phase = Math.round(t*5);
+    if (chapter !== phase) {
+      chapter = phase;
+      counter.textContent = '0'+(phase+1)+' / 06';
+      beat.textContent = chapters[phase];
+      label.textContent = phase === 0 ? 'Free market intelligence' : 'Market example / Groceries';
+      summary.forEach((p,i) => p.setAttribute('aria-hidden',String(i !== phase)));
+      if (phase && !paused && !reduced.matches) {
+        summary[phase].animate([{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:190,easing:'ease-out'});
+      }
+    }
+    caption.style.setProperty('--flow',String(Math.max(.03,t)));
+    const showArt = !paused && !reduced.matches && (!pinned || transition<1);
+    const showGlobe = !paused && !reduced.matches && transition>0;
+    if(lastArt!==showArt) { art?.setPlaying(showArt); lastArt=showArt; }
+    if(lastGlobe!==showGlobe) {
+      globe.dispatchEvent(new CustomEvent('alpha:motion',{detail:showGlobe}));
+      lastGlobe=showGlobe;
+    }
+    if(!paused && t!==lastProgress) { art?.setProgress(t); lastProgress=t; }
+  }
+  function enqueue(){ if(pinned && !frame) frame=requestAnimationFrame(sync); }
+  function measure() {
+    const height = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height'));
+    const limit = innerHeight-height;
+    // Back can restore a position past both canvases before the first paint.
+    // Layout depends on renderer support, never on a visible frame.
+    pinned = !reduced.matches && !!art && limit>450;
+    story.toggleAttribute('data-scroll',pinned);
+    if (pinned && (field.clientHeight < 120 || [opening,world].some(el=>el.scrollHeight>Math.min(limit, stage.clientHeight)+1))) {
+      pinned=false;
+      story.removeAttribute('data-scroll');
+    }
+    start = story.getBoundingClientRect().top+scrollY-height;
+    distance = Math.max(1,story.offsetHeight-stage.offsetHeight);
+    caption.hidden = !pinned;
+    for(const button of toggles) button.hidden = reduced.matches || (!art && opening.contains(button));
+    if(frame)cancelAnimationFrame(frame);
+    sync();
+  }
+  for (const button of toggles) {
+    button.addEventListener('click',()=>{
+      paused=!paused;
+      toggles.forEach((control,i)=>{
+        control.dataset.paused=String(paused);
+        control.setAttribute('aria-label',(paused?'Play ':'Pause ')+(i?'globe':'particle')+' animation');
+      });
+      if(frame)cancelAnimationFrame(frame);
+      sync();
+    },{signal});
+  }
+  const resize = new ResizeObserver(measure);
+  resize.observe(story.querySelector('.pulse-pitch')!);
+  resize.observe(story.querySelector('.world-copy')!);
+  window.addEventListener('scroll',enqueue,{passive:true,signal});
+  window.addEventListener('resize',measure,{signal});
+  reduced.addEventListener('change',measure,{signal});
+  signal.addEventListener('abort',()=>{
+    cancelAnimationFrame(frame); resize.disconnect();
+    art?.dispose();dispose();
+  },{once:true});
+  measure();
 }
-window.addEventListener('pagehide', stopGlobe);
-window.addEventListener('pageshow', event => { if (event.persisted) observer.observe(globe); });
-if (import.meta.hot) import.meta.hot.dispose(stopGlobe);
+function stopStory(){ controller?.abort(); }
+function startStory(){
+  stopStory();
+  if(document.getElementById('pulse-public')!.hidden)return;
+  // Reserve scroll distance synchronously for anchor links and history restoration.
+  story.toggleAttribute('data-scroll', !reduced.matches && innerHeight > story.offsetTop + 450);
+  controller=new AbortController();
+  void mountStory(controller.signal).catch(()=>{
+    story.removeAttribute('data-scroll');
+    opening.inert = world.inert = false;
+    caption.hidden=true;
+  });
+}
+window.addEventListener('pagehide',event=>{ if(!event.persisted)stopStory(); });
+if(import.meta.hot)import.meta.hot.dispose(stopStory);
 
 function openWorkspace() {
   if (!/^#(register|login|dashboard|saved|preferences|account)$/.test(location.hash)) return;
@@ -44,7 +146,7 @@ function openWorkspace() {
     return;
   }
   window.removeEventListener('hashchange', openWorkspace);
-  stopGlobe();
+  stopStory();
   document.getElementById('pulse-public')!.hidden = true;
   const root = document.getElementById('pulse-member')!;
   root.hidden = false;
@@ -54,3 +156,4 @@ function openWorkspace() {
 }
 window.addEventListener('hashchange', openWorkspace);
 openWorkspace();
+startStory();

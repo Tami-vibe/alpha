@@ -310,8 +310,38 @@ html[data-page]:not([data-page="colophon"]) :is(main,footer) :is(a,button,input,
   .alpha-footer nav a { font-size:clamp(.85rem,4vw,1rem); min-height:38px; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  /* Animate the destination only. Do not snapshot private account views or
-     transform the scroll container of a pinned scene. */
+  .alpha-return::after {
+    content:""; position:absolute; inset:auto 0 -1px; height:2px; background:var(--alpha-red);
+    pointer-events:none; animation:alpha-sweep .52s cubic-bezier(.2,.7,.36,1) both;
+  }
+  .alpha-return .alpha-lockup { transform-origin:left; animation:alpha-beat .44s ease-out; }
+  @keyframes alpha-sweep {
+    from { clip-path:inset(0 100% 0 0); }
+    48% { clip-path:inset(0 0 0 0); }
+    to { clip-path:inset(0 0 0 100%); }
+  }
+  @keyframes alpha-beat {
+    24% { transform:scale(.94); color:var(--alpha-red); }
+    62% { transform:scale(1.04); }
+  }
+  .alpha-impulse {
+    position:fixed; z-index:60; width:0; height:0; pointer-events:none; user-select:none;
+    animation:alpha-fade .52s ease-out both;
+  }
+  .alpha-impulse::before, .alpha-impulse::after {
+    content:""; position:absolute; inset:-64px; border-radius:50%; border:2px solid var(--alpha-red);
+    animation:alpha-ring .48s cubic-bezier(.16,.66,.33,1) both;
+  }
+  .alpha-impulse::after { inset:-46px; border-color:#fff; animation-delay:44ms; }
+  .alpha-impulse i {
+    position:absolute; top:-1.5px; left:-1.5px; width:3px; height:3px; background:var(--alpha-red);
+    animation:alpha-ray .51s cubic-bezier(.12,.65,.25,1) both;
+  }
+  .alpha-impulse i:nth-child(3n) { background:var(--alpha-blue); animation-duration:.42s; }
+  .alpha-impulse i:nth-child(3n + 2) { background:white; animation-duration:.65s; }
+  @keyframes alpha-fade { 22% { opacity:1; } to { opacity:0; } }
+  @keyframes alpha-ring { from { transform:scale(.05); } to { transform:scale(1); } }
+  @keyframes alpha-ray { from { transform:translateX(5px) scaleX(2.5); } to { transform:translateX(78px); } }
   .alpha-header nav[aria-label="Main"] a[aria-current]::after { animation:alpha-track 290ms cubic-bezier(.2,.65,.3,1); }
   .alpha-header ~ main { animation:alpha-arrive 210ms ease-out; }
   @keyframes alpha-track { from { transform:scaleX(0); } }
@@ -331,5 +361,6 @@ html[data-page]:not([data-page="colophon"]) :is(main,footer) :is(a,button,input,
   @keyframes signal-scan { from{ stroke-dashoffset:60 } }
 }
 @media (prefers-reduced-motion:reduce) {
+  .alpha-impulse { display:none; }
   .alpha-header nav[aria-label="Main"] a::after, .alpha-header button span::before, .alpha-header button span::after { transition:none; }
 }

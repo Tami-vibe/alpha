@@ -10,7 +10,7 @@ export function measureHero() {
  const features={
   '/company/':'.identity-art',
   '/approach/':'#approach canvas',
-  '/products/':'.product-stage canvas',
+  '/products/':'.product-stage a[href="/pulse/"]',
   '/technology/':'.tech-layers [role="tab"][aria-selected="true"]',
   '/pulse/':'.market-sample .reading',
   '/credits/':'#portrait'
@@ -94,6 +94,43 @@ async function inspectStory(page,route) {
     check(await page.locator('.tech-evidence a[href^="https://"]').isVisible(),'missing data source');
   } else if(route==='company') {
     check(await page.locator('.identity-art img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),'portrait fallback');
+    const face = page.locator('#identity-face');
+    await page.waitForSelector('#identity-face[data-ready]');
+    const box = await face.boundingBox();
+    check(Math.abs(box.x + box.width/2 - page.viewportSize().width/2)<box.width*.03,'portrait off centre');
+    const pause = page.locator('[data-portrait-toggle]');
+    await pause.press('Enter');
+    check(await pause.getAttribute('data-paused')==='true','portrait pause');
+    await pause.press('Enter');
+    await page.waitForSelector('#identity-face[data-ready]');
+  } else if(route==='products') {
+    const sample = page.locator('.product-datum h3');
+    const initial = await sample.textContent();
+    await page.getByRole('button',{name:'Next indicator'}).click();
+    check(initial && (await sample.textContent())!==initial,'indicator navigation');
+    check(await page.locator('.product-datum a[href^="https://"]').isVisible(),'missing source');
+  } else if(route==='pulse') {
+    await page.waitForSelector('.pulse-story[data-scroll]');
+    const span = await page.locator('.pulse-story').evaluate(el=>el.offsetHeight-el.firstElementChild.offsetHeight);
+    for(const step of [0,1,2,3,4,5,6,5,2,0]){
+      await page.evaluate(y=>scrollTo(0,y),span*(step === 6 ? .95 : step*.77/5));
+      if(step===6){
+        await page.waitForFunction(()=>!document.querySelector('.pulse-world').inert);
+        const globe=await page.locator('.market-globe').boundingBox();
+        const legend=await page.locator('.hero-legend').boundingBox();
+        check(globe.y>=72 && legend.y+legend.height<=page.viewportSize().height,'globe clipped');
+        await page.locator('.pulse-world .pulse-toggle').click();
+        check(await page.locator('.pulse-world .pulse-toggle').getAttribute('data-paused')==='true','pause');
+        await page.locator('.pulse-world .pulse-toggle').click();
+      } else {
+        await page.waitForFunction(n=>parseInt(document.querySelector('[data-phase]').textContent)===n,step+1);
+        check(await page.locator('.pulse-summary p:visible').count()===1,'overlapping captions');
+      }
+    }
+    await page.locator('.pulse-opening a[href="#indicators"]').click();
+    check(await page.locator('[data-market-options] button').count()===4,'public coverage');
+    await page.locator('[data-market-options] button').last().click();
+    check(await page.locator('.preview-credit a[href^="https://"]').isVisible(),'missing source');
   } else if(route==='contact') {
     check(await page.locator('#contact-mail').getAttribute('href')==='mailto:'+await page.locator('#contact-address').textContent(),'recipient mismatch');
   }

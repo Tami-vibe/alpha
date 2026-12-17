@@ -1,18 +1,18 @@
-// Coordinates match the 1254 px original texture. The crown, face, jaw and
+// Coordinates match the 1346 × 1168 portrait. The crown, face, jaw and
 // collar have separate depth profiles. Keep motion within the frontal view.
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial,
-  Group, DoubleSide, SRGBColorSpace, Texture, Vector3 } from 'three';
+  Group, DoubleSide, SRGBColorSpace, Texture, Vector3, Quaternion, CircleGeometry,
+  AdditiveBlending } from 'three';
 
-const side = 1254;
-const half = side / 2;
+const width = 1346, height = 1168;
 const profile = [
   // height down the image, center, half width, front depth
-  [0,627,4,8],[12,627,60,50],[45,625,155,126],[106,624,234,194],
-  [211,624,303,257],[302,624,323,279],[411,624,331,268],
-  [484,625,332,258],[570,627,302,274],[652,627,255,270],
-  [753,627,222,257],[810,627,192,245],[883,627,190,217],
-  [921,627,186,166],[985,627,218,126],[1080,627,321,116],
-  [1140,627,513,128],[1200,627,661,156],[1254,627,711,191],
+  [0,690,5,6],[16,690,30,20],[45,690,143,120],[110,690,218,180],
+  [212,686,265,241],[302,686,288,266],[410,689,298,253],
+  [498,690,290,251],[586,691,233,265],[670,694,192,251],
+  [744,695,171,242],[793,696,165,197],[834,697,163,142],
+  [909,695,199,131],[974,690,251,128],[1030,685,421,142],
+  [1095,679,602,164],[1168,676,653,187],
 ];
 function point(x:number, y:number) {
   const end = profile.findIndex(row=>row[0]>=y);
@@ -24,10 +24,10 @@ function point(x:number, y:number) {
   const bump = (cx:number, cy:number, w:number, h:number)=>
     Math.exp(-(((Math.abs(dx)-cx)/w)**2+((y-cy)/h)**2));
   const z = at(3)*Math.sqrt(1-radius*radius*.96)
-    + 49*bump(8,585,42,126) + 44*bump(7,641,51,39)  // bridge and tip
-    + 25*bump(150,566,77,67) - 12*bump(124,470,65,47)
-    + 25*bump(10,753,97,64) + 31*bump(7,864,87,53);
-  return new Vector3(x-half,half-y,z);
+    + 40*bump(6,513,37,115) + 44*bump(6,562,46,36)  // bridge and tip
+    + 23*bump(134,513,73,59) - 15*bump(105,430,60,43)
+    + 26*bump(7,657,89,59) + 32*bump(8,756,76,46);
+  return new Vector3(x-width/2,height/2-y,z);
 }
 
 export function createPortrait(image: HTMLImageElement) {
@@ -46,7 +46,7 @@ export function createPortrait(image: HTMLImageElement) {
       const [p,x,y,lid]=sample(i/cols,j/rows);
       positions.push(p.x,p.y,p.z);
       if(lid)closed.push(lid.x,lid.y,lid.z);
-      uv.push(x/side,1-y/side);
+      uv.push(x/width,1-y/height);
       if(i<cols && j<rows) {
         const a=j*(cols+1)+i,b=a+cols+1;
         indices.push(a,b,a+1,a+1,b,b+1);
@@ -63,23 +63,51 @@ export function createPortrait(image: HTMLImageElement) {
   }
 
   const bust = surface(70,90,(u,v)=>{
-    const x=u*side,y=v*side;
+    const x=u*width,y=v*height;
     return [point(x,y),x,y];
   });
   // The collar stays aligned with the chest as the skull turns.
   const torsoGeometry=bust.geometry.getAttribute('position');
   const base=torsoGeometry.array.slice();
+  const glint=new MeshBasicMaterial({color:0xa7dcff,vertexColors:true,transparent:true,depthWrite:false,blending:AdditiveBlending});
+  const lens=new CircleGeometry(1,14);
+  const falloff=new Float32BufferAttribute(new Float32Array(lens.getAttribute('position').count*4),4);
+  falloff.setXYZW(0,1,1,1,1);
+  lens.setAttribute('color',falloff);
+  // The illuminated ceramic ear caps ride on independent short sliding joints.
+  const ears=[1,-1].map(sign=>{
+    const cx=sign>0?411:968,cy=sign>0?444:441;
+    const cap=surface(44,7,(u,v)=>{
+      const angle=u*2*Math.PI, dy=53*v*Math.sin(angle);
+      const x=cx+15*v*Math.cos(angle)+sign*.14*dy, y=cy+dy;
+      const p=point(x,y);
+      p.z+=6;
+      return [p,x,y];
+    });
+    const light=new Mesh(lens,glint);
+    head.add(light);
+    return (travel:number)=>{
+      cap.position.set(-sign*travel*3,0,travel*5);
+      light.visible=travel>0;
+      if(!light.visible)return;
+      const angle=travel*2.5-1.25, dy=53*Math.sin(angle);
+      light.position.copy(point(cx-15*sign*Math.cos(angle)+sign*.14*dy,cy+dy)).add(cap.position);
+      light.position.z+=10;
+      light.scale.set(9,22,1);
+      light.rotation.z=sign*.14;
+    };
+  });
   const eyes=[1,-1].map(sign=>{
-    const cx=sign>0?507:756, cy=475;
-    const globeRadius=80;
+    const cx=sign>0?590:798, cy=sign>0?431:429;
+    const globeRadius=72;
     const anchor=point(cx,cy);
     anchor.z+=3-globeRadius;
     // Trace the palpebral opening from outer corner to tear duct.
     function margin(u:number) {
-      const x=cx+sign*(u*110-54);
+      const x=cx+sign*(u*97-46);
       const arch=Math.pow(Math.sin(Math.PI*u),.86);
-      const baseline=482+u*15+(sign===1?1:0);
-      return {x,top:baseline-28.7*arch,bottom:baseline+9.5*arch,arch};
+      const baseline=cy+4+u*14;
+      return {x,top:baseline-22*arch,bottom:baseline+6.5*arch,arch};
     }
     function cornea(x:number,y:number,offset:number) {
       const p=point(x,y);
@@ -94,50 +122,60 @@ export function createPortrait(image: HTMLImageElement) {
     });
     const lid=surface(40,16,(u,v)=>{
       const {x,top,bottom,arch}=margin(u);
-      const y=top-(1-v)*23*arch+1;
-      const shut=y+(bottom-top)*v*arch**.25;
+      const y=top-(1-v)*32*arch+1;
+      // Skin stretches above the lash line while the lashes travel together.
+      const shut=y+(bottom-top)*Math.min(1,v*1.33);
       return [cornea(x,y,2),x,y,cornea(x,shut,2)];
     });
     // Rotate the eye's sampling direction around the globe center. Its aperture
     // remains registered to the lids, even at the limits of the gaze.
     const uv=eye.geometry.getAttribute('uv');
     const rest=uv.array.slice();
-    const gaze=new Vector3();
-    return (blink:number,yaw:number,pitch:number)=>{
+    const sparkle=new Mesh(lens,glint);
+    head.add(sparkle);
+    const weights=Float32Array.from({length:uv.count},(_,i)=>{
+      const x=rest[2*i]*width-cx,y=(1-rest[2*i+1])*height-cy;
+      const edge=Math.min(1,Math.max(0,(44-Math.abs(x))/17))*Math.min(1,Math.max(0,(21-Math.abs(y))/9));
+      return edge*Math.sqrt(Math.max(0,globeRadius**2-x*x-y*y));
+    });
+    return (blink:number,yaw:number,pitch:number,energy:number)=>{
       lid.morphTargetInfluences![0]=blink;
+      const dx=Math.sin(yaw),dy=Math.sin(pitch);
+      sparkle.visible=energy>0&&blink<.17;
+      if(sparkle.visible){
+        sparkle.position.copy(cornea(cx+5+dx*globeRadius,cy-4+dy*globeRadius,2));
+        sparkle.scale.set(3+energy*9,3+energy*3,1);
+      }
       for(let i=0;i<uv.count;i++){
-        const x=rest[2*i]*side-cx,y=(1-rest[2*i+1])*side-cy;
-        const weight=Math.min(1,Math.max(0,(50-Math.abs(x))/19)) * Math.min(1,Math.max(0,(25-Math.abs(y))/11));
-        gaze.set(x,y,Math.sqrt(globeRadius**2-x*x-y*y));
-        gaze.applyAxisAngle(up,-yaw*weight).applyAxisAngle(right,pitch*weight);
-        uv.setXY(i,(cx+gaze.x)/side,1-(cy+gaze.y)/side);
+        uv.setXY(i,rest[2*i]-weights[i]*dx/width,rest[2*i+1]+weights[i]*dy/height);
       }
       uv.needsUpdate=true;
     };
   });
-  const up=new Vector3(0,1,0),right=new Vector3(1,0,0);
-  const joint=new Vector3();
+  const joint=new Vector3(), inverse=new Quaternion();
   return {
     head,
-    pose(yaw:number,pitch:number,breath:number,blink:number,eyeX:number,eyeY:number){
+    pose(yaw:number,pitch:number,breath:number,blink:number,eyeX:number,eyeY:number,energy:number){
       head.rotation.set(pitch,yaw,0);
       head.position.y=breath;
       // Inverse joint transform below the jaw keeps the shoulders planted.
-      const inverse=head.quaternion.clone().invert();
+      inverse.copy(head.quaternion).invert();
       for(let i=0;i<torsoGeometry.count;i++){
         const k=i*3;
-        if(base[k+1]>-189)continue;
-        const t=Math.min(1,(-base[k+1]-189)/290);
+        if(base[k+1]>-203)continue;
+        const t=Math.min(1,(-base[k+1]-203)/241);
         joint.fromArray(base,k).applyQuaternion(inverse);
         const w=t*t*(3-2*t);
         torsoGeometry.setXYZ(i,base[k]+w*(joint.x-base[k]),base[k+1]+w*(joint.y-base[k+1]),base[k+2]+w*(joint.z-base[k+2]));
       }
       torsoGeometry.needsUpdate=true;
-      for(const move of eyes) move(blink,eyeX,eyeY);
+      glint.opacity=.9*energy;
+      for(const move of ears) move(energy);
+      for(const move of eyes) move(blink,eyeX,eyeY,energy);
     },
     dispose(){
       for(const mesh of meshes)mesh.geometry.dispose();
-      material.dispose(); texture.dispose();
+      glint.dispose();lens.dispose();material.dispose();texture.dispose();
     }
   };
 }
