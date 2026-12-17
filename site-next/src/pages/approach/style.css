@@ -1,8 +1,22 @@
 #approach { background:#f5f6fa; color:#08090b; }
 .approach-stage {
-  display:grid; padding:clamp(2.25rem,5svh,5rem) var(--alpha-gutter);
+  display:grid; padding:clamp(.6rem,1.9svh,2rem) var(--alpha-gutter) clamp(2.25rem,5svh,5rem);
   gap:3rem 1vw; grid-template-columns:45% minmax(0,1fr); align-items:center;
 }
+/* The industry selector stays with the example as the reader changes step. */
+.approach-cases:not([hidden]) {
+  grid-column:1/-1; display:flex; gap:clamp(1.25rem,3.2vw,4rem); align-items:center;
+  border-bottom:1px solid #c7cad4;
+}
+.approach-cases button {
+  position:relative; min-height:44px; padding-block:.65rem; cursor:pointer; font-weight:510;
+  font-size:clamp(.89rem,1.25vw,1.35rem); color:#454854; letter-spacing:-.02em;
+}
+.approach-cases button[aria-pressed=true],.approach-cases button:hover { color:#08090b; }
+.approach-cases button[aria-pressed=true]::after {
+  position:absolute; content:""; inset:auto 0 -1px; height:3px; background:var(--alpha-red);
+}
+.approach-towers[hidden] { display:none; }
 .approach-copy { grid-column:1; z-index:1; }
 .approach-copy :is(h1,h2) {
   font-size:clamp(3rem,min(6.45vw,12.1svh),11rem); letter-spacing:-.068em;
@@ -17,7 +31,7 @@
 .approach-links .alpha-action { gap:2rem; }
 .approach-links [data-source] { text-decoration:underline; text-underline-offset:4px; font-size:.9rem; }
 .approach-field {
-  min-width:0; position:relative; grid-area:1/2; align-self:stretch; min-height:22rem;
+  min-width:0; position:relative; grid-area:2/2; align-self:stretch; min-height:22rem;
   background-image: radial-gradient(#16255a25 .9px,transparent .95px);
   background-size:26px 26px; background-position:center;
 }
@@ -38,7 +52,7 @@
 .approach-towers small { font:var(--alpha-mono); letter-spacing:.08em; }
 .approach-towers b { display:block; font-size:clamp(1.5rem,min(3.25vw,6.5svh),6rem); letter-spacing:-.05em; font-weight:540; }
 .approach-steps:not([hidden]) {
-  grid-area:2 / 1 / 3 / -1; position:relative; display:grid; grid-template-columns:repeat(5,1fr);
+  grid-area:3 / 1 / 4 / -1; position:relative; display:grid; grid-template-columns:repeat(5,1fr);
   border-top:1px solid #b3b8c7;
 }
 .approach-steps button {
@@ -54,12 +68,12 @@
 #approach[data-step] { height:calc(440svh - var(--header-height)); }
 #approach[data-step] .approach-stage {
   position:sticky; top:var(--header-height); height:calc(100svh - var(--header-height));
-  grid-template-rows:minmax(0,1fr) auto; row-gap:clamp(1.8rem,5svh,5rem);
+  grid-template-rows:auto minmax(0,1fr) auto; row-gap:2svh;
   padding-bottom:clamp(1rem,2.3svh,2rem);
 }
-#approach[data-step] .approach-copy { grid-row:1; }
+#approach[data-step] .approach-copy, .approach-steps + .approach-copy { grid-row:2; }
 #approach[data-step] .approach-values { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(100%); }
-#approach:not([data-step]) .approach-copy:not(:first-child) {
+#approach:not([data-step]) .approach-field ~ .approach-copy {
   grid-column:1/-1; padding-top:2rem; border-top:1px solid #b3b8c7;
 }
 @media (max-width:850px), (max-aspect-ratio:1/1) {
@@ -67,16 +81,19 @@
   .approach-copy :is(h1,h2) { font-size:clamp(2.5rem,min(10.6vw,7.8svh),5rem); max-width:14ch; margin:1rem 0; }
   .approach-copy [data-delta] { font-size:17vw; }
   .approach-copy p:not(.alpha-label) { font-size:clamp(.95rem,min(4.2vw,2.2svh),1.24rem); max-width:46ch; }
-  .approach-field { grid-area:2/1; min-height:0; height:clamp(14rem,66vw,28rem); }
+  .approach-cases:not([hidden]) { justify-content:space-between; gap:.3rem; }
+  .approach-field { grid-area:3/1; min-height:0; height:clamp(14rem,66vw,28rem); }
   #approach[data-step] .approach-field { height:auto; }
   #approach[data-step] .approach-stage {
-    padding-block:clamp(1.25rem,3.5svh,2rem) .85rem;
-    row-gap:1.75svh; grid-template-rows:minmax(auto,43fr) minmax(0,57fr) auto;
+    padding-block:.4rem .85rem;
+    row-gap:1.4svh; grid-template-rows:auto minmax(auto,43fr) minmax(0,57fr) auto;
   }
   .approach-links { gap:1rem; margin-top:.9rem; }
   .approach-links .alpha-action { gap:.5rem; padding:.6rem .9rem; }
   .approach-links [data-source] { font-size:.8rem; }
-  .approach-steps:not([hidden]) { grid-row:3; }
+  #approach[data-step] .approach-copy :is(h1,h2):not([data-delta]) {font-size:clamp(2rem,min(9.9vw,6.1svh),4rem);margin:.7rem 0;}
+  #approach[data-step] .approach-copy p:not(.alpha-label) { font-size:clamp(.94rem,2svh,1.2rem); }
+  .approach-steps:not([hidden]) { grid-row:4; }
   .approach-steps button { display:block; font-size:clamp(.68rem,3vw,1rem); padding:.65rem 0 .1rem; }
   .approach-steps button span { display:block; font-size:.65rem; }
   .approach-field figcaption { font-size:.61rem; }

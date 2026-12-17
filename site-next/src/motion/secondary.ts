@@ -4,14 +4,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 type Render = (ctx:CanvasRenderingContext2D,w:number,h:number,step:number,time:number) => void;
 
 /** Preserve native scrolling. The explainer and its diagram share one playhead. */
-export function initializeApproachMotion(root:HTMLElement, render:Render):void {
+export function initializeApproachMotion(root:HTMLElement, render:Render) {
   const stage = root.querySelector<HTMLElement>('.approach-stage')!;
   const canvas = stage.querySelector('canvas')!;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   gsap.registerPlugin(ScrollTrigger);
   const copies = [...stage.querySelectorAll<HTMLElement>('.approach-copy')];
-  const rail = stage.querySelector<HTMLElement>('nav')!;
+  const rail = stage.querySelector<HTMLElement>('.approach-steps')!;
   const buttons = [...rail.querySelectorAll('button')];
   const towers = stage.querySelector<HTMLElement>('.approach-towers')!;
   const fill = stage.querySelector<HTMLElement>('[data-fill]')!;
@@ -88,4 +88,5 @@ export function initializeApproachMotion(root:HTMLElement, render:Render):void {
     window.removeEventListener('pagehide',dispose);
     window.removeEventListener('pageshow',mount);
   });
+  return draw;
 }

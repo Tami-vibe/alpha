@@ -87,6 +87,16 @@ async function inspectStory(page,route) {
         await page.locator('#approach[data-step="'+step+'"]').waitFor();
       }
     }
+    for (const [market,question] of [['automotive',/cars/],['beauty',/evening/],['groceries',/stock/]]) {
+      const option=page.locator('[data-case="'+market+'"]');
+      await option.press('Enter');
+      check(await option.getAttribute('aria-pressed')==='true',market+' selection');
+      check(question.test(await page.locator('#approach-title').textContent()),market+' heading');
+      const measured=market==='groceries';
+      check(await page.locator('#approach [data-source][href]').count()===(measured?1:0),market+' attribution');
+      check(await page.locator('.approach-towers').evaluate(el=>el.hidden)===!measured,market+' estimates');
+      check(await page.locator('#approach [data-delta]').count()===(measured?1:0),market+' comparison');
+    }
   } else if(route==='technology') {
     const tabs=page.locator('.tech-layers [role=tab]');
     await tabs.first().focus();
