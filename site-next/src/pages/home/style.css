@@ -23,28 +23,22 @@ html[data-page="home"] { background: #000; }
   text-wrap: balance;
 }
 #journey .pm-stage { overflow: visible; min-height: 0; }
-#journey .pm-video { inset: -72px 0 0; }
+#journey .pm-video { inset: -72px 0 0; scroll-margin-top: 72px; }
 #journey .pm-video-frame {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  padding: 0 18%;
-  text-align: center;
-  background: #101116;
-  border: 0;
+  display:flex; align-items:center; justify-content:center;
+  width:100%; height:100%; padding:0; aspect-ratio:auto; background:#000; border:0;
 }
-#journey .pm-video h2 {
-  font-size: clamp(22px,4vw,60px);
-  line-height: 1.05;
-  letter-spacing: -.045em;
-  margin: 0 0 12px;
-}
-#journey .pm-video small { margin-bottom: 16px; }
+#journey .pm-video video { display:block; width:100%; height:100%; object-fit:contain; }
+#journey.pm-screen .pm-sound { visibility:hidden; }
+#journey .pm-video video:focus-visible { outline:2px solid white; outline-offset:-3px; }
 #journey .pm-cta { box-shadow: none; background-image: none; }
 #journey:not(.particle-morph) { padding: 8svh 7%; }
 #journey:not(.particle-morph) :is(article,.pm-finale) { margin: 0 auto 9svh; max-width: 48rem; }
 #journey:not(.particle-morph) small { display: block; margin-bottom: 1rem; color: #b3b3bf; }
-#journey:not(.particle-morph) .pm-video-frame { padding: 4rem 1rem; }
+#journey:not(.particle-morph) .pm-video-frame { aspect-ratio:16/9; height:auto; }
+@media (max-aspect-ratio: 4/5) {
+  #journey:not(.particle-morph) .pm-video-frame { aspect-ratio:9/16; max-height:calc(100svh - 72px); }
+}
 #journey:not(.particle-morph) .pm-cta-group { margin-bottom: 3rem; }
 #journey:not(.particle-morph) .pm-cta { display: inline-block; margin-top: 1rem; text-decoration: underline; }
 #journey:not(.particle-morph) .pm-cta-dark { display: none; }
@@ -70,7 +64,7 @@ html[data-page="home"] { background: #000; }
 }
 
 #journey .signal-stop { color: var(--alpha-red); }
-#journey .pm-copy small, #journey .pm-finale > small, #journey .pm-video small, #journey .pm-phase {
+#journey .pm-copy small, #journey .pm-finale > small, #journey .pm-phase {
   font: var(--alpha-mono);
   color: #c6c8d0;
   letter-spacing: .11em;
@@ -96,10 +90,6 @@ html[data-page="home"] { background: #000; }
 #journey .pm-cta { border-radius: 2px; font-size: 16px; }
 #journey .pm-cta-primary:hover { background: white; }
 #journey .pm-cta-explore:hover { outline: 1px solid #fafafa; outline-offset: 4px; }
-#journey .pm-video-frame { background-color: #0c0d10; }
-#journey .pm-video-frame small { color: var(--alpha-red); }
-#journey .pm-video-frame p { max-width:38ch; margin:0 auto; color:#d5d6de; font-size:clamp(1rem,1.6vw,2rem); line-height:1.35; }
-#journey .pm-video-frame h2 { font-weight: 450; }
 #journey:not(.particle-morph) .pm-copy { width: auto; }
 #journey:not(.particle-morph) .pm-copy p { max-width: 48ch; }
 #journey:not(.particle-morph) a.pm-cta { color: white; text-underline-offset: 6px; }
@@ -115,35 +105,6 @@ html[data-page="home"] { background: #000; }
   #journey .pm-copy h1 { font-size: 35px; }
   #journey .pm-copy p { font-size: 14px; line-height: 1.38; }
   #journey .pm-copy strong { font-size: 1.1em; margin-bottom:.4em; }
-}
-
-.billing-note {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(2rem,6vw,7rem);
-  align-items: center;
-  padding: clamp(4rem,9vw,9rem) var(--alpha-gutter);
-}
-.billing-note { color: var(--alpha-black); background: var(--alpha-white); padding-block:clamp(3rem,6vw,7rem); }
-.billing-note .alpha-label { margin-bottom:1.25rem; }
-.billing-note h2 {
-  font-size: clamp(2.35rem,5.4vw,6.2rem);
-  font-weight: 500;
-  line-height: .99;
-  letter-spacing: -.06em;
-}
-.billing-note h2 { max-width:12ch; text-wrap:balance; }
-.billing-note h2 span { color: var(--alpha-red); }
-.billing-note div:last-child p {
-  font-size: clamp(1.05rem,1.46vw,1.35rem);
-  line-height: 1.5;
-  max-width: 41ch;
-  margin-bottom: 1.6rem; text-wrap:pretty;
-}
-.alpha-text-link { display:inline-flex; gap:2rem; align-items:center; border-bottom:1px solid; padding-block: .7rem; font-weight:550; }
-.alpha-text-link:hover { color: var(--alpha-blue); }
-@media (max-width: 800px) {
-  .billing-note { grid-template-columns: minmax(0,1fr); padding-inline: 6%; }
 }
 
 /* Let the expanding frame reach the top edge. Keyboard focus restores navigation. */

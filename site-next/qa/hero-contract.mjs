@@ -3,14 +3,13 @@
  * can persist browser-native bytes. The connected-browser adapter uses the same
  * evaluate function and assertions. Run against a Vite dev or preview server.
  */
-export const routes = ['capabilities','technology','approach','alpha','billing','pulse','institutions','data-security','accessibility','investors','contact','privacy','cookies','colophon','brand-identity','credits'];
+export const routes = ['capabilities','technology','approach','alpha','pulse','institutions','data-security','accessibility','investors','contact','privacy','cookies','colophon','brand-identity','credits'];
 export const viewports = [{width:1440,height:900},{width:768,height:1024},{width:390,height:844}];
 export function measureHero() {
  const h=document.querySelector('main h1');
  const features={
   '/alpha/':'.identity-art',
   '/approach/':'#approach canvas',
-  '/billing/':'#billing #contact-mail',
   '/technology/':'.tech-layers [role="tab"][aria-selected="true"]',
   '/pulse/':'.market-sample .reading',
   '/credits/':'#portrait'
@@ -26,7 +25,7 @@ export function measureHero() {
  accounts:location.pathname==='/pulse/'
    ? ['login','register'].every(key=>visible(header.querySelector('a[href="/pulse/#'+key+'"]')))
    : !header.querySelector('[data-session-link]') && visible(header.querySelector('a[href="/pulse/"]')),
- directory:!document.querySelector('a[href="/products/"]') && !!document.querySelector('footer a[href="/billing/"]'),
+ directory:!document.querySelector('a[href="/products/"]') && !document.querySelector('a[href="/billing/"]') && !!document.querySelector('footer a[href="/contact/"]'),
  shell:[header,document.querySelector('body>footer.alpha-footer')].every(el=>Math.abs(el?.getBoundingClientRect().width-innerWidth)<2),
  header:header.getBoundingClientRect().height,position:getComputedStyle(header).position,
  gap:e.getBoundingClientRect().top-header.getBoundingClientRect().bottom,
@@ -43,7 +42,7 @@ export function assertHero(m) {
  if(m.fonts!=='loaded')fail.push('fonts not loaded');
  if(!near(m.header,72)||m.position!=='fixed')fail.push('header geometry');
  if(!m.shell||!m.accounts)fail.push('shared navigation and account access');
- if(!m.directory)fail.push('billing or retired Products links');
+ if(!m.directory)fail.push('unexpected directory links');
  if(!m.ready)fail.push('missing heading or feature');
  if(m.feature) {
   if(m.gap<0||m.gap>=m.v[1]-m.header)fail.push('heading outside viewport');
@@ -117,10 +116,6 @@ async function inspectStory(page,route) {
     check(await pause.getAttribute('data-paused')==='true','portrait pause');
     await pause.press('Enter');
     await page.waitForSelector('#identity-face[data-ready]');
-  } else if(route==='billing') {
-    check((await page.locator('#contact-mail').getAttribute('href')).startsWith('mailto:'),'billing recipient');
-    check(await page.locator('#contact-copy').isVisible(),'copy billing address');
-    check(!(await page.locator('main input').count()),'no customer data collection');
   } else if(route==='pulse') {
     await page.waitForSelector('.pulse-story[data-scroll]');
     const span = await page.locator('.pulse-story').evaluate(el=>el.offsetHeight-el.firstElementChild.offsetHeight);
@@ -144,6 +139,8 @@ async function inspectStory(page,route) {
     await page.locator('[data-market-options] button').last().click();
     check(await page.locator('.preview-credit a[href^="https://"]').isVisible(),'missing source');
   } else if(route==='contact') {
+    check(await page.locator('#contact-copy').isVisible(),'copy contact address');
+    check(!(await page.locator('main input').count()),'no customer data collection');
     check(await page.locator('#contact-mail').getAttribute('href')==='mailto:'+await page.locator('#contact-address').textContent(),'recipient mismatch');
   }
 }
@@ -160,7 +157,8 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   check(!await root.locator('.pm-replay,.pm-settings').count(), 'Study controls on homepage');
   check(!await page.locator('header a[href="/contact/"]').count(), 'Contact in header');
   check(!await page.locator('header [data-session-link]').count(), 'Corporate account prompt');
-  check(await page.locator('main a[href="/billing/"]').isVisible(), 'Invoice help missing');
+  check(!await page.locator('a[href="/billing/"],.billing-note').count(), 'Retired billing prompt');
+  check(!await page.locator('meta[name="description" i][content*="invoice" i]').count(), 'Retired search description');
   check(await page.locator('footer a[href="/contact/"]').count() === 1, 'Missing footer Contact');
   const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll(items => items.map(a=>a.pathname));
   check(links.join(',')==='/alpha/,/technology/,/approach/', 'Primary navigation');
@@ -177,7 +175,7 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   if (page.viewportSize().width < 1024) {
     await page.locator('[aria-controls="mobile-menu"]').click();
     check(await page.locator('#mobile-menu').isVisible(),'Mobile navigation');
-    check(await page.locator('#mobile-menu a[href="/billing/"]').isVisible(),'Mobile billing help');
+    check(await page.locator('#mobile-menu a[href="/approach/"]').isVisible(),'Mobile Approach link');
     await page.keyboard.press('Escape');
     const trigger = page.locator('[aria-controls="mobile-menu"]');
     check(await trigger.evaluate(el => document.activeElement===el && el.getAttribute("aria-expanded")==="false"), "Restore menu focus");
@@ -203,6 +201,12 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   await seek(.985,5);
   check(await clip()>20,'Expected a framed film');
   await seek(1.135,5);
+  const film = root.locator('#film video');
+  check(await film.evaluate(v=>v.muted && v.playsInline && v.controls), 'Film controls and mute');
+  await page.waitForFunction(()=>document.querySelector('#film video').readyState>=2);
+  check(await film.evaluate(v=>Math.abs(v.duration-24)<.15), 'Unexpected film duration');
+  check(await film.evaluate(v=>(v.videoWidth<v.videoHeight)===matchMedia('(max-aspect-ratio: 4/5)').matches),'Wrong film cut');
+  check(!await sound.isVisible(),'Extra sound button obstructs film controls');
   await page.waitForFunction(() => document.querySelector('header.alpha-header').getBoundingClientRect().bottom < 1);
   const box = await root.locator('.pm-video-frame').boundingBox();
   check(await clip()<.1 && Math.abs(box.y)<2 && Math.abs(box.height-page.viewportSize().height)<2 &&
@@ -210,6 +214,7 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   await seek(.985,5);
   check(await clip()>20,'Film did not reverse');
   await seek(1.89,6);
+  check(await film.evaluate(v=>v.paused), 'Film continued outside slide 05');
   for (const [name,path] of [['Discover Alpha','/alpha/'],['Explore Pulse','/pulse/']]) {
     const link = root.getByRole('link',{name});
     check(await link.isVisible() && await link.getAttribute('href')===path,name);
@@ -219,6 +224,7 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   for (const [time,step] of [[1.45,5],[.69,4],[.49,3],[.29,2],[.08,1]]) await seek(time, step);
   await page.emulateMedia({reducedMotion:'reduce'});
   await root.locator('.pm-stage').waitFor({state:'detached'});
+  check(await film.evaluate(v=>v.paused && v.controls && !v.autoplay), 'Reduced motion film');
   check(await root.locator('.pm-copy:visible').count()===4 && await root.locator('a:visible').count()===2 &&
     !await root.locator('canvas').count(),'Static reading order');
 }

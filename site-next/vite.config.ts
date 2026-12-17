@@ -2,7 +2,7 @@ import { createReadStream, existsSync, readFileSync, realpathSync, statSync } fr
 import { pulseApiMiddleware } from './src/pulse/data-platform/api/dev-middleware.ts';
 import { resolve, relative } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
-const pages = ['capabilities', 'technology', 'approach', 'pulse', 'alpha', 'contact', 'colophon', 'institutions', 'data-security', 'accessibility', 'privacy', 'cookies', 'billing', 'investors', 'brand-identity', 'credits'];
+const pages = ['capabilities', 'technology', 'approach', 'pulse', 'alpha', 'contact', 'colophon', 'institutions', 'data-security', 'accessibility', 'privacy', 'cookies', 'investors', 'brand-identity', 'credits'];
 /** Canonical directory URLs work in Vite dev/preview and static multipage hosts. */
 function directoryRoutes(): Plugin {
   const middleware = (request: { url?: string }, response: { writeHead: (status: number, headers: Record<string, string>) => void; end: () => void }, next: () => void) => {
@@ -13,6 +13,9 @@ function directoryRoutes(): Plugin {
     }
     if (['products', 'products/', 'products/index.html'].includes(route)) {
       response.writeHead(308, { Location: `/pulse/${url.search}` }); response.end(); return;
+    }
+    if (['billing', 'billing/', 'billing/index.html'].includes(route)) {
+      response.writeHead(308, { Location: '/contact/' }); response.end(); return;
     }
     if (route === 'engineering' || route === 'engineering/') {
       response.writeHead(302, { Location: `/technology/${url.search}` }); response.end(); return;
@@ -60,11 +63,10 @@ function criticalChrome(): Plugin {
         const current = ctx.path.startsWith(href) ? ' aria-current="page"' : '';
         return `<a href="${href}" aria-label="${label}"${current} data-index="0${index+1}">${slug==='pulse'?wave:''}<span>${label}</span></a>`;
       }).join('');
-      const billing = `<a class="alpha-billing" href="/billing/"${ctx.path.startsWith('/billing/')?' aria-current="page"':''}>Billing help</a>`;
       const actions = pulse
         ? `<a data-session-link="login" href="/pulse/#login">Log in</a>
            <a data-session-link="register" class="alpha-action" href="/pulse/#register">Register free</a>`
-        : `${billing}<a class="alpha-action" href="/pulse/">${wave}Pulse</a>`;
+        : `<a class="alpha-action" href="/pulse/">${wave}Pulse</a>`;
       const header = (previous: string) => {
         const logo = previous.match(/<a\b[^>]*href="\/"[^>]*>([\s\S]*?)<\/a>/)?.[1];
         if (!logo) throw new Error('Missing Alpha logo in ' + ctx.path);
@@ -73,12 +75,12 @@ function criticalChrome(): Plugin {
           <nav aria-label="Main">${links}</nav>
           <div class="alpha-actions">${actions}</div>
           <button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span aria-hidden="true"></span></button>
-          <nav id="mobile-menu" aria-label="Mobile" hidden>${links}<a href="/billing/" data-index="0${destinations.length+1}">Billing help</a></nav>
+          <nav id="mobile-menu" aria-label="Mobile" hidden>${links}</nav>
         </header>`;
       };
       const groups: [string, string[][]][] = [
         ['Explore', [['Alpha','alpha'],['Technology','technology'],['Approach','approach']]],
-        ['Company', [['Billing help','billing'],['Institutions','institutions'],['Contact','contact']]],
+        ['Company', [['Institutions','institutions'],['Contact','contact']]],
         ['Resources', [['Colophon','colophon'],['Brand identity','brand-identity'],['Accessibility','accessibility'],['Credits &amp; licenses','credits']]],
         ['Trust', [['Data &amp; security','data-security'],['Privacy policy','privacy'],['Cookie policy','cookies']]]
       ];
@@ -217,6 +219,6 @@ export default defineConfig({
   server: { fs: { allow: ['..'] }, proxy: devAPI ? { '^/api/': { target: devAPI, changeOrigin: false } } : undefined },
   appType: 'mpa', publicDir: false, plugins: [slimItalyData(), directoryRoutes(), criticalChrome(), pulseApiAssets(), basemapFiles()],
   build: { outDir: 'dist', sourcemap: false, rollupOptions: {
-    input: { home: 'index.html', legacyCompany: 'company/index.html', legacyProducts: 'products/index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },
+    input: { home: 'index.html', legacyCompany: 'company/index.html', legacyProducts: 'products/index.html', legacyBilling: 'billing/index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },
   } },
 });

@@ -174,6 +174,9 @@ func (s *service) static(w http.ResponseWriter, r *http.Request) {
 	name := strings.TrimPrefix(r.URL.Path, "/")
 	var target string
 	switch name {
+	case "billing", "billing/", "billing/index.html":
+		http.Redirect(w, r, "/contact/", http.StatusPermanentRedirect)
+		return
 	case "company", "company/", "company/index.html":
 		target = "/alpha/"
 	case "products", "products/", "products/index.html":
@@ -192,6 +195,8 @@ func (s *service) static(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(name, "assets/") {
 		switch filepath.Ext(name) {
+		case ".mp4":
+			w.Header().Set("Content-Type", "video/mp4")
 		case ".ttf":
 			w.Header().Set("Content-Type", "font/ttf")
 		case ".js", ".css", ".woff2", ".woff", ".svg", ".png", ".jpg", ".webp", ".avif":

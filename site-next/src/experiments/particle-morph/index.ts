@@ -14,7 +14,7 @@ export interface ParticleMorphConfig {
   /** Narrative pace: 0.5–2. Larger values shorten the scroll distance. */
   speed?: number;
   colors?: readonly [string,string,string];
-  /** No bundled demonstration film exists. Omit to show the labeled preview placeholder. */
+  /** Optional video override for the motion study. */
   videoSrc?: string;
 }
 export interface ParticleMorphDependencies extends MotionDependencies {
@@ -132,7 +132,16 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   let density=Math.max(2000,Math.min(12000,config.density??6000));
   let speed=Math.max(.5,Math.min(2,config.speed??1));
   let colors=[...(config.colors??['#ef3b36','#3157ff','#ffffff'])];
-  let video:HTMLVideoElement|undefined;
+  let video = videoFrame.querySelector('video') ?? undefined;
+  let filmInView = false;
+  function openFilm() {
+    if (location.hash !== '#film' || !trigger || destroyed) return;
+    const top = trigger.start + (trigger.end - trigger.start) * (1.13 / 1.9);
+    window.scrollTo({top,behavior:'instant'});
+  }
+  function pauseInBackground() {
+    if (document.hidden) video?.pause();
+  }
   let compact:boolean|undefined;
   if(config.videoSrc){video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=config.videoSrc;video.setAttribute('aria-label','Alpha Digital demonstration video');videoFrame.replaceChildren(video);}
   densityInput.value=String(density);speedInput.value=String(speed);colorInputs.forEach((input,i)=>input.value=colors[i]);
@@ -246,6 +255,9 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     if (config.homepage) {
       timeline.fromTo(videoFrame, {clipPath:'inset(30% 17%)'},
         {clipPath:'inset(0% 0%)',duration:.14,ease:'power2.inOut'}, .98);
+      // Keep the entire film and native controls inside the expanding aperture.
+      if (video) timeline.fromTo(video, {width:'66%',height:'40%'},
+        {width:'100%',height:'100%',duration:.14,ease:'power2.inOut'}, .98);
       timeline.to(phaseLabel.parentElement!, {autoAlpha:0,duration:.08}, 1.04)
         .to(phaseLabel.parentElement!, {autoAlpha:1,duration:.08}, 1.22);
     }
@@ -267,6 +279,15 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     const videoActive=state.progress>=.9&&state.warp<.14;
     videoPanel.inert=!videoActive;videoPanel.style.pointerEvents=videoActive?'auto':'none';
     finalePanel.inert=state.overall<1.57/1.9;
+    if (video && config.homepage) {
+      const inView = videoActive && state.overall >= .975/1.9;
+      // Play once on entry. Never override a deliberate pause while scrolling.
+      if (inView && !filmInView && !document.hidden && video.paused) {
+        video.muted = true;
+        void video.play().catch(() => { /* Native controls remain available. */ });
+      }
+      filmInView = inView;
+    }
     if(!videoActive&&!video?.paused)video?.pause();
   }
   function resize(){
@@ -311,6 +332,8 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   const replayButton=section.querySelector<HTMLButtonElement>('.pm-replay')!;
   if (config.homepage) {
     stage.querySelector('.pm-bar')?.remove();
+    window.addEventListener('hashchange',openFilm);
+    document.addEventListener('visibilitychange',pauseInBackground);
   } else {
     replayButton.addEventListener('click',replay);
     settings.addEventListener('change',settingsChange);
@@ -322,14 +345,20 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     const T=deps.three;renderer=new T.Renderer({alpha:false,antialias:false,powerPreference:'low-power'});renderer.setClearColor(0x000000,1);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.domElement.className='pm-canvas';renderer.domElement.setAttribute('aria-hidden','true');stage.prepend(renderer.domElement);
     scene=new T.Scene();camera=new T.Camera(44,1,.1,600);
     material=new T.Material({defines:config.homepage ? {ALPHA_FLIGHT:1} : {},transparent:true,depthWrite:false,vertexShader,fragmentShader,uniforms:{progress:{value:0},warp:{value:0},pixelRatio:{value:Math.min(devicePixelRatio,1.5)},mobile:{value:0},pointer:{value:new Float32Array(2)},pointerAmount:{value:0}}});
-    void rebuildGeometry().then(()=>{if(destroyed)return;configureNarrative();resizeObserver.observe(stage);intersection.observe(stage);resize();deps.ScrollTrigger.refresh();}).catch(showError);
+    void rebuildGeometry().then(()=>{if(destroyed)return;configureNarrative();resizeObserver.observe(stage);intersection.observe(stage);resize();deps.ScrollTrigger.refresh();
+      if (config.homepage) requestAnimationFrame(openFilm);
+    }).catch(showError);
   }catch(error){showError(error);}
   return dispose;
   function dispose(){
     if (destroyed) return;
     destroyed=true;revision++;cancelAnimationFrame(frame);trigger?.kill();timeline?.kill();resizeObserver.disconnect();intersection.disconnect();video?.pause();
     replayButton.removeEventListener('click',replay);settings.removeEventListener('change',settingsChange);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',leave);reduced.removeEventListener('change',preference);
-    if (config.homepage) section.classList.remove('pm-screen');
+    if (config.homepage) {
+      window.removeEventListener('hashchange',openFilm);
+      document.removeEventListener('visibilitychange',pauseInBackground);
+      section.classList.remove('pm-screen');
+    }
     sound?.dispose();trails?.geometry.dispose();trailMaterial?.dispose();
     geometry?.dispose();material?.dispose();renderer?.dispose();section.replaceChildren();
     if (original !== undefined) {
