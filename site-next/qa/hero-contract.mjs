@@ -9,7 +9,7 @@ export function measureHero() {
  const h=document.querySelector('main h1');
  const features={
   '/alpha/':'.identity-art',
-  '/approach/':'#approach canvas',
+  '/approach/':'#examples summary',
   '/technology/':'.tech-layers [role="tab"][aria-selected="true"]',
   '/pulse/':'.market-sample .reading',
   '/credits/':'#portrait'
@@ -83,22 +83,19 @@ async function inspectStory(page,route) {
       nodes.map(n=>Number(n.textContent.replace(/[^\d.]/g,''))));
     const change=await page.locator('[data-delta]').textContent();
     check(numbers.length===2 && Number.parseFloat(change)===Number(((numbers[1]/numbers[0]-1)*100).toFixed(2)), 'change differs from displayed estimates');
-    if(await page.locator('.approach-steps').isVisible()){
-      for(const step of [2,3,4,5,4,3,2,1]){
-        await page.locator('.approach-steps button').nth(step-1).click();
-        await page.locator('#approach[data-step="'+step+'"]').waitFor();
-      }
+    const cases=page.locator('#examples details');
+    const offers=['New patients','Reserve it','postcode'];
+    check(await cases.count()===offers.length, 'customer questions');
+    for (const [i,offer] of offers.entries()) {
+      const example=cases.nth(i), toggle=example.locator('summary');
+      await toggle.press('Enter');
+      check(await example.locator('.case-answer').isVisible(), 'opening an example');
+      check((await example.locator('.case-offer').innerText()).includes(offer), 'offer for this customer');
+      check(await example.locator('.case-result').isVisible(), 'outcome to check');
+      await toggle.press('Space');
+      check(!await example.locator('.case-answer').isVisible(), 'closing an example');
     }
-    for (const [market,question] of [['automotive',/cars/],['beauty',/evening/],['groceries',/stock/]]) {
-      const option=page.locator('[data-case="'+market+'"]');
-      await option.press('Enter');
-      check(await option.getAttribute('aria-pressed')==='true',market+' selection');
-      check(question.test(await page.locator('#approach-title').textContent()),market+' heading');
-      const measured=market==='groceries';
-      check(await page.locator('#approach [data-source][href]').count()===(measured?1:0),market+' attribution');
-      check(await page.locator('.approach-towers').evaluate(el=>el.hidden)===!measured,market+' estimates');
-      check(await page.locator('#approach [data-delta]').count()===(measured?1:0),market+' comparison');
-    }
+    check(await page.locator('#market-example a[href*="food"][href$="#indicators"]').isVisible(), 'Pulse comparison link');
   } else if(route==='technology') {
     const tabs=page.locator('.tech-layers [role=tab]');
     await tabs.first().focus();
