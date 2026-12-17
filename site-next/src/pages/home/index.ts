@@ -7,6 +7,11 @@ initializeSecondaryNavigation();
 
 // The HTML remains readable while the WebGL chunk loads or if it fails.
 const journey = document.querySelector<HTMLElement>('#journey')!;
+const film = journey.querySelector<HTMLVideoElement>('#film video');
+const portrait = film?.querySelector<HTMLSourceElement>('source[media]')?.media;
+if (film && portrait && matchMedia(portrait).matches) {
+  film.poster = new URL('./markets-portrait.webp', import.meta.url).href;
+}
 const motion = matchMedia('(prefers-reduced-motion: reduce), (max-height: 349px), (max-width: 559px) and (max-height: 539px)');
 let disposeJourney: (() => void) | undefined;
 let revision = 0;
