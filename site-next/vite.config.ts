@@ -48,7 +48,8 @@ function criticalChrome(): Plugin {
       if (!out.includes('id="critical-icon-size"')) {
         out = out.replace('</head>', `${iconStyle}</head>`);
       }
-      if (!out.includes('/src/styles/base.css')) {
+      // Production already links fingerprinted CSS bundles. Raw source paths exist only in dev.
+      if (ctx.server && !out.includes('/src/styles/base.css')) {
         const pulse = /pulse/i.test(ctx.filename ?? ctx.path ?? '')
           ? '<link rel="stylesheet" href="/src/pages/pulse/style.css">'
           : '';

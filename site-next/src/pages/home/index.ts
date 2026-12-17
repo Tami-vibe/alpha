@@ -5,7 +5,50 @@ import { initializeSecondaryNavigation } from '../../shared/secondary-navigation
 initializePage('home');
 initializeSecondaryNavigation();
 
-// Hero: Canvas 2D supply-and-demand globe, then the copy and globe entrance.
+// The HTML remains readable while the WebGL chunk loads or if it fails.
+const journey = document.querySelector<HTMLElement>('#journey')!;
+const motion = matchMedia('(prefers-reduced-motion: reduce), (max-height: 349px), (max-width: 559px) and (max-height: 539px)');
+let disposeJourney: (() => void) | undefined;
+let revision = 0;
+function stopJourney() {
+  revision++;
+  journey.classList.remove('loading-story');
+  disposeJourney?.();
+  disposeJourney = undefined;
+}
+function startJourney() {
+  stopJourney();
+  if (motion.matches) return;
+  journey.classList.add('loading-story');
+  const current = revision;
+  void Promise.all([import('../../experiments/particle-morph'), import('./narrative'),
+    import('three'), import('gsap'), import('gsap/ScrollTrigger')])
+    .then(([module, { story }, T, { gsap }, { ScrollTrigger }]) => {
+      if (current !== revision) return;
+      gsap.registerPlugin(ScrollTrigger);
+      disposeJourney = module.mountParticleMorph(journey, { gsap, ScrollTrigger, three: {
+        Renderer: T.WebGLRenderer, Scene: T.Scene, Camera: T.PerspectiveCamera,
+        Geometry: T.BufferGeometry, Attribute: T.BufferAttribute,
+        Material: T.ShaderMaterial, Points: T.Points,
+      } }, { story, density: navigator.hardwareConcurrency <= 4 ? 6800 : 12000 });
+    }).catch(error => console.warn('Using static homepage story', error))
+    .finally(() => { if (current === revision) journey.classList.remove('loading-story'); });
+}
+function restoreJourney(event: PageTransitionEvent) {
+  if (event.persisted) startJourney();
+}
+motion.addEventListener('change', startJourney);
+window.addEventListener('pagehide', stopJourney);
+window.addEventListener('pageshow', restoreJourney);
+if (import.meta.hot) import.meta.hot.dispose(() => {
+  motion.removeEventListener('change', startJourney);
+  window.removeEventListener('pagehide', stopJourney);
+  window.removeEventListener('pageshow', restoreJourney);
+  stopJourney();
+});
+startJourney();
+
+// Defer the market globe until it is nearly visible.
 import { mountCinematicGlobe, type GlobeController } from '../../effects/cinematic-globe';
 import { mountHeroEntrance } from '../../motion/hero-entrance';
 import { mountHeroDataLabels, mountHeroStatReveal } from '../../effects/hero-data-labels';
@@ -34,6 +77,7 @@ function loadGlobe(): void {
 }
 
 function disposeHero(): void {
+  market.disconnect();
   disposeGlobe?.();
   disposeGlobe = undefined;
   disposeDataLabels?.();
@@ -43,14 +87,19 @@ function disposeHero(): void {
   heroEntrance?.dispose();
   heroEntrance = undefined;
 }
+const market = new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting) loadGlobe();
+}, { rootMargin: '240px' });
+function observeMarket() { if (hero) market.observe(hero); }
 window.addEventListener('pagehide', disposeHero);
-window.addEventListener('pageshow', loadGlobe);
+window.addEventListener('pageshow', observeMarket);
 if (import.meta.hot) import.meta.hot.dispose(() => {
   window.removeEventListener('pagehide', disposeHero);
-  window.removeEventListener('pageshow', loadGlobe);
+  window.removeEventListener('pageshow', observeMarket);
+  market.disconnect();
   disposeHero();
 });
-loadGlobe();
+observeMarket();
 
 // Shared section motion; the existing hero retains its own lifecycle.
 import { mountSectionMotion } from '../../motion/home';

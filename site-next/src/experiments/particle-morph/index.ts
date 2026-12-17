@@ -3,7 +3,14 @@ import type { MotionDependencies } from '../../motion/types';
 import { randomSource, sampleShape, sampleNarrativeTargets, type MorphShape } from './samplers';
 import { style } from './style';
 
+/** Optional story uses the host's semantic articles instead of the study's film and outro. */
+export interface ParticleStory {
+  vertexShader: string;
+  targets(count: number): Promise<Record<string, Float32Array>>;
+  sequence(timeline: gsap.core.Timeline, articles: HTMLElement[]): void;
+}
 export interface ParticleMorphConfig {
+  story?: ParticleStory;
   shape?: MorphShape;
   /** Desktop count; mobile uses 60%, with a 12,000 particle ceiling. */
   density?: number;
@@ -58,7 +65,7 @@ const copy=[
   ['03 / Problems','Too many parts.<br>Too little clarity.','Scattered data. Repetitive work. Customer journeys that stop where one system ends and another begins.'],
   ['04 / Solutions','Make the<br>connections count.','Applications, cloud, data, and design, engineered together so information moves and people can move forward.']
 ];
-const markup=`<div class="pm-stage">
+const markup=(panels?:string)=>`<div class="pm-stage">
   <header class="pm-bar"><div><h2 id="particle-morph-title">Particle Morph — Scroll Narrative</h2><p>An Alpha Digital motion study</p></div><div class="pm-tools">
     <button type="button" class="pm-replay">Replay ↗</button>
     <details class="pm-settings"><summary>Settings</summary><div>
@@ -67,7 +74,7 @@ const markup=`<div class="pm-stage">
       <label>Scroll speed<input name="pm-speed" type="range" min="0.5" max="2" step="0.25" value="1"></label>
       <label>Particle colors<span class="pm-colors"><input type="color" name="pm-red" aria-label="First particle color" value="#ef3b36"><input type="color" name="pm-blue" aria-label="Second particle color" value="#3157ff"><input type="color" name="pm-white" aria-label="Third particle color" value="#ffffff"></span></label>
     </div></details></div></header>
-  ${copy.map(([phase,title,description])=>`<article class="pm-copy"><small>${phase}</small><h3>${title}</h3><p>${description}</p></article>`).join('')}
+  ${panels ?? `${copy.map(([phase,title,description])=>`<article class="pm-copy"><small>${phase}</small><h3>${title}</h3><p>${description}</p></article>`).join('')}
   <article class="pm-video"><small>05 / Video reveal</small><h3>See the whole picture.</h3><div class="pm-video-frame"><p>Demonstration video</p><span>PREVIEW PLACEHOLDER<br>No demonstration film has been supplied for this study.</span></div></article>
   <section class="pm-finale" aria-label="Continue with Alpha Digital">
     <small>06 / The next chapter</small>
@@ -75,12 +82,14 @@ const markup=`<div class="pm-stage">
       <div class="pm-cta-group"><h3>Have something in mind?</h3><p>Let's discuss what you're building.</p><a class="pm-cta pm-cta-primary" href="/contact">Start a Project <span aria-hidden="true">↗</span></a></div>
       <div class="pm-cta-group"><h3>Explore what's possible.</h3><p>Software, data, digital experiences, and demand.</p><a class="pm-cta pm-cta-explore" href="/capabilities"><span class="pm-cta-fill" aria-hidden="true"></span><span class="pm-cta-light">Explore Capabilities</span><span class="pm-cta-dark" aria-hidden="true">Explore Capabilities</span></a></div>
     </div>
-  </section>
+  </section>`}
   <footer class="pm-foot"><span class="pm-phase">01 / 06</span><span class="pm-track" aria-hidden="true"><i></i></span><span>Scroll to explore ↓</span></footer>
 </div>`;
 
 export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDependencies,config:ParticleMorphConfig={}){
-  section.classList.add('particle-morph');section.innerHTML=markup;
+  const { story } = config;
+  const original = story ? section.innerHTML : undefined;
+  section.classList.add('particle-morph');section.innerHTML=markup(original);
   const sheet=document.createElement('style');sheet.textContent=style;section.prepend(sheet);
   const stage=section.querySelector<HTMLElement>('.pm-stage')!,articles=[...section.querySelectorAll<HTMLElement>('.pm-copy')];
   const videoPanel=section.querySelector<HTMLElement>('.pm-video')!,videoFrame=section.querySelector<HTMLElement>('.pm-video-frame')!;
@@ -91,6 +100,13 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   const colorInputs=[...section.querySelectorAll<HTMLInputElement>('.pm-colors input')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const state={progress:0,overall:0,warp:0,fill:0,cameraDistance:8,cameraX:0,rotation:0};
+  const cue = section.querySelector<HTMLElement>('.pm-foot span:last-child')!;
+  if (story) {
+    settings.remove();
+    stage.querySelector('.pm-bar > div:first-child')?.remove();
+  }
+  let intro: gsap.core.Timeline | undefined;
+  let previousProgress = 0;
   let ambientDistance=0;
   const pointer={x:0,y:0,amount:0,target:0};
   let destroyed=false,visible=false,frame=0,last=0,timeline:gsap.core.Timeline|undefined,trigger:ReturnType<MotionDependencies['ScrollTrigger']['create']>|undefined;
@@ -101,7 +117,7 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   let colors=[...(config.colors??['#ef3b36','#3157ff','#ffffff'])];
   let video:HTMLVideoElement|undefined;
   let compact:boolean|undefined;
-  if(config.videoSrc){video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=config.videoSrc;video.setAttribute('aria-label','Alpha Digital demonstration video');videoFrame.replaceChildren(video);}
+  if(!story && config.videoSrc){video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=config.videoSrc;video.setAttribute('aria-label','Alpha Digital demonstration video');videoFrame.replaceChildren(video);}
   densityInput.value=String(density);speedInput.value=String(speed);colorInputs.forEach((input,i)=>input.value=colors[i]);
   const colorize=(array:Float32Array)=>{
     for(let i=0;i<array.length/3;i++){
@@ -120,31 +136,46 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     material.uniforms.pointer.value[0]=pointer.x;material.uniforms.pointer.value[1]=pointer.y;
     material.uniforms.progress.value=reduced.matches?0:state.progress;
     material.uniforms.warp.value=reduced.matches?0:state.warp;
-    camera.position.z=reduced.matches?11:state.cameraDistance*(stage.clientWidth<=800?1.55:1)-warpTravel(state.warp)-ambientDistance*smoothRange(.52,.72,state.warp);
+    if (story) {
+      const uniforms = material.uniforms;
+      uniforms.velocity.value = Math.max(-1, Math.min(1, (state.progress - previousProgress) / Math.max(.001, dt) * 2));
+      previousProgress = state.progress;
+    }
+    camera.position.z=story ? 8 : reduced.matches?11:state.cameraDistance*(stage.clientWidth<=800?1.55:1)-warpTravel(state.warp)-ambientDistance*smoothRange(.52,.72,state.warp);
     camera.position.x=state.cameraX;camera.lookAt(camera.position.x,0,camera.position.z-1);points.rotation.y=state.rotation;
     renderer.render(scene,camera);
-    section.dataset.phase=String(state.warp>.01?6:Math.min(5,1+Math.floor(state.progress*5)));
+    section.dataset.phase=String(story ? currentPhase + 1 : state.warp>.01?6:Math.min(5,1+Math.floor(state.progress*5)));
     section.dataset.progress=state.progress.toFixed(4);
     section.dataset.overall=state.overall.toFixed(4);
-    section.dataset.warp=state.warp.toFixed(4);section.dataset.fill=state.fill.toFixed(4);
-    section.dataset.cameraZ=camera.position.z.toFixed(3);
+    if (!story) {
+      section.dataset.warp=state.warp.toFixed(4);section.dataset.fill=state.fill.toFixed(4);
+      section.dataset.cameraZ=camera.position.z.toFixed(3);
+    }
     if(visible&&(ambient||Math.abs(pointer.amount-pointer.target)>.001))frame=requestAnimationFrame(render);
   }
-  function wake(){if(!destroyed&&visible&&!frame){last=performance.now();frame=requestAnimationFrame(render);}}
+  function wake(){if(!destroyed&&visible&&!frame){if(!story)last=performance.now();frame=requestAnimationFrame(render);}}
   async function rebuildGeometry(){
-    const version=++revision,count=Math.round(density*(stage.clientWidth<=800?.6:1));
-    const [latinA,greekAlpha,alphaLogo]=await Promise.all([sampleShape(shape,count),sampleShape({kind:'greek'},count),sampleShape({kind:'brand'},count)]);if(destroyed||version!==revision)return;
-    const targets=sampleNarrativeTargets(count),random=randomSource(63),sizes=new Float32Array(count),palette=new Float32Array(count*3);
-    for(let i=0;i<count;i++)sizes[i]=.8+Math.pow(random(),3)*3.4;
-    colorize(palette);
+    const version=++revision;
+    const count=stage.clientWidth<=800 ? Math.min(story ? 3800 : 12000, Math.round(density*.6)) : density;
     const next=new deps.three.Geometry();
-    for(const [name,array,size] of [['latinA',latinA,3],['greekAlpha',greekAlpha,3],['alphaLogo',alphaLogo,3],['scatter',targets.scatter,3],['warpField',targets.warpField,3],['size',sizes,1],['color',palette,3]] as const)next.setAttribute(name,new deps.three.Attribute(array,size));
+    if (story) {
+      const buffers = await story.targets(count);
+      if (destroyed || version !== revision) { next.dispose(); return; }
+      for (const [name, data] of Object.entries(buffers)) next.setAttribute(name, new deps.three.Attribute(data, 3));
+    } else {
+      const [latinA,greekAlpha,alphaLogo]=await Promise.all([sampleShape(shape,count),sampleShape({kind:'greek'},count),sampleShape({kind:'brand'},count)]);if(destroyed||version!==revision){next.dispose();return;}
+      const targets=sampleNarrativeTargets(count),random=randomSource(63),sizes=new Float32Array(count),palette=new Float32Array(count*3);
+      for(let i=0;i<count;i++)sizes[i]=.8+Math.pow(random(),3)*3.4;
+      colorize(palette);
+      for(const [name,array,size] of [['latinA',latinA,3],['greekAlpha',greekAlpha,3],['alphaLogo',alphaLogo,3],['scatter',targets.scatter,3],['warpField',targets.warpField,3],['size',sizes,1],['color',palette,3]] as const)next.setAttribute(name,new deps.three.Attribute(array,size));
+    }
     next.setAttribute('position',next.attributes.latinA);
     if(points){const old=geometry;points.geometry=next;geometry=next;old.dispose();}
     else{geometry=next;points=new deps.three.Points(geometry,material);points.frustumCulled=false;scene.add(points);}
     section.dataset.particles=String(count);section.dataset.particleRevision=String(version);wake();
   }
   function setScrollLength(){
+    if (story) return; // The homepage reserves its scroll length before WebGL loads.
     // Extend the ending while retaining the original five-chapter scroll distance.
     section.style.setProperty('--pm-scroll',`calc(${(600/speed-100)*1.9+100}svh + 64.8px)`);
   }
@@ -152,40 +183,60 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     fillLayer.style.transform=`scaleX(${value})`;
     darkLabel.style.clipPath=`inset(0 ${(1-value)*100}% 0 0)`;
   }
+  function reveal() {
+    intro?.kill();
+    intro = deps.gsap.timeline({onUpdate:wake})
+      .fromTo(material.uniforms.opening, {value:0}, {value:1,duration:1.85,ease:'power1.inOut'})
+      .fromTo(articles[0].children, {opacity:.18,y:9},
+        {opacity:1,y:0,duration:.85,stagger:.15,ease:'power1.out'}, .46);
+  }
   function configureNarrative(){
     trigger?.kill();timeline?.kill();timeline=undefined;trigger=undefined;
     section.classList.toggle('pm-reduced',reduced.matches);
     setScrollLength();
-    deps.gsap.set([...articles,videoPanel,finalePanel,...finalePanel.querySelectorAll('.pm-cta-group p,.pm-cta')],{clearProps:'all'});
+    if (!story) deps.gsap.set([...articles,videoPanel,finalePanel,...finalePanel.querySelectorAll('.pm-cta-group p,.pm-cta')],{clearProps:'all'});
     state.progress=state.overall=state.warp=state.fill=0;state.cameraDistance=8;state.cameraX=0;state.rotation=0;ambientDistance=0;
-    if(reduced.matches){currentPhase=-1;videoPanel.inert=finalePanel.inert=false;articles.forEach(el=>el.inert=false);updateFill(1);wake();return;}
-    deps.gsap.set([...articles,videoPanel,finalePanel],{autoAlpha:0,y:18});deps.gsap.set(articles[0],{autoAlpha:1,y:0});
+    if (!story && reduced.matches) {
+      currentPhase=-1;
+      videoPanel.inert=finalePanel.inert=false;
+      articles.forEach(el=>el.inert=false);
+      updateFill(1);wake();return;
+    }
     timeline=deps.gsap.timeline({paused:true,onUpdate:()=>{syncAccessibility();wake();}});
-    timeline.to(state,{overall:1,duration:1.9,ease:'none'},0)
-      .to(state,{progress:1,duration:1,ease:'none'},0)
-      .to(state,{cameraDistance:7.5,cameraX:0,rotation:0,duration:.24,ease:'sine.inOut'},.46)
-      .to(state,{cameraDistance:.6,cameraX:.1,rotation:.08,duration:.21,ease:'sine.inOut'},.79);
-    articles.forEach((article,i)=>{
-      if(i>0)timeline!.to(article,{autoAlpha:1,y:0,duration:.035,ease:'sine.out'},i*.2+.015);
-      timeline!.to(article,{autoAlpha:0,y:-14,duration:.035,ease:'sine.in'},i*.2+.165);
-    });
-    timeline.to(videoPanel,{autoAlpha:1,y:0,duration:.08,ease:'sine.out'},.90)
-      .to(videoPanel,{autoAlpha:0,y:-18,duration:.10,ease:'sine.inOut'},1.14)
-      .to(state,{cameraX:0,rotation:0,duration:.10,ease:'sine.inOut'},1.04)
-      .to(state,{warp:1,duration:.76,ease:'none'},1.14)
-      .to(finalePanel,{autoAlpha:1,y:0,duration:.10,ease:'sine.out'},1.57)
-      .fromTo(finalePanel.querySelectorAll('.pm-cta-group p,.pm-cta'),{y:12,opacity:0},{y:0,opacity:1,duration:.06,stagger:.01,ease:'sine.out'},1.60)
-      .to(state,{fill:1,duration:.20,ease:'none'},1.70);
+    if (story) {
+      timeline.to(state, {progress:1, overall:1, duration:articles.length, ease:'none'}, 0);
+      story.sequence(timeline, articles);
+      timeline.to(cue, {autoAlpha:0, duration:.18}, .02);
+      reveal();
+    } else {
+      deps.gsap.set([...articles,videoPanel,finalePanel],{autoAlpha:0,y:18});deps.gsap.set(articles[0],{autoAlpha:1,y:0});
+      timeline.to(state,{overall:1,duration:1.9,ease:'none'},0)
+        .to(state,{progress:1,duration:1,ease:'none'},0)
+        .to(state,{cameraDistance:7.5,cameraX:0,rotation:0,duration:.24,ease:'sine.inOut'},.46)
+        .to(state,{cameraDistance:.6,cameraX:.1,rotation:.08,duration:.21,ease:'sine.inOut'},.79);
+      articles.forEach((article,i)=>{
+        if(i>0)timeline!.to(article,{autoAlpha:1,y:0,duration:.035,ease:'sine.out'},i*.2+.015);
+        timeline!.to(article,{autoAlpha:0,y:-14,duration:.035,ease:'sine.in'},i*.2+.165);
+      });
+      timeline.to(videoPanel,{autoAlpha:1,y:0,duration:.08,ease:'sine.out'},.90)
+        .to(videoPanel,{autoAlpha:0,y:-18,duration:.10,ease:'sine.inOut'},1.14)
+        .to(state,{cameraX:0,rotation:0,duration:.10,ease:'sine.inOut'},1.04)
+        .to(state,{warp:1,duration:.76,ease:'none'},1.14)
+        .to(finalePanel,{autoAlpha:1,y:0,duration:.10,ease:'sine.out'},1.57)
+        .fromTo(finalePanel.querySelectorAll('.pm-cta-group p,.pm-cta'),{y:12,opacity:0},{y:0,opacity:1,duration:.06,stagger:.01,ease:'sine.out'},1.60)
+        .to(state,{fill:1,duration:.20,ease:'none'},1.70);
+    }
     trigger=deps.ScrollTrigger.create({trigger:section,start:'top top+=72',end:'bottom bottom',animation:timeline,scrub:.4,invalidateOnRefresh:true});
     syncAccessibility();wake();
   }
   function syncAccessibility(){
-    const phase=state.warp>.01?5:Math.min(4,Math.floor(state.progress*5));
-    progressBar.style.transform=`scaleX(${state.overall})`;updateFill(state.fill);
+    const phase=story ? Math.min(articles.length-1, Math.floor(state.progress*articles.length)) : state.warp>.01?5:Math.min(4,Math.floor(state.progress*5));
+    progressBar.style.transform=`scaleX(${state.overall})`;if (!story) updateFill(state.fill);
     if(currentPhase!==phase){
       currentPhase=phase;phaseLabel.textContent=`0${phase+1} / 06`;
       articles.forEach((article,i)=>article.inert=i!==phase);
     }
+    if (story) return;
     const videoActive=state.progress>=.9&&state.warp<.14;
     videoPanel.inert=!videoActive;videoPanel.style.pointerEvents=videoActive?'auto':'none';
     finalePanel.inert=state.overall<1.57/1.9;
@@ -196,7 +247,13 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     const width=stage.clientWidth,height=reduced.matches?400:stage.clientHeight;
     renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();
     const nextCompact=width<=800;
-    material.uniforms.mobile.value=nextCompact?1:0;
+    if (story) {
+      const ratio = Math.min(devicePixelRatio, nextCompact ? 1.25 : 1.5, Math.sqrt(2600000/(width*height)));
+      renderer.setPixelRatio(ratio);
+      material.uniforms.pixelRatio.value = ratio;
+      material.uniforms.aspect.value = camera.aspect;
+    }
+    material.uniforms.mobile.value=nextCompact && !(story && width>=560 && height<=468) ? 1 : 0;
     if(compact!==undefined&&compact!==nextCompact)void rebuildGeometry().catch(showError);
     compact=nextCompact;wake();
   }
@@ -207,6 +264,12 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   };
   const leave=()=>{pointer.target=0;wake();};
   const replay=()=>{
+    if (story) {
+      pointer.target=pointer.amount=0;
+      previousProgress=0;
+      timeline?.progress(0);
+      reveal();
+    }
     settings.open=false;video?.pause();ambientDistance=0;
     deps.ScrollTrigger.refresh();
     const top=trigger?.start??section.getBoundingClientRect().top+scrollY-72;
@@ -221,21 +284,36 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   const preference=()=>{pointer.target=pointer.amount=0;configureNarrative();resize();deps.ScrollTrigger.refresh();};
   function showError(error:unknown){
     if(destroyed)return;
+    if (story) {
+      dispose();
+      console.warn('Using static homepage story', error);
+      return;
+    }
     console.error('Particle Morph:',error);
     const note=document.createElement('p');note.className='pm-error';note.textContent='The particle source could not be loaded. The narrative remains available below.';note.setAttribute('role','status');
     stage.append(note);trigger?.kill();timeline?.kill();section.classList.add('pm-reduced');deps.gsap.set([...articles,videoPanel,finalePanel,...finalePanel.querySelectorAll('.pm-cta-group p,.pm-cta')],{clearProps:'all'});videoPanel.inert=finalePanel.inert=false;updateFill(1);articles.forEach(el=>el.inert=false);
   }
   const replayButton=section.querySelector<HTMLButtonElement>('.pm-replay')!;
-  replayButton.addEventListener('click',replay);settings.addEventListener('change',settingsChange);stage.addEventListener('pointermove',move,{passive:true});stage.addEventListener('pointerleave',leave);reduced.addEventListener('change',preference);
+  replayButton.addEventListener('click',replay);settings.addEventListener('change',settingsChange);stage.addEventListener('pointermove',move,{passive:true});stage.addEventListener('pointerleave',leave);if (!story) reduced.addEventListener('change',preference);
   try{
     const T=deps.three;renderer=new T.Renderer({alpha:false,antialias:false,powerPreference:'low-power'});renderer.setClearColor(0x000000,1);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.domElement.className='pm-canvas';renderer.domElement.setAttribute('aria-hidden','true');stage.prepend(renderer.domElement);
     scene=new T.Scene();camera=new T.Camera(44,1,.1,600);
-    material=new T.Material({transparent:true,depthWrite:false,vertexShader,fragmentShader,uniforms:{progress:{value:0},warp:{value:0},pixelRatio:{value:Math.min(devicePixelRatio,1.5)},mobile:{value:0},pointer:{value:new Float32Array(2)},pointerAmount:{value:0}}});
+    material=new T.Material({transparent:true,depthWrite:false,vertexShader:story?.vertexShader ?? vertexShader,fragmentShader,uniforms:{
+      opening:{value:1}, aspect:{value:1}, velocity:{value:0},progress:{value:0},warp:{value:0},pixelRatio:{value:Math.min(devicePixelRatio,1.5)},mobile:{value:0},pointer:{value:new Float32Array(2)},pointerAmount:{value:0}}});
     void rebuildGeometry().then(()=>{if(destroyed)return;configureNarrative();resizeObserver.observe(stage);intersection.observe(stage);resize();deps.ScrollTrigger.refresh();}).catch(showError);
   }catch(error){showError(error);}
-  return()=>{
+  return dispose;
+  function dispose(){
+    if (destroyed) return;
+    intro?.kill();
     destroyed=true;revision++;cancelAnimationFrame(frame);trigger?.kill();timeline?.kill();resizeObserver.disconnect();intersection.disconnect();video?.pause();
     replayButton.removeEventListener('click',replay);settings.removeEventListener('change',settingsChange);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',leave);reduced.removeEventListener('change',preference);
     geometry?.dispose();material?.dispose();renderer?.dispose();section.replaceChildren();
+    if (original !== undefined) {
+      section.innerHTML=original;
+      section.classList.remove('particle-morph','pm-reduced');
+      section.style.removeProperty('--pm-scroll');
+      for (const key of ['phase','progress','overall','warp','fill','cameraZ','particles','particleRevision']) delete section.dataset[key];
+    }
   };
 }
