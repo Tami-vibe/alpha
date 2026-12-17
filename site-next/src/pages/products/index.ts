@@ -16,8 +16,8 @@ function show(i:number) {
   const source = readout.querySelector('a')!;
   readout.querySelector('[data-position]')!.textContent = [index+1, series.length].map(n => String(n).padStart(2,'0')).join(' / ');
   readout.querySelector('h3')!.textContent = name;
-  source.textContent = last.source + ' ↗';
-  source.href = last.url;
+  source.textContent = last.source;
+  source.removeAttribute('href');
   readout.querySelector('strong')!.textContent = last.number.toLocaleString('en-US',{maximumFractionDigits:3});
   readout.querySelector('p')!.textContent = unit + ' · ' + last.date + (last.status === 'estimate' ? ' · estimate' : '');
   readout.hidden = false;

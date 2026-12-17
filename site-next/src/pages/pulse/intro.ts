@@ -21,8 +21,8 @@ const beat = caption.querySelector('[data-beat]')!;
 const label = opening.querySelector('.alpha-label')!;
 const summary = [...opening.querySelectorAll<HTMLElement>('.pulse-summary p')];
 const chapters = [
-  'Scroll to explore ↓', 'The customer’s problem', 'Longer hours',
-  'A different offer', 'Repeat orders', 'Where to expand'
+  'Scroll to explore ↓', 'A rise in orders', 'National sales',
+  'Local orders', 'Available stock', 'Test a change'
 ];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let controller: AbortController | undefined;
@@ -55,7 +55,7 @@ async function mountStory(signal:AbortSignal) {
       chapter = phase;
       counter.textContent = '0'+(phase+1)+' / 06';
       beat.textContent = chapters[phase];
-      label.textContent = phase === 0 ? 'Free market intelligence' : 'Market example / Groceries';
+      label.textContent = phase === 0 ? 'Free market intelligence' : 'Example / Automotive';
       summary.forEach((p,i) => p.setAttribute('aria-hidden',String(i !== phase)));
       if (phase && !paused && !reduced.matches) {
         summary[phase].animate([{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:190,easing:'ease-out'});

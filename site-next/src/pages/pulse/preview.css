@@ -60,8 +60,8 @@
 .periods span:first-child { transform:none; }
 .periods span:last-child { transform:translateX(-100%); }
 .preview-credit { border-top:1px solid #34363c; padding-top:1rem; }
-.market-sample a { display:inline-block; color:var(--preview-muted); font-size:.82rem; line-height:1.45; text-underline-offset:4px; }
-.market-sample a:hover { text-decoration:underline; color:white; }
+.preview-credit p { color:#e0e1e8; max-width:68ch; font-size:clamp(.95rem,1vw,1.35rem); line-height:1.45; }
+.preview-credit small { display:block; margin-top:.55rem; color:var(--preview-muted); font-size:.82rem; line-height:1.45; }
 .pulse-series { grid-column:1/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid var(--pulse-seam); }
 .pulse-series button {
   padding:clamp(1.15rem,2.2vw,4rem) clamp(1rem,1.8vw,3.2rem); text-align:left;
@@ -80,6 +80,13 @@
 .pulse-series svg { width:100%; height:2.3rem; color:#878998; overflow:visible; }
 .pulse-series polyline { stroke-width:1.5px; }
 .pulse-series :is(button:hover,button[aria-pressed=true]) svg { color:var(--alpha-red); }
+@media (min-width:901px) {
+  .pulse-intro [data-market-preview] { padding-block:clamp(1.25rem,3.3svh,3rem); }
+  .market-sample .preview-meta { padding-bottom:.7rem; }
+  .market-sample .reading { margin-top:1.1rem; }
+  .preview-plot { height:clamp(145px,calc(60svh - 300px),36svh); margin-top:1.5rem; }
+  .pulse-series button { padding-block:clamp(1rem,2.1svh,2rem); }
+}
 @media (max-width:1100px) {
   .pulse-series button { grid-template-columns:1fr; }
   .pulse-series svg { display:none; }
@@ -92,7 +99,8 @@
   .preview-plot { margin-top:1.5rem; }
 }
 @media (max-width:640px) {
-  .preview-plot { gap:.5rem; margin-top:1.2rem; height:clamp(150px,24svh,245px); }
+  .preview-plot { gap:.5rem; margin-top:1.2rem; height:clamp(132px,20svh,230px); }
+  .pulse-intro [data-market-preview] { padding-block:1.25rem; }
   .market-sample .preview-meta { gap:.25rem; padding-bottom:.5rem; }
   .market-sample .preview-meta span { font-size:1.1rem; }
   .market-sample .preview-date { gap:0; }
@@ -102,8 +110,8 @@
   .market-sample .reading { display:grid; grid-template-columns:auto auto; gap:.45rem; }
   .market-sample strong { font-size:clamp(1.48rem,7.25vw,2.8rem); }
   .market-sample .periods span:not(:first-child,:last-child) { display:none; }
-  .pulse-series button { padding:1rem .8rem; }
+  .pulse-series button { padding:.85rem .8rem; }
   .pulse-series button b { font-size:.95rem; }
-  .market-sample a { font-size:.74rem; }
+  .preview-credit small { font-size:.8rem; }
   .preview-axis { font-size:.56rem; }
 }

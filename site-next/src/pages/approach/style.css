@@ -13,7 +13,7 @@
 }
 .approach-copy h1 span, #market-title span {color:var(--alpha-red)}
 .approach-copy div + div {max-width:35em}
-.approach-copy div + div p, #market-example p:not(.alpha-label) {
+.approach-copy div + div p, #market-example > div p:not(.alpha-label) {
   color:#cccdd2; font-size:clamp(1.02rem,1.38vw,2.25rem); line-height:1.42; letter-spacing:-.018em;
 }
 .approach-copy a {
@@ -88,15 +88,19 @@ html[data-page] #approach .approach-cases summary:focus-visible {outline:none}
   background:#f5f6f8; color:var(--alpha-black); padding:clamp(3.4rem,7vw,11rem) var(--space);
 }
 #market-title {font-size:clamp(3.1rem,5.2vw,10rem)}
-#market-example p:not(.alpha-label) {max-width:43ch; margin-block:1.5rem 2rem;color:#393b42}
+#market-example > div p:not(.alpha-label) {max-width:43ch; margin-block:1.5rem 2rem;color:#393b42}
 .approach-values {border-block:1px solid #101115; padding:1.4rem 0; font-size:clamp(.9rem,1vw,1.7rem)}
 .approach-values figcaption {font-size:1.45em; font-weight:540;letter-spacing:-.035em}
+.approach-values figcaption strong {font-weight:inherit}
 .approach-values figcaption span {display:block;color:#44464a;font-size:.73em;font-weight:410;letter-spacing:0;margin-top:.25em}
-.approach-readings {display:grid;grid-template-columns:repeat(3,1fr);gap:1vw;padding-block:2.25em}
+.approach-readings {display:grid;grid-template-columns:repeat(3,1fr);gap:1vw;padding-block:1em 1.5em}
 .approach-readings span {font:var(--alpha-mono);font-size:.93em;text-transform:uppercase}
 .approach-readings b {display:block;font-size:2.72vw;font-weight:530;letter-spacing:-.055em}
 .approach-readings [data-delta] {color:#1942c4}
-.approach-values a {text-underline-offset:4px;text-decoration:underline;line-height:1.7}
+.approach-values p {color:#44464a;line-height:1.45}
+.approach-values [data-unit] {margin-top:1.5em;padding-top:1em;border-top:1px solid #cccdd2}
+.approach-values [data-unit]::first-letter {text-transform:uppercase}
+.approach-values [data-source] {margin-top:.8em;font-size:.94em}
 @media (max-width:1000px) {
   .approach-copy {grid-template-columns:1.65fr 1fr}
   .approach-copy h1 {font-size:6vw}

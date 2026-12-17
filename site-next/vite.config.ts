@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { pulseApiMiddleware } from './src/pulse/data-platform/api/dev-middleware.ts';
 import { resolve, relative } from 'node:path';
@@ -79,19 +80,18 @@ function criticalChrome(): Plugin {
         </header>`;
       };
       const groups: [string, string[][]][] = [
-        ['Explore', [['Alpha','alpha'],['Technology','technology'],['Approach','approach']]],
-        ['Company', [['Institutions','institutions'],['Contact','contact']]],
-        ['Resources', [['Colophon','colophon'],['Brand identity','brand-identity'],['Accessibility','accessibility'],['Credits &amp; licenses','credits']]],
-        ['Trust', [['Data &amp; security','data-security'],['Privacy policy','privacy'],['Cookie policy','cookies']]]
+        ['Explore', [['Alpha','alpha'],['Technology','technology'],['Approach','approach'],['Capabilities','capabilities']]],
+        ['Resources', [['Institutions','institutions'],['Brand identity','brand-identity'],['Credits &amp; licenses','credits'],['Contact','contact']]],
+        ['Trust', [['Data &amp; security','data-security'],['Accessibility','accessibility'],['Privacy policy','privacy'],['Cookie policy','cookies']]]
       ];
       const footer = `<footer class="alpha-footer theme-dark">
         <div class="alpha-directory">
           <div class="alpha-invitation">
-            <p>Free market<br>research.</p>
-            <a${pulse ? ' data-session-link="explore"' : ''} href="/pulse/">Explore Pulse</a>
+            <p>Sales and spending<br>at a glance<span>.</span></p>
+            <a${pulse ? ' data-session-link="explore"' : ''} href="/pulse/">Explore Pulse free</a>
           </div>
           <nav aria-label="Footer">${groups.map(([name, items]) =>
-            `<div><h2>${name}</h2>${items.map(([text,slug])=>`<a href="/${slug}/">${text}</a>`).join('')}</div>`).join('')}</nav>
+            `<div><h2>${name}</h2>${items.map(([text,slug])=>`<a href="/${slug}/"${ctx.path.startsWith('/'+slug+'/') ? ' aria-current="page"' : ''}>${text}</a>`).join('')}</div>`).join('')}</nav>
         </div>
         <div class="alpha-signature"><canvas aria-hidden="true" data-effect-pending></canvas><span>Alpha</span></div>
         <div class="alpha-colophon"><span>© 2026 Alpha Digital Company</span><a href="#alpha-top">Back to top ↑</a></div>
@@ -101,6 +101,9 @@ function criticalChrome(): Plugin {
         .replace(/<footer\b[^>]*class="theme-dark[^"]*"[\s\S]*?<\/footer>/, footer)
         .replace('<body>', '<body id="alpha-top">')
         .replaceAll('href="/company/', 'href="/alpha/');
+      if (out.includes('<main id="main"') && !out.includes('href="#main"') && !ctx.path.startsWith('/colophon/')) {
+        out = out.replace('<header class="site-header alpha-header">', '<a class="alpha-skip" href="#main">Skip to content</a>$&');
+      }
       if (/^\/(?:alpha|company)(?:\/index\.html|\/)?$/.test(ctx.path)) {
         out = out.replace('</head>', '<link rel="canonical" href="/alpha/"></head>');
       }
@@ -206,7 +209,8 @@ function publicExamples() {
       throw new Error('Check public preview eligibility for '+name);
     }
     return {name,unit,values:rows.map((r:any)=>({date:r.date,number:r.valueNumeric,status:r.status,
-      source:r.license.attribution,url:r.sourceUrl}))};
+      // Match editions without publishing the publisher's file URL.
+      source:r.license.attribution,sourceKey:createHash('sha256').update(r.sourceUrl).digest('hex')}))};
   });
 }
 

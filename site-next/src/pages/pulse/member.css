@@ -29,6 +29,11 @@
 .pmember button { min-height: 44px; cursor: pointer; }
 .pmember button:disabled { cursor: wait; }
 .pmember form button { min-height: 3.125rem; }
+.pmember :is([data-show-record],[data-copy-account]) { text-decoration: underline; text-underline-offset: 4px; }
+.pmember #account-record { margin-top: 1rem; max-width: 38rem; }
+.pmember #account-record textarea { width: 100%; min-width: 0; padding: 1rem; border: 1px solid #a7acb7; font-family: monospace; font-size: 1rem; }
+.pmember #account-record span { margin-left: .8rem; }
+.pmember [data-vehicle-note] { max-width: 76ch; font-size: .95rem; }
 .pmember summary { cursor: pointer; color: #a11f1c; }
 .pmember details { padding-top: 1.5rem; border-top: 1px solid #c7cbd4; }
 .pmember-watch {

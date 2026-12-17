@@ -25,7 +25,8 @@ export function measureHero() {
  accounts:location.pathname==='/pulse/'
    ? ['login','register'].every(key=>visible(header.querySelector('a[href="/pulse/#'+key+'"]')))
    : !header.querySelector('[data-session-link]') && visible(header.querySelector('a[href="/pulse/"]')),
- directory:!document.querySelector('a[href="/products/"]') && !document.querySelector('a[href="/billing/"]') && !!document.querySelector('footer a[href="/contact/"]'),
+ directory:!document.querySelector('footer a[href^="/colophon"],a[download],a[href*=".xls" i],a[href*=".csv" i],a[href*=".zip" i],a[href*=".pdf" i]') &&
+   !document.querySelector('a[href="/products/"]') && !document.querySelector('a[href="/billing/"]') && !!document.querySelector('footer a[href="/contact/"]'),
  shell:[header,document.querySelector('body>footer.alpha-footer')].every(el=>Math.abs(el?.getBoundingClientRect().width-innerWidth)<2),
  header:header.getBoundingClientRect().height,position:getComputedStyle(header).position,
  gap:e.getBoundingClientRect().top-header.getBoundingClientRect().bottom,
@@ -78,7 +79,7 @@ async function inspectStory(page,route) {
     check(!/partnerships?|talk to alpha|start a project/i.test(await page.locator('main').textContent()),'retired invitation');
   }
   if(route==='approach') {
-    await page.locator('#approach [data-source][href]').waitFor({state:'attached'});
+    await page.locator('#approach .approach-values:not([hidden]) [data-source]').waitFor({state:'attached'});
     const numbers=await page.locator('[data-amount]').evaluateAll(nodes=>
       nodes.map(n=>Number(n.textContent.replace(/[^\d.]/g,''))));
     const change=await page.locator('[data-delta]').textContent();
@@ -86,7 +87,7 @@ async function inspectStory(page,route) {
     const cases=page.locator('#examples details');
     const offers=['A doctor I can talk to','One deal','first route'];
     check((await page.locator('#market-example [data-unit]').textContent()).includes('annual rate'), 'vehicle sales units');
-    check((await page.locator('#market-example [data-source]').getAttribute('href')).startsWith('https://apps.bea.gov/'), 'vehicle data source');
+    check((await page.locator('#market-example [data-source]').textContent()).includes('Bureau of Economic Analysis'), 'vehicle data source');
     check(await cases.count()===offers.length, 'customer questions');
     for (const [i,offer] of offers.entries()) {
       const example=cases.nth(i), toggle=example.locator('summary');
@@ -106,7 +107,7 @@ async function inspectStory(page,route) {
       await page.locator('.tech-stage[data-layer="'+layer+'"]').waitFor();
       check(await page.locator('[role=tabpanel]:visible').count()===1,'layer content');
     }
-    check(await page.locator('.tech-evidence a[href^="https://"]').isVisible(),'missing data source');
+    check((await page.locator('.tech-evidence [data-source]').innerText()).includes('Bureau of Economic Analysis'),'missing data source');
   } else if(route==='alpha') {
     check(await page.locator('.identity-art img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),'portrait fallback');
     const face = page.locator('#identity-face');
@@ -144,8 +145,17 @@ async function inspectStory(page,route) {
     }
     await page.locator('.pulse-opening a[href="#indicators"]').click();
     check(await page.locator('[data-market-options] button').count()===4,'public coverage');
-    await page.locator('[data-market-options] button').last().click();
-    check(await page.locator('.preview-credit a[href^="https://"]').isVisible(),'missing source');
+    for (const option of await page.locator('[data-market-options] button').all()) {
+      await option.click();
+      check(!!(await page.locator('.preview-credit small').innerText()).trim(),'missing publisher');
+      check(!await page.locator('.preview-credit a, .market-sample [download]').count(),'file links in preview');
+    }
+  } else if(route==='brand-identity') {
+    await page.locator('input[value="logo"]').focus();
+    for (const value of ['letters','code','logo']) {
+      await page.keyboard.press('ArrowRight');
+      check(await page.locator('input[value="'+value+'"]').isChecked(),'logo control '+value);
+    }
   } else if(route==='contact') {
     check(await page.locator('#contact-copy').isVisible(),'copy contact address');
     check(!(await page.locator('main input').count()),'no customer data collection');
@@ -212,7 +222,7 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   const film = root.locator('#film video');
   check(await film.evaluate(v=>v.paused && v.currentTime===0),'Early film playback');
   await seek(1.135,5);
-  check(await film.evaluate(v=>v.muted && v.playsInline && v.controls), 'Film controls and mute');
+  check(await film.evaluate(v=>v.muted && v.playsInline && v.controls && v.getAttribute('controlslist')?.includes('nodownload')), 'Film controls and mute');
   await page.waitForFunction(()=>document.querySelector('#film video').readyState>=2);
   check(await film.evaluate(v=>Math.abs(v.duration-24)<.15), 'Unexpected film duration');
   check(await film.evaluate(v=>(v.videoWidth<v.videoHeight)===matchMedia('(max-aspect-ratio: 4/5)').matches),'Wrong film cut');

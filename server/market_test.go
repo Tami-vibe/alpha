@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/hex"
 	"strings"
 	"testing"
 )
@@ -33,7 +34,8 @@ func TestMarketCoverage(t *testing.T) {
 		if row.ID == "BEA:MVSALES:US:LIGHT_SAAR:2026-10" && (row.MetricID != "BEA:MVSALES:LIGHT_SAAR" || row.GeographyID != "US" || !row.ComparisonEligible) {
 			t.Fatal("vehicle sales comparison metadata changed")
 		}
-		if ids[row.ID] || strings.HasPrefix(row.ID, "MOVIMPRESE:") || row.Source == "" || !strings.HasPrefix(row.URL, "https://") {
+		key, err := hex.DecodeString(row.SourceKey)
+		if ids[row.ID] || strings.HasPrefix(row.ID, "MOVIMPRESE:") || row.Source == "" || err != nil || len(key) != 32 {
 			t.Fatalf("invalid row %q", row.ID)
 		}
 		locations[row.Location], sectors[row.Industry], ids[row.ID] = true, true, true

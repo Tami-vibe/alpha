@@ -1,4 +1,5 @@
 import { formatChange, formatFinancialValue } from './financial-model';
+import { vehicleLabel, vehicleCoverage, vehicleRate } from './public-series';
 import './member.css';
 
 type Preferences = Record<'locations'|'industries'|'interests'|'objectives'|'indicators', string[]>;
@@ -6,7 +7,7 @@ interface User {email: string; preferences: Preferences; saved: string[]}
 interface Session {user: User | null}
 interface Metric {
   id: string; location: string; industry: string; indicator: string; period: string;
-  value: number; unit: string; source: string; url: string; status: string;
+  value: number; unit: string; source: string; sourceKey: string; status: string;
   licenseId: string; licenseUrl: string;
   metricId: string; geographyId: string; comparisonEligible: boolean;
 }
@@ -16,9 +17,15 @@ const escape = (s: string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').r
 const normalize = (s: string) => s.trim().toLowerCase();
 const unique = (items: string[]) => Array.from(new Set(items));
 const options = (items: string[]) => unique(items).sort().map(s => `<option value="${escape(s)}">${escape(s)}</option>`).join('');
+const isVehicleSeries = (row:Metric) => row.metricId==='BEA:MVSALES:LIGHT_SAAR';
+const indicatorLabel = (row:Metric) => isVehicleSeries(row) ? vehicleLabel : row.indicator;
+const searchable = (row:Metric) => normalize([row.industry,row.indicator,isVehicleSeries(row) ? vehicleLabel+' SUVs pickups vans' : '',row.period].join(' '));
 function attribution(row: Metric) {
-  const link = (href:string, label:string) => `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a>`;
-  return `${link(row.url, row.source)} · ${link(row.licenseUrl, row.licenseId)}`;
+  // Retain publisher credit. Only link to readable license pages, never data files.
+  const license = escape(row.licenseId);
+  const terms = /^https:\/\/[^?#]+(?:\/|\.html?)$/i.test(row.licenseUrl)
+    ? `<a href="${escape(row.licenseUrl)}" target="_blank" rel="noopener noreferrer">${license} ↗</a>` : license;
+  return `<small class="pmember-source">${escape(row.source)} · ${terms}</small>`;
 }
 const button = (label: string) => `<button type="submit" class="alpha-action">${label}</button>`;
 const fields: [keyof Preferences, string, string][] = [
@@ -66,8 +73,20 @@ function preferences(user: User) {
 }
 
 function account(user: User) {
+  const personal = [
+    user.email,
+    ...fields.map(([key,label])=>label+' — '+(user.preferences[key].join(', ') || 'None selected')),
+    'Saved research IDs — '+(user.saved.join('\n') || 'None saved')
+  ].join('\n');
   return `<h1>Account</h1><p>${escape(user.email)}</p>
-    <p><a href="/api/export" download>Export account, preferences and saved IDs (JSON)</a></p>
+    <button type="button" data-show-record aria-expanded="false" aria-controls="account-record">View my data</button>
+    <div id="account-record" hidden>
+      <label>Your email, preferences and saved research IDs
+        <textarea readonly rows="8" spellcheck="false">${escape(personal)}</textarea>
+      </label>
+      <button type="button" data-copy-account>Copy my data</button>
+      <span role="status"></span>
+    </div>
     <form data-action="logout">${button('Log out')}</form>
     <details><summary>Delete account</summary>
       <p>This permanently deletes your account, preferences and saved research.</p>
@@ -86,7 +105,7 @@ function rank(rows: Metric[], prefs: Preferences) {
   return rows.map(row=>{
     const place = normalize(row.location).split(', ');
     const area = places.some(p=>place.includes(p));
-    const description = normalize(row.industry+' '+row.indicator);
+    const description = searchable(row);
     const matches = terms.filter(t=>description.includes(t));
     return {row, score: (area ? 5 : 0)+matches.length, area, matches};
   }).sort((a,b)=>b.score-a.score || b.row.period.localeCompare(a.row.period));
@@ -101,7 +120,7 @@ function marketWatch(ranked: ReturnType<typeof rank>, prefs: Preferences) {
     const current = latest.get(series);
     if (!current) {latest.set(series,row);continue}
     if (!current.comparisonEligible || !row.comparisonEligible || current.source!==row.source ||
-        current.url!==row.url || current.unit!==row.unit || current.status!==row.status ||
+        !current.sourceKey || current.sourceKey!==row.sourceKey || current.unit!==row.unit || current.status!==row.status ||
         /%|percent|ratio/i.test(row.unit) || row.value<=0 || current.value<0) continue;
     const date = /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/.exec(current.period);
     if (!date) continue;
@@ -113,7 +132,7 @@ function marketWatch(ranked: ReturnType<typeof rank>, prefs: Preferences) {
     const value = (n: number) => n.toLocaleString('en-US',{maximumFractionDigits:6});
     return `<section class="pmember-watch" aria-label="Market watch">
       <div><span class="alpha-label">Market watch · ${escape(current.industry)}</span>
-        <h2>${escape(current.indicator)} · ${escape(current.location)}</h2>
+        <h2>${escape(indicatorLabel(current))} · ${escape(current.location)}</h2>
         ${attribution(current)}
       </div>
       <div><strong>${formatChange(change)}</strong>
@@ -140,6 +159,7 @@ function workspace(body: HTMLElement, user: User, rows: Metric[], savedOnly: boo
       <label>Find an indicator<input type="search" name="query" placeholder="Search by topic or period"></label>
     </div>
     <p data-count aria-live="polite"></p>
+    <p data-vehicle-note hidden>${vehicleLabel}. ${vehicleCoverage} ${vehicleRate}</p>
     <div data-rows></div>
     <button type="button" data-more>Show more</button>`;
   const list = body.querySelector<HTMLElement>('[data-rows]')!;
@@ -151,16 +171,18 @@ function workspace(body: HTMLElement, user: User, rows: Metric[], savedOnly: boo
     const saved = new Set(user.saved);
     const results = ranked.filter(({row})=>(!savedOnly || saved.has(row.id)) &&
       (!location || location===row.location) && (!industry || industry===row.industry) &&
-      normalize(row.indicator+' '+row.industry+' '+row.period).includes(query));
+      searchable(row).includes(query));
     body.querySelector('[data-count]')!.textContent = results.length ?
       `${Math.min(limit,results.length)} of ${results.length.toLocaleString()} observations` :
       savedOnly && !saved.size ? 'No saved research yet. Save a figure from My Pulse.' : 'No observations match these filters.';
+    const visible=results.slice(0,limit);
+    body.querySelector<HTMLElement>('[data-vehicle-note]')!.hidden=!visible.some(({row})=>isVehicleSeries(row));
     more.hidden=limit>=results.length;
-    list.innerHTML=results.slice(0,limit).map(({row,score,area,matches})=>{
+    list.innerHTML=visible.map(({row,score,area,matches})=>{
       const reason = [...(area?['Your location']:[]), ...matches.slice(0,2)].join(' · ');
       return `<article>
         <div><small>${escape(row.industry)} · ${escape(row.location)}</small>
-          <h2>${escape(row.indicator)}</h2>
+          <h2>${escape(indicatorLabel(row))}</h2>
           ${attribution(row)}
         </div>
         <div><strong>${escape(formatFinancialValue(row))}</strong>
@@ -253,6 +275,27 @@ export function mountMember(root: HTMLElement, showIndicators: () => void): void
         },{signal});
       } else {
         body.innerHTML=user ? (path==='preferences'?preferences(user):account(user)) : auth(path==='register');
+      }
+      if(path==='account') {
+        const record=body.querySelector<HTMLElement>('#account-record')!;
+        const toggle=body.querySelector<HTMLButtonElement>('[data-show-record]')!;
+        toggle.onclick=()=>{
+          record.hidden=!record.hidden;
+          toggle.setAttribute('aria-expanded',String(!record.hidden));
+          toggle.textContent=record.hidden?'View my data':'Hide my data';
+        };
+        record.querySelector('button')!.onclick=async()=>{
+          const data=record.querySelector('textarea')!;
+          const status=record.querySelector('[role=status]')!;
+          try {
+            await navigator.clipboard.writeText(data.value);
+            status.textContent='Copied.';
+          } catch {
+            data.focus();
+            data.select();
+            status.textContent='Your data is selected. Use the Copy command on your device.';
+          }
+        };
       }
       const title=body.querySelector('h1')!;
       title.tabIndex=-1;

@@ -52,7 +52,8 @@ export async function runPulseContract(p, base='http://127.0.0.1:8080') {
     await rows.first().waitFor();
     await p.locator('footer [data-session-link="explore"][href="/pulse/#dashboard"]').waitFor({state:'attached'});
     assert.ok(await rows.first().locator('.pmember-match').isVisible());
-    assert.match(await rows.first().locator('a').first().getAttribute('href'),/^https:\/\//);
+    assert.ok((await rows.first().locator('.pmember-source').innerText()).trim());
+    assert.equal(await p.locator('a[download],a[href*=".xls" i],a[href*=".csv" i]').count(),0);
     console.log('PASS signup, preferences, ranked observations',await p.locator('[data-count]').innerText(), 'watch',await p.locator('.pmember-watch').count());
     const query=p.locator('.pmember-filters input[name=query]');
     await query.fill('smoke-'+randomUUID());
@@ -68,8 +69,13 @@ export async function runPulseContract(p, base='http://127.0.0.1:8080') {
     assert.equal(await save.getAttribute('data-save'),id);
     await nav('account');
     await form('logout').waitFor();
+    await p.locator('[data-show-record]').click();
+    const record=await p.locator('#account-record textarea').inputValue();
+    assert.ok(record.includes(email) && record.includes(id) && !record.includes(password));
+    assert.equal(await p.locator('a[download],a[href="/api/export"]').count(),0);
     const exported=await request.get(base+'/api/export');
     assert.equal(exported.status(),200);
+    assert.equal(exported.headers()['content-disposition'],undefined);
     assert.match(exported.headers()['cache-control'],/no-store/);
     const {user}=await exported.json();
     assert.equal(user.email,email);

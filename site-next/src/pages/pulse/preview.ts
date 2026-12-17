@@ -1,6 +1,15 @@
 import './preview.css';
 
-import { publicSeries as series, type Reading } from './public-series';
+import { publicSeries, comparable, vehicleLabel, vehicleCoverage, vehicleRate, type Reading } from './public-series';
+
+// The series name stays stable for existing links and comparison checks.
+const summaries:Record<string, {title:string; note:string}> = {
+  'US light vehicle sales': {title:vehicleLabel, note:vehicleCoverage+' '+vehicleRate},
+  'Italy GDP': {title:'Italy’s economic output (GDP)', note:'GDP measures the value of goods and services produced in Italy. At current prices, a rise can also reflect inflation.'},
+  'Italy household spending': {title:'Household spending in Italy', note:'This is the average amount a household spent each month during the selected year.'},
+  'Italy food and non-alcoholic beverages': {title:'Food and non-alcoholic drinks in Italy', note:'This is the average monthly cost of food and non-alcoholic drinks per household. Changes can reflect prices as well as quantities.'}
+};
+const series = publicSeries.map(row=>({...row,...(summaries[row.name] ?? {title:row.name, note:''})}));
 
 const format = new Intl.NumberFormat('en-US',{maximumFractionDigits:3});
 const month = new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
@@ -40,33 +49,38 @@ export function mountPreview(root: HTMLElement, featured = false) {
         <div class="periods" aria-hidden="true"></div>
       </div>
     </div>
-    <div class="preview-credit"><a target="_blank" rel="noopener noreferrer"></a></div>
+    <div class="preview-credit"><p></p><small></small></div>
   </div>`;
 
   const slider=root.querySelector('input')!;
   const chart=root.querySelector('svg')!;
   const field=root.querySelector<HTMLElement>('.preview-field')!;
-  const link=root.querySelector('a')!;
+  const credit=root.querySelector('.preview-credit small')!;
   const change=root.querySelector<HTMLElement>('.reading-change')!;
   const [prevButton,nextButton]=root.querySelectorAll<HTMLButtonElement>('.preview-date button');
-  const buttons = options ? series.map(({name,values},i)=>{
+  const buttons = options ? series.map(({title,values},i)=>{
     const button=document.createElement('button');
     button.type='button';
-    button.setAttribute('aria-label',name);
+    button.setAttribute('aria-label',title);
     button.innerHTML = `<span><small>0${i+1} / ${values[0].date.length===7?'Monthly':'Annual'}</small><b></b></span>
       <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
         <polyline points="${coordinates(values).polyline}"/>
       </svg>`;
-    button.querySelector('b')!.textContent=name.replace('and non-alcoholic beverages','& drink');
+    button.querySelector('b')!.textContent=title;
     button.onclick=()=>plot(i);
     options.append(button);
     return button;
   }) : [];
 
   function plot(index:number) {
-    const {name,values,unit}=series[index];
-    root.querySelector('.preview-meta span')!.textContent=name;
-    slider.setAttribute('aria-label',name+' reporting period');
+    const {title,values,unit,note}=series[index];
+    // Scale the labels and axes together. The chart and change still use exact values.
+    const millions = unit==='€ millions · current prices';
+    const display = (n:number) => format.format(millions ? n/1_000_000 : n);
+    const displayUnit = millions ? 'trillion euros · current prices' : unit;
+    root.querySelector('.preview-meta span')!.textContent=title;
+    root.querySelector('.preview-credit p')!.textContent=note;
+    slider.setAttribute('aria-label',title+' reporting period');
     const {points,polyline,low,high}=coordinates(values);
     for(const [n,button] of buttons.entries()) button.setAttribute('aria-pressed',String(n===index));
     slider.max=String(values.length-1);
@@ -76,7 +90,7 @@ export function mountPreview(root: HTMLElement, featured = false) {
       `<span style="left:${points[i].x}%">${period(values[i].date)}</span>`).join('');
     const axis=high===low ? [high] : [high,(low+high)/2,low];
     root.querySelector('.preview-axis')!.innerHTML=axis.map(t=>
-      `<span>${format.format(t)}</span>`).join('');
+      `<span>${display(t)}</span>`).join('');
 
     // Only the front edge encodes values. Extrude its contours down and toward
     // the centre in screen space, keeping all observations exactly on the grid.
@@ -107,18 +121,19 @@ export function mountPreview(root: HTMLElement, featured = false) {
       prevButton.setAttribute('aria-disabled', String(i===0));
       nextButton.setAttribute('aria-disabled', String(i===values.length-1));
       const item=values[i], prev=values[i-1], date=period(item.date);
-      const value=format.format(item.number);
-      const caption=unit+(item.status==='estimate'?' · Estimate':'');
-      root.querySelector('strong')!.textContent=value;
+      const value=display(item.number);
+      const caption=displayUnit+(item.status==='estimate'?' · Estimate':'');
+      const figure=root.querySelector('strong')!;
+      figure.textContent=value;
+      figure.title=millions ? format.format(item.number*1_000_000)+' euros' : '';
       root.querySelector('small')!.textContent=caption;
       root.querySelector('time')!.textContent=date;
       root.querySelector('time')!.dateTime=item.date;
-      slider.setAttribute('aria-valuetext',date+', '+value+' '+caption);
+      slider.setAttribute('aria-valuetext',date+', '+value+' '+caption+(millions ? ', '+figure.title : ''));
       field.style.setProperty('--point-x',points[i].x+'%');
       field.style.setProperty('--point-y',points[i].y+'%');
-      link.href=item.url;
-      link.textContent=item.source+' ↗';
-      change.hidden=!prev || prev.number<=0 || prev.status!==item.status || prev.source!==item.source;
+      credit.textContent=item.source;
+      change.hidden=!prev || !comparable(prev,item,item.date.length===7?'monthly':'annual');
       if (!change.hidden) {
         const percent=100*(item.number/prev.number-1);
         change.querySelector('b')!.textContent=(percent>0?'+':'')+percent.toFixed(2)+'%';
@@ -137,6 +152,6 @@ export function mountPreview(root: HTMLElement, featured = false) {
     show();
   }
   const indicator = new URLSearchParams(location.search).get('indicator');
-  const selected = featured ? 0 : series.findIndex(item=>item.name===indicator);
+  const selected = featured ? 0 : series.findIndex(item=>item.name===indicator || (indicator==='vehicles' && item.title===vehicleLabel));
   plot(Math.max(0,selected));
 }

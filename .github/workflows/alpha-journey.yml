@@ -67,7 +67,8 @@ jobs:
             await page.waitForFunction(()=>document.querySelector('#particle-morph').dataset.particles==='7000');
             await study.locator('summary').click();
             await study.evaluate(el=>scrollBy(0,el.getBoundingClientRect().bottom-innerHeight));
-            await study.getByText('Have something in mind?').waitFor();
+            await study.getByRole('heading',{name:'Inside Alpha',exact:true}).waitFor();
+            assert.equal(await study.getByRole('link',{name:'Discover Alpha'}).getAttribute('href'),'/alpha/');
             assert.deepEqual(errors,[]);
             console.log('PASS Pulse and Colophon');
           } finally { await browser.close(); }

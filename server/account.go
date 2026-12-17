@@ -164,9 +164,8 @@ func (s *service) account(w http.ResponseWriter, r *http.Request, route string) 
 	}
 
 	switch route {
-	case "GET /api/export":
-		w.Header().Set("Content-Disposition", `attachment; filename="my-pulse.json"`)
-	case "GET /api/session":
+	case "GET /api/export", "GET /api/session":
+		// Return personal records inline. Account data never requires a file.
 	case "GET /api/market":
 		serveMarket(w, r)
 		return

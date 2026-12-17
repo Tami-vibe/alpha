@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"compress/gzip"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -30,7 +31,7 @@ type Indicator struct {
 	Value              float64 `json:"value"`
 	Unit               string  `json:"unit"`
 	Source             string  `json:"source"`
-	URL                string  `json:"url"`
+	SourceKey          string  `json:"sourceKey"`
 	LicenseID          string  `json:"licenseId"`
 	LicenseURL         string  `json:"licenseUrl"`
 	Status             string  `json:"status"`
@@ -137,7 +138,9 @@ var market = sync.OnceValues(func() ([]Indicator, error) {
 		out = append(out, Indicator{
 			ID: r.ID, MetricID: r.MetricID, GeographyID: r.GeographyID, ComparisonEligible: r.ComparisonEligible,
 			Location: place, Industry: industry, Indicator: r.Label, Period: r.Date, Value: *r.ValueNumeric,
-			Unit: r.Unit, Source: r.License.Attribution, URL: r.SourceURL, Status: r.Status,
+			Unit: r.Unit, Source: r.License.Attribution, Status: r.Status,
+			// Keep release comparisons exact without exposing a file link.
+			SourceKey: fmt.Sprintf("%x", sha256.Sum256([]byte(r.SourceURL))),
 			LicenseID: r.License.ID, LicenseURL: r.License.URL,
 		})
 	}

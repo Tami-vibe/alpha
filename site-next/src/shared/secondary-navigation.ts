@@ -134,7 +134,7 @@ function initializeCorporateMenu(signal: AbortSignal): void {
     for (const link of links) {
       if (link.dataset.sessionLink === 'explore') {
         link.href = member ? '/pulse/#dashboard' : '/pulse/';
-        link.textContent = member ? 'Open my dashboard' : 'Explore Pulse';
+        link.textContent = member ? 'Open my dashboard' : 'Explore Pulse free';
         continue;
       }
       const login = link.dataset.sessionLink === 'login';

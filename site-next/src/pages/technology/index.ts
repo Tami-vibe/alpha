@@ -1,4 +1,4 @@
-import { latestComparison } from '../pulse/public-series';
+import { latestComparison, vehicleLabel, vehicleCoverage, vehicleRate } from '../pulse/public-series';
 import { initializePage } from '../../shared/layout';
 import { initializeSecondaryNavigation } from '../../shared/secondary-navigation';
 import { initializeTorus } from './torus';
@@ -15,6 +15,8 @@ const events = new AbortController();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 function comparison(): string[] {
+  document.querySelector('[data-series]')!.textContent = 'Pulse / ' + vehicleLabel;
+  stage.querySelector('[data-coverage]')!.textContent = vehicleCoverage;
   const pair = latestComparison('US light vehicle sales', 'monthly');
   if (!pair) return [];
   const {previous:a, current:b, unit, fraction} = pair;
@@ -25,17 +27,17 @@ function comparison(): string[] {
     evidence.querySelectorAll('dt')[i].textContent = month(row.date);
     evidence.querySelectorAll('dd')[i].textContent = row.number.toFixed(3);
   });
-  const link = evidence.querySelector('a')!;
-  link.href = b.url;
-  link.textContent = b.source+' (XLSX) ↗';
+  evidence.querySelector('[data-source]')!.textContent = b.source;
   evidence.querySelector('[data-unit]')!.textContent = unit + (b.status === 'estimate' ? ' · Estimate' : '');
   const change = fraction*100;
   const delta = (change>0 ? '+' : '')+change.toFixed(2)+'%';
   document.getElementById('comparison-title')!.textContent = delta;
-  document.querySelector('[data-explanation]')!.textContent =
-    'The figures show the annual sales pace for each month, adjusted for seasonal patterns. The percentage compares those two rates.';
+  document.querySelector('[data-explanation]')!.textContent = vehicleRate;
+  const movement = change === 0 ? 'held steady' : (change > 0 ? 'rose ' : 'fell ') + Math.abs(change).toFixed(2) + '%';
+  stage.querySelector('#layer-3')!.textContent =
+    `The US sales pace ${movement} from ${month(a.date)} to ${month(b.date)}. A dealer can compare that change with local sales.`;
   evidence.hidden = false;
-  return [month(a.date)+' → '+month(b.date),'Seasonally adjusted annual rates', delta+' month over month'];
+  return ['United States', month(a.date)+' → '+month(b.date), delta+' month over month'];
 }
 const readings = comparison();
 let start = 0, distance = 0, layer = -1, progress = -1;

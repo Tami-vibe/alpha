@@ -185,6 +185,9 @@ func TestAccountLifecycle(t *testing.T) {
 	request("POST", "login", `{"email":"alpha@example.org","password":"wrong-password"}`, nil, 401)
 	c = request("POST", "login", cred, nil, 200).Result().Cookies()[0]
 	result := request("GET", "export", "", c, 200)
+	if result.Header().Get("Content-Disposition") != "" {
+		t.Fatal("account records must be inline")
+	}
 	if !strings.Contains(result.Body.String(), "Expansion") || strings.Count(result.Body.String(), rows[0].ID) != 1 || strings.Contains(result.Body.String(), "password") {
 		t.Fatal("wrong export")
 	}
