@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "npm run pulse:publish && tsc --noEmit && vite build",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run pulse:publish && npm run build:site",
+    "build:site": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "pulse:publish": "npx --yes tsx src/pulse/data-platform/ingestion/publish.ts",

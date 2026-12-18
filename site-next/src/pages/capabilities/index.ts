@@ -1,17 +1,19 @@
+import './style.css';
+import { initializeMathHero } from '../../shared/math-hero';
+import { latestComparison, vehicleComparisonUrl, vehicleLabel } from '../pulse/public-series';
 import { initializePage } from '../../shared/layout';
 import { initializeSecondaryNavigation } from '../../shared/secondary-navigation';
 initializePage('capabilities');
 initializeSecondaryNavigation();
+initializeMathHero('capabilities');
 
-import { mountBackdrop } from './backdrop';
-let disposeBackdrop: (() => void) | undefined;
-function mount(): void { disposeBackdrop ??= mountBackdrop(); }
-function dispose(): void { disposeBackdrop?.(); disposeBackdrop = undefined; }
-window.addEventListener('pagehide', dispose);
-window.addEventListener('pageshow', mount);
-mount();
-if (import.meta.hot) import.meta.hot.dispose(() => {
-  dispose();
-  window.removeEventListener('pagehide', dispose);
-  window.removeEventListener('pageshow', mount);
-});
+const pair = latestComparison('US light vehicle sales', 'monthly');
+if (pair) {
+  const format = new Intl.DateTimeFormat('en-US', {month:'short', year:'numeric', timeZone:'UTC'});
+  const period = (date: string) => format.format(new Date(date + '-01T00:00:00Z'));
+  const comparison = document.querySelector<HTMLElement>('#research [data-comparison]')!;
+  const { current, previous, fraction } = pair;
+  comparison.textContent = `${period(previous.date)} → ${period(current.date)} · ${(fraction*100).toFixed(2)}%\n${vehicleLabel} · ${pair.unit}${current.status === 'estimate' ? ' · Estimate' : ''}\n${current.source}`;
+  comparison.hidden = false;
+  document.querySelector<HTMLAnchorElement>('#research a')!.href = vehicleComparisonUrl(current.date);
+}

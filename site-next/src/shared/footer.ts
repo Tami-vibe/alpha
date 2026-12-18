@@ -1,6 +1,6 @@
-/** One lazy footer instance per document, using the existing scalar-field renderer. */
+/** Start loading the renderer just before the signature enters view. */
 export function initializeFooter(): () => void {
-  const canvas = document.querySelector<HTMLCanvasElement>('body > footer > div > canvas');
+  const canvas = document.querySelector<HTMLCanvasElement>('body > footer .alpha-signature canvas');
   if (!canvas) return () => {};
   let observer: IntersectionObserver | undefined;
   let disposeRenderer: (() => void) | undefined;
@@ -18,7 +18,7 @@ export function initializeFooter(): () => void {
           disposeRenderer = module.mountFooterWordmark(canvas!);
         }
       }).catch(error => console.error('Footer initialization failed', error));
-    });
+    }, { rootMargin: '260px' });
     observer.observe(canvas!);
   }
   function unmount(): void {

@@ -42,4 +42,13 @@ export const style = `
 @media(max-width:800px){.pm-copy{left:7%;top:17%;width:86%}.pm-copy h3{max-width:15ch;font-size:clamp(32px,6.5vw,52px)}.pm-copy p{max-width:38ch;font-size:14px}.pm-copy small{margin-bottom:16px}.pm-video{inset:20% 6% 15%}.pm-bar{top:20px}.pm-foot{bottom:20px}.pm-tools{gap:6px}.pm-tools button,.pm-tools summary{padding:8px 10px}.pm-bar h2{max-width:20ch;font-size:12px}}
 @media(max-width:450px){.pm-bar{left:6%;right:6%}.pm-bar p{max-width:18ch}.pm-copy{top:20%}.pm-copy h3{font-size:36px;max-width:14ch}.pm-copy p{max-width:30ch;font-size:13px}.pm-video small{font-size:9px}.pm-video-frame{padding:18px}.pm-settings>div{width:220px}.pm-tools{font-size:10px}}
 .particle-morph.pm-reduced{height:auto}.pm-reduced .pm-stage{position:relative;top:auto;height:auto;min-height:0;overflow:visible;padding:100px 6% 40px}.pm-reduced .pm-canvas{position:relative;height:400px;width:100%;display:block}.pm-reduced .pm-copy{position:relative;top:auto;left:auto;width:100%;max-width:720px;margin:50px auto}.pm-reduced .pm-copy h3{font-size:clamp(32px,5vw,60px);max-width:22ch}.pm-reduced .pm-copy p{max-width:50ch}.pm-reduced .pm-video{position:relative;inset:auto;margin:60px auto 0;pointer-events:auto}.pm-reduced .pm-finale{position:relative;inset:auto;margin:80px auto 30px;max-width:1100px}.pm-reduced .pm-foot{display:none}
+
+#journey:not([data-phase="1"]) .pm-foot > span:last-child{display:none}
+#journey .pm-stage:has(.pm-sound) .pm-foot{right:calc(5% + 102px)}
+#journey .pm-sound{position:absolute;z-index:5;right:5%;bottom:14px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 3px;color:#d7d9df;font:500 11px var(--font-mono);white-space:nowrap;cursor:pointer}
+#journey .pm-sound::before{content:"";width:2px;height:5px;background:currentColor;box-shadow:4px -2px currentColor,4px 2px currentColor,8px 0 currentColor;margin-right:8px}
+#journey .pm-sound[aria-pressed=true]::before{color:var(--color-signal)}
+#journey .pm-sound:hover{color:#fff}
+@media(max-width:800px){#journey .pm-sound{bottom:6px}#journey .pm-stage:has(.pm-sound) .pm-foot{right:calc(5% + 92px);gap:8px;font-size:10px}}
+@media(max-height:680px){#journey .pm-sound{bottom:0}}
 `;

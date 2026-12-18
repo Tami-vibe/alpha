@@ -1,0 +1,75 @@
+name: Alpha homepage browser checks
+on:
+  push:
+    branches: [feat/home-particle-narrative]
+permissions:
+  contents: read
+jobs:
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install locked dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix site-next --ignore-scripts --no-audit --no-fund
+      - name: Motion tests
+        run: node --import tsx --test tests/{controller,engine,particle-morph,signal}.test.ts
+      - name: Typecheck and build the public site
+        working-directory: site-next
+        run: |
+          npm run typecheck
+          ./node_modules/.bin/vite build
+          test ! -d dist/pulse/api
+      - name: Run the production site in Chrome
+        working-directory: site-next
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 &
+          trap 'kill $!' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
+          node --input-type=module <<'JS'
+          import {runJourneyContract} from './qa/hero-contract.mjs';
+          import assert from 'node:assert/strict';
+          const {chromium}=await import(process.env.RUNNER_TEMP+'/browser/node_modules/playwright-core/index.mjs');
+          const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+          const base='http://127.0.0.1:4173';
+          try {
+            const page=await browser.newPage();
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            page.on('console',msg=>{if(msg.type()==='error') errors.push(msg.text().slice(0,160))});
+            for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390]]){
+              await page.setViewportSize({width,height});
+              await runJourneyContract(page,base);
+              console.log('PASS',width,height);
+            }
+            await page.emulateMedia({reducedMotion:'no-preference'});
+            await page.setViewportSize({width:1280,height:800});
+            await page.goto(base+'/pulse/');
+            await page.getByRole('heading',{name:'Where is demand growing?'}).waitFor();
+            assert.equal(await page.locator('[data-pulse-main]').count(),0);
+            await page.goto(base+'/colophon/');
+            const study=page.locator('#particle-morph');
+            await study.scrollIntoViewIfNeeded();
+            await study.locator('canvas').waitFor();
+            await study.locator('.pm-replay').click();
+            await page.waitForFunction(()=>document.querySelector('#particle-morph').dataset.overall==='0.0000');
+            await study.locator('summary').click();
+            await study.locator('[name="pm-density"]').focus();
+            await page.keyboard.press('ArrowRight');
+            await page.waitForFunction(()=>document.querySelector('#particle-morph').dataset.particles==='7000');
+            await study.locator('summary').click();
+            await study.evaluate(el=>scrollBy(0,el.getBoundingClientRect().bottom-innerHeight));
+            await study.getByRole('heading',{name:'Inside Alpha',exact:true}).waitFor();
+            assert.equal(await study.getByRole('link',{name:'Discover Alpha'}).getAttribute('href'),'/alpha/');
+            assert.deepEqual(errors,[]);
+            console.log('PASS Pulse and Colophon');
+          } finally { await browser.close(); }
+          JS

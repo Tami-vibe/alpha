@@ -1,13 +1,23 @@
-import { cpSync, createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { pulseApiMiddleware } from './src/pulse/data-platform/api/dev-middleware';
+import { createHash } from 'node:crypto';
+import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { pulseApiMiddleware } from './src/pulse/data-platform/api/dev-middleware.ts';
 import { resolve, relative } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
-const pages = ['capabilities', 'technology', 'approach', 'pulse', 'company', 'contact', 'colophon', 'institutions', 'data-security', 'accessibility', 'privacy', 'cookies', 'products', 'investors', 'brand-identity', 'credits'];
+const pages = ['capabilities', 'technology', 'approach', 'pulse', 'alpha', 'contact', 'colophon', 'institutions', 'data-security', 'accessibility', 'privacy', 'cookies', 'investors', 'brand-identity', 'credits'];
 /** Canonical directory URLs work in Vite dev/preview and static multipage hosts. */
 function directoryRoutes(): Plugin {
   const middleware = (request: { url?: string }, response: { writeHead: (status: number, headers: Record<string, string>) => void; end: () => void }, next: () => void) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
     const route = url.pathname.slice(1);
+    if (['company', 'company/', 'company/index.html'].includes(route)) {
+      response.writeHead(308, { Location: `/alpha/${url.search}` }); response.end(); return;
+    }
+    if (['products', 'products/', 'products/index.html'].includes(route)) {
+      response.writeHead(308, { Location: `/pulse/${url.search}` }); response.end(); return;
+    }
+    if (['billing', 'billing/', 'billing/index.html'].includes(route)) {
+      response.writeHead(308, { Location: '/contact/' }); response.end(); return;
+    }
     if (route === 'engineering' || route === 'engineering/') {
       response.writeHead(302, { Location: `/technology/${url.search}` }); response.end(); return;
     }
@@ -44,15 +54,66 @@ function criticalChrome(): Plugin {
   return {
     name: 'critical-chrome',
     transformIndexHtml(html, ctx) {
-      let out = html;
+      // The frame is shared across *every* page, including the unchanged motion study.
+      const pulse = ctx.path.startsWith('/pulse/');
+      const wave = '<svg class="alpha-wave" width="24" height="19" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h5l3-6 4 13 4-14 3 7h7" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+      const destinations = [['Alpha','alpha'], ['Technology','technology'], ['Approach','approach']];
+      if (pulse) destinations.push(['Pulse','pulse']);
+      const links = destinations.map(([label, slug], index) => {
+        const href = '/' + slug + '/';
+        const current = ctx.path.startsWith(href) ? ' aria-current="page"' : '';
+        return `<a href="${href}" aria-label="${label}"${current} data-index="0${index+1}">${slug==='pulse'?wave:''}<span>${label}</span></a>`;
+      }).join('');
+      const actions = pulse
+        ? `<a data-session-link="login" href="/pulse/#login">Log in</a>
+           <a data-session-link="register" class="alpha-action" href="/pulse/#register">Register free</a>`
+        : `<a class="alpha-action" href="/pulse/">${wave}Pulse</a>`;
+      const header = (previous: string) => {
+        const logo = previous.match(/<a\b[^>]*href="\/"[^>]*>([\s\S]*?)<\/a>/)?.[1];
+        if (!logo) throw new Error('Missing Alpha logo in ' + ctx.path);
+        return `<header class="site-header alpha-header">
+          <a href="/" class="alpha-lockup" aria-label="Alpha Digital Company, home">${logo}<span>Alpha</span><sup>Digital</sup></a>
+          <nav aria-label="Main">${links}</nav>
+          <div class="alpha-actions">${actions}</div>
+          <button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span aria-hidden="true"></span></button>
+          <nav id="mobile-menu" aria-label="Mobile" hidden>${links}</nav>
+        </header>`;
+      };
+      const groups: [string, string[][]][] = [
+        ['Explore', [['Alpha','alpha'],['Technology','technology'],['Approach','approach'],['Capabilities','capabilities']]],
+        ['Resources', [['Institutions','institutions'],['Brand identity','brand-identity'],['Credits &amp; licenses','credits'],['Contact','contact']]],
+        ['Trust', [['Data &amp; security','data-security'],['Accessibility','accessibility'],['Privacy policy','privacy'],['Cookie policy','cookies']]]
+      ];
+      const footer = `<footer class="alpha-footer theme-dark">
+        <div class="alpha-directory">
+          ${ctx.path === '/index.html' || ctx.path === '/' ? '' : `<div class="alpha-invitation">
+            <p>Sales and spending<br>at a glance<span>.</span></p>
+            <a${pulse ? ' data-session-link="explore"' : ''} href="/pulse/">Explore Pulse free</a>
+          </div>`}
+          <nav aria-label="Footer">${groups.map(([name, items]) =>
+            `<div><h2>${name}</h2>${items.map(([text,slug])=>`<a href="/${slug}/"${ctx.path.startsWith('/'+slug+'/') ? ' aria-current="page"' : ''}>${text}</a>`).join('')}</div>`).join('')}</nav>
+        </div>
+        <div class="alpha-signature"><canvas aria-hidden="true" data-effect-pending></canvas><span>Alpha</span></div>
+        <div class="alpha-colophon"><span>© 2026 Alpha Digital Company</span><a href="#alpha-top">Back to top ↑</a></div>
+      </footer>`;
+      let out = html
+        .replace(/<header\b[^>]*class="site-header\b[\s\S]*?<\/header>/, header)
+        .replace(/<footer\b[^>]*class="theme-dark[^"]*"[\s\S]*?<\/footer>/, footer)
+        .replace('<body>', '<body id="alpha-top">')
+        .replaceAll('href="/company/', 'href="/alpha/');
+      if (out.includes('<main id="main"') && !out.includes('href="#main"')) {
+        out = out.replace('<header class="site-header alpha-header">', '<a class="alpha-skip" href="#main">Skip to content</a>$&');
+      }
+      if (/^\/(?:alpha|company)(?:\/index\.html|\/)?$/.test(ctx.path)) {
+        out = out.replace('</head>', '<link rel="canonical" href="/alpha/"></head>');
+      }
+      if (ctx.server && devAPI) out = out.replace('<head>', '<head><meta name="pulse-service" content="same-origin">');
       if (!out.includes('id="critical-icon-size"')) {
         out = out.replace('</head>', `${iconStyle}</head>`);
       }
-      if (!out.includes('/src/styles/base.css')) {
-        const pulse = /pulse/i.test(ctx.filename ?? ctx.path ?? '')
-          ? '<link rel="stylesheet" href="/src/pages/pulse/style.css">'
-          : '';
-        out = out.replace('</head>', `${sharedLinks}${pulse}</head>`);
+      // Production already links fingerprinted CSS bundles. Raw source paths exist only in dev.
+      if (ctx.server && !out.includes('/src/styles/base.css')) {
+        out = out.replace('</head>', `${sharedLinks}</head>`);
       }
       return out;
     },
@@ -79,7 +140,7 @@ function slimItalyData(): Plugin {
     return null;
   } };
 }
-/** Copy published Pulse API snapshots beside the Pulse page (publicDir is disabled). */
+/** Local publisher tooling only. Public builds must never copy the dashboard snapshots. */
 function pulseApiAssets(): Plugin {
   // Explicit local candidate selection; the default published API is unchanged.
   const candidate = process.env.PULSE_API_STAGE;
@@ -87,20 +148,29 @@ function pulseApiAssets(): Plugin {
   if(candidate && realpathSync(resolve(candidate))!==realpathSync(expected))throw new Error('Only the Italy foundation candidate may be previewed');
   if(candidate){const certificate=JSON.parse(readFileSync(resolve(expected,'v1/publication.json'),'utf8'));if(!certificate.stagedOnly||!certificate.validated||certificate.preservedRecords!==835617)throw new Error('Unvalidated Italy candidate');}
   const from = candidate ? expected : resolve('pulse/api');
-  const copy = (outDir: string) => {
-    if (!existsSync(from)) return;
-    // Publishing artifacts (whole catalog, 1-2 GB each) stay in the repo for the pipeline; browsers read per-place files.
-    const internal = new Set(['v1/catalog.json', 'v1/bundle.json', 'v1/catalog-pages', 'v1/coverage.json', 'v1/coverage-matrix.json']);
-    cpSync(from, resolve(outDir, 'pulse/api'), { recursive: true, filter: source => { const rel = relative(from, source).split(/[\\/]/); return !rel.some(part => part.startsWith('.pulse-')) && !internal.has(rel.slice(0, 2).join('/')); } });
-  };
   return {
     name: 'pulse-api-assets',
+    apply: 'serve',
     configureServer(server) {
-      server.middlewares.use(pulseApiMiddleware(from));
+      // Keep explicit local validation available without opening the API on a shared dev server.
+      const local = !server.config.server.host || ['localhost','127.0.0.1','::1'].includes(String(server.config.server.host));
+      if (local && (candidate || process.env.PULSE_LOCAL_QA === '1')) {
+        server.middlewares.use(pulseApiMiddleware(from));
+      } else {
+        // Vite is a developer tool. Block direct source as well as snapshot paths
+        // during normal previews. Deployed traffic uses the Go allowlist.
+        server.middlewares.use((req, res, next) => {
+          let path: string;
+          try { path = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname); }
+          catch { res.writeHead(400).end(); return; }
+          if (!/(?:^|\/)(?:pulse\/api|src\/data)(?:\/|$)/i.test(path)) return next();
+          res.statusCode = 403;
+          res.setHeader('Cache-Control', 'no-store');
+          res.end();
+        });
+      }
     },
-    writeBundle(_options, _bundle) {
-      copy('dist');
-    },
+
   };
 }
 /** Dev only: serve self-hosted basemap archives (PMTiles) with HTTP Range, as object storage does in production.
@@ -120,10 +190,39 @@ function basemapFiles(): Plugin {
     });
   } };
 }
+// Project only approved public examples. Never import the country catalogs into client code.
+function publicExamples() {
+  const read = (id: string) => JSON.parse(readFileSync(resolve('pulse/api/v1/countries', id+'.json'),'utf8')).catalog;
+  const us = read('US'), it = read('IT');
+  return [
+    [us,'BEA:MVSALES:US:LIGHT_SAAR:', 'US light vehicle sales', 'million vehicles · seasonally adjusted annual rate', '2025-11','2026-10'],
+    [it,'EUROSTAT:nama_10_gdp:IT:A:CP_MEUR:', 'Italy GDP', '€ millions · current prices', '2020','2025'],
+    [it,'ISTAT:HH-CONSUMPTION:IT:MEAN:', 'Italy household spending', '€ per household · monthly average', '2024','2025'],
+    [it,'ISTAT:HH-CONSUMPTION:IT:FOOD:', 'Italy food and non-alcoholic beverages', '€ per household · monthly average', '2024','2025'],
+  ].map(([catalog,prefix,name,unit,first,last]) => {
+    const rows = catalog.filter((r:any) => r.id===prefix+r.date && r.date>=first && r.date<=last);
+    rows.sort((a:any,b:any)=>a.date.localeCompare(b.date));
+    if (!rows.length || !rows.every((r:any)=>r.comparisonEligible && Number.isFinite(r.valueNumeric) &&
+      /^https:\/\//.test(r.sourceUrl) && r.license?.attribution && /^[0-9a-f]{64}$/i.test(r.sourceHash)
+      && (['permitted','attribution-required'].includes(r.license.redistribution) ||
+          (r.license.id==='US-Gov-Public-Domain' && !r.license.redistribution)))) {
+      throw new Error('Check public preview eligibility for '+name);
+    }
+    return {name,unit,values:rows.map((r:any)=>({date:r.date,number:r.valueNumeric,status:r.status,
+      // Match editions without publishing the publisher's file URL.
+      source:r.license.attribution,sourceKey:createHash('sha256').update(r.sourceUrl).digest('hex')}))};
+  });
+}
+
+// The developer launcher supplies a loopback port only after the real API responds.
+const devAPI = process.env.ALPHA_DEV_API;
+if (devAPI && !/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(devAPI)) throw Error('Expected a loopback Pulse service');
+
 export default defineConfig({
-  server: { fs: { allow: ['..'] } },
+  define: { __PULSE_EXAMPLES__: JSON.stringify(publicExamples()) },
+  server: { fs: { allow: ['..'] }, proxy: devAPI ? { '^/api/': { target: devAPI, changeOrigin: false } } : undefined },
   appType: 'mpa', publicDir: false, plugins: [slimItalyData(), directoryRoutes(), criticalChrome(), pulseApiAssets(), basemapFiles()],
   build: { outDir: 'dist', sourcemap: false, rollupOptions: {
-    input: { home: 'index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },
+    input: { home: 'index.html', legacyCompany: 'company/index.html', legacyProducts: 'products/index.html', legacyBilling: 'billing/index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },
   } },
 });

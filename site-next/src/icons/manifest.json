@@ -292,9 +292,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 0,
           "component": "HEADER",
           "attributes": {
@@ -1238,9 +1238,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 1,
           "component": "HEADER",
           "attributes": {
@@ -2940,9 +2940,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 3,
           "component": "capabilities",
           "attributes": {
@@ -2965,9 +2965,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 4,
           "component": "contact",
           "attributes": {
@@ -3584,9 +3584,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 2,
           "component": "who",
           "attributes": {
@@ -3606,9 +3606,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 5,
           "component": "NAV",
           "attributes": {
@@ -3954,9 +3954,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 6,
           "component": "NAV",
           "attributes": {
@@ -4302,9 +4302,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 7,
           "component": "NAV",
           "attributes": {
@@ -4650,9 +4650,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 8,
           "component": "NAV",
           "attributes": {
@@ -4998,9 +4998,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 9,
           "component": "NAV",
           "attributes": {
@@ -5368,9 +5368,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 10,
           "component": "NAV",
           "attributes": {
@@ -5716,9 +5716,9 @@
           ]
         },
         {
-          "page": "company",
-          "route": "/company/",
-          "file": "company/index.html",
+          "page": "alpha",
+          "route": "/alpha/",
+          "file": "alpha/index.html",
           "ordinal": 11,
           "component": "NAV",
           "attributes": {
@@ -8307,8 +8307,8 @@
           "component": "mobile menu open state"
         },
         {
-          "page": "company",
-          "route": "/company/",
+          "page": "alpha",
+          "route": "/alpha/",
           "file": "src/shared/secondary-navigation.ts",
           "component": "mobile menu open state"
         },
@@ -8758,7 +8758,7 @@
       "owner": "src/pages/colophon/math-lab.ts",
       "pages": [
         "colophon",
-        "company",
+        "alpha",
         "institutions",
         "data-security",
         "accessibility"
@@ -8819,7 +8819,7 @@
         "capabilities",
         "technology",
         "approach",
-        "company",
+        "alpha",
         "contact",
         "colophon",
         "institutions",
