@@ -23,6 +23,7 @@
 .approach-copy a span {color:var(--alpha-red); font-size:1.25em}
 .approach-copy a:hover {border-color:var(--alpha-red)}
 html[data-page="approach"] {scroll-padding-top:var(--header-height)}
+.case-heading { margin:2rem 0 1.1rem; color:#cdced5; }
 .approach-cases {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,.5vw,12px)}
 .approach-cases details {
   --height:clamp(max(25rem,26vw),calc(100svh - var(--header-height) - 12svh - 15.2vw - 3.5rem),36vw);
@@ -36,6 +37,7 @@ html[data-page="approach"] {scroll-padding-top:var(--header-height)}
   gap:2.25rem; padding:var(--inset); min-height:var(--height); isolation:isolate; overflow:hidden; list-style:none;
 }
 .approach-cases details:not([open]) summary {height:100%}
+.approach-cases details {scroll-margin-top:1.2rem}
 html[data-page] #approach .approach-cases summary:focus-visible {outline:none}
 .approach-cases details:has(summary:focus-visible) {outline:3px solid #7698ff;outline-offset:-3px;z-index:1}
 .approach-cases summary:focus-visible .case-toggle {outline:2px solid white;outline-offset:3px}
@@ -64,12 +66,17 @@ html[data-page] #approach .approach-cases summary:focus-visible {outline:none}
 .case-toggle::after,.case-toggle::before {content:"";width:17px;height:2px;background:currentColor;grid-area:1/1}
 .case-toggle::after {transform:rotate(90deg)}
 .approach-cases details[open] {color:var(--alpha-black);background:var(--alpha-red)}
-.approach-cases [open] summary {min-height:0;gap:1rem;padding-bottom:1.1rem}
-.approach-cases [open] summary::before,.approach-cases [open] .approach-field {display:none}
+.case-followup, .approach-cases [open] .case-question {display:none}
+.approach-cases [open] summary {min-height:0;gap:1rem;padding-bottom:1.1rem;color:white}
+.approach-cases [open] summary::before {background:linear-gradient(120deg,#000d 12%,#0009)}
+.approach-cases [open] .approach-field {background-position-y:34%}
+.approach-cases [open] .guide-next {gap:.7rem; margin-top:.75rem;}
+.approach-cases [open] .guide-next span {color:inherit;}
+.approach-cases [open] .guide-next:hover {border-color:currentColor}
 .approach-cases [open] .case-toggle {color:white;background:var(--alpha-black);border-color:var(--alpha-black)}
 .approach-cases [open] .case-toggle::after {transform:none}
-.approach-cases [open] .case-question {font-size:clamp(1rem,1.16vw,2.4rem); max-width:none;letter-spacing:-.01em;line-height:1.32}
-.case-answer {padding:0 var(--inset) var(--inset);font-size:clamp(1rem,1.12vw,2rem);line-height:1.4;letter-spacing:-.01em}
+.approach-cases [open] .case-followup {display:block;font-size:clamp(1rem,1.16vw,2.4rem); max-width:none;letter-spacing:-.01em;line-height:1.32}
+.case-answer {padding:var(--inset);font-size:clamp(1rem,1.12vw,2rem);line-height:1.4;letter-spacing:-.01em}
 .case-offer {margin-bottom:1rem}
 .case-result {margin-top:1.2rem;padding-top:1rem;border-top:1px solid #0006;font-weight:550}
 .case-result span {display:block; margin-bottom:.5rem}

@@ -1,9 +1,41 @@
+import { publicSeries, comparable, vehicleLabel } from '../pulse/public-series';
 import { initializePage } from '../../shared/layout';
 import { initializeSecondaryNavigation } from '../../shared/secondary-navigation';
 import './style.css';
 
 initializePage('alpha');
 initializeSecondaryNavigation();
+
+// Exercise the same rule the public chart uses. The published readings stay intact.
+const readings = publicSeries.find(row => row.name === 'US light vehicle sales');
+if (readings && readings.values.length >= 3) {
+  const [first, previous, current] = readings.values.slice(-3);
+  const test = document.querySelector<HTMLElement>('#comparison-check figure')!;
+  const months = test.querySelectorAll('.check-periods dd');
+  const dates = test.querySelectorAll('.check-periods dt');
+  const output = test.querySelector('output')!;
+  const button = test.querySelector('button')!;
+  const month = new Intl.DateTimeFormat('en-US', {month:'short', year:'numeric', timeZone:'UTC'});
+  test.querySelector('figcaption')!.textContent = vehicleLabel;
+  test.querySelector('[data-unit]')!.textContent = readings.unit + (current.status === 'estimate' ? ' · Estimate' : '');
+  test.querySelector('small')!.textContent = current.source;
+  [first, previous, current].forEach((reading, i) => {
+    dates[i].textContent = month.format(new Date(reading.date + '-01T00:00:00Z'));
+    months[i].textContent = reading.number.toFixed(3);
+  });
+  function show(skip: boolean) {
+    const start = skip ? first : previous;
+    months[1].textContent = skip ? 'Omitted' : previous.number.toFixed(3);
+    months[1].classList.toggle('omitted', skip);
+    output.textContent = comparable(start, current, 'monthly')
+      ? ((current.number / start.number - 1) * 100).toFixed(2) + '% month over month'
+      : 'No monthly comparison available';
+    button.textContent = skip ? 'Restore the month' : 'Simulate a missing month';
+  }
+  button.onclick = () => show(!months[1].classList.contains('omitted'));
+  show(false);
+  test.hidden = false;
+}
 
 const canvas = document.querySelector<HTMLCanvasElement>('#identity-face')!;
 const photo = document.querySelector<HTMLImageElement>('.identity-art img')!;

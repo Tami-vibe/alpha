@@ -86,10 +86,10 @@ function criticalChrome(): Plugin {
       ];
       const footer = `<footer class="alpha-footer theme-dark">
         <div class="alpha-directory">
-          <div class="alpha-invitation">
+          ${ctx.path === '/index.html' || ctx.path === '/' ? '' : `<div class="alpha-invitation">
             <p>Sales and spending<br>at a glance<span>.</span></p>
             <a${pulse ? ' data-session-link="explore"' : ''} href="/pulse/">Explore Pulse free</a>
-          </div>
+          </div>`}
           <nav aria-label="Footer">${groups.map(([name, items]) =>
             `<div><h2>${name}</h2>${items.map(([text,slug])=>`<a href="/${slug}/"${ctx.path.startsWith('/'+slug+'/') ? ' aria-current="page"' : ''}>${text}</a>`).join('')}</div>`).join('')}</nav>
         </div>
@@ -101,7 +101,7 @@ function criticalChrome(): Plugin {
         .replace(/<footer\b[^>]*class="theme-dark[^"]*"[\s\S]*?<\/footer>/, footer)
         .replace('<body>', '<body id="alpha-top">')
         .replaceAll('href="/company/', 'href="/alpha/');
-      if (out.includes('<main id="main"') && !out.includes('href="#main"') && !ctx.path.startsWith('/colophon/')) {
+      if (out.includes('<main id="main"') && !out.includes('href="#main"')) {
         out = out.replace('<header class="site-header alpha-header">', '<a class="alpha-skip" href="#main">Skip to content</a>$&');
       }
       if (/^\/(?:alpha|company)(?:\/index\.html|\/)?$/.test(ctx.path)) {

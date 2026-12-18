@@ -1,8 +1,8 @@
 import { mountCanvas } from '../pages/colophon/math-lab';
-import { phyllotaxis, chladni, pixels, superformula } from '../pages/colophon/math-renderers';
+import { phyllotaxis, chladni, pixels, superformula, attractor } from '../pages/colophon/math-renderers';
 
 /** Original secondary-page hero parameters, sharing the Colophon lifecycle. */
-export function initializeMathHero(kind: 'capabilities' | 'institutions' | 'data-security' | 'accessibility'): void {
+export function initializeMathHero(kind: 'capabilities' | 'institutions' | 'data-security' | 'accessibility' | 'investors'): void {
   const canvas = document.querySelector<HTMLCanvasElement>('main canvas');
   const art = canvas?.closest('.guide-art');
   if (!canvas || !art) return;
@@ -16,6 +16,7 @@ export function initializeMathHero(kind: 'capabilities' | 'institutions' | 'data
     capabilities: { factory: phyllotaxis, value: 137.5, fps: 30 },
     institutions: { factory: chladni, value: 3, fps: 24 },
     'data-security': { factory: pixels, value: .42, fps: 24 },
+    investors: { factory: attractor, value: -1.4, fps: 30 },
     accessibility: { factory: superformula, value: 6, fps: 30 },
   };
   const study = studies[kind];

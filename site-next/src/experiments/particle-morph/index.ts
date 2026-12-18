@@ -23,7 +23,7 @@ export interface ParticleMorphDependencies extends MotionDependencies {
 }
 const vertexShader=`
 attribute vec3 latinA;attribute vec3 greekAlpha;attribute vec3 alphaLogo;attribute vec3 scatter;attribute vec3 warpField;attribute vec3 color;attribute float size;
-uniform float progress;uniform float warp;uniform float pixelRatio;uniform float mobile;uniform float pointerAmount;uniform vec2 pointer;
+uniform vec4 placement;uniform float intro;uniform float progress;uniform float warp;uniform float pixelRatio;uniform float mobile;uniform float pointerAmount;uniform vec2 pointer;
 varying vec3 vColor;varying float vAlpha;
 float ease(float a,float b,float p){return smoothstep(a,b,p);}
 void main(){
@@ -58,6 +58,24 @@ void main(){
   float textZone=(1.-smoothstep(.44,.7,abs(screen.y)))*(1.-smoothstep(.82,1.1,abs(screen.x)));
   vAlpha=fieldAlpha*smoothstep(.18,1.1,-view.z)*(1.-smoothstep(340.,420.,-view.z));
   vAlpha*=mix(1.,.48,reading)*(1.-textZone*reading*.8);
+  #ifdef ALPHA_FLIGHT
+  // Use the chart's actual projected vertices. The red particle lands on the
+  // selected marker as the live HTML/SVG controller takes over.
+  if(warp<.03) {
+    bool identity=progress>1.;
+    vec3 seed=identity?alphaLogo:latinA;
+    vec2 start=placement.xy+seed.xy*placement.zw*(1.+seed.z*.13);
+    vec2 offset=start-pointer;
+    start+=offset*(1.-smoothstep(0.,.34,length(offset)))*pointerAmount*.35;
+    float k=identity?0.:smoothstep(.0,.98,intro);
+    vec2 dest=mix(start,greekAlpha.xy,k);
+    dest.y+=sin(k*3.14159)*seed.z*.55;
+    gl_Position=vec4(dest,0.,1.);
+    gl_PointSize=clamp(size,1.,4.)*pixelRatio;
+    if(gl_VertexID==0){gl_PointSize=10.*pixelRatio;vColor=vec3(.95,.275,.275);}
+    vAlpha=(1.-smoothstep(.88,1.,k))*(1.-smoothstep(.0,.03,warp));
+  }
+  #endif
 }`;
 const fragmentShader=`precision mediump float;varying vec3 vColor;varying float vAlpha;void main(){if(vAlpha<.01)discard;gl_FragColor=vec4(vColor,vAlpha);}`;
 // The paired vertices share a star's world position. Interpolate opacity along
@@ -108,13 +126,18 @@ const markup=(panels?:string)=>`<div class="pm-stage">
 </div>`;
 
 export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDependencies,config:ParticleMorphConfig={}){
-  const original = config.homepage ? section.innerHTML : undefined;
-  section.classList.add('particle-morph');section.innerHTML=markup(original);
+  const original = config.homepage ? [...section.children] as HTMLElement[] : undefined;
+  section.classList.add('particle-morph');section.innerHTML=markup(original ? '' : undefined);
+  if (original) section.querySelector('.pm-foot')!.before(...original);
   const sheet=document.createElement('style');sheet.textContent=style;section.prepend(sheet);
   const stage=section.querySelector<HTMLElement>('.pm-stage')!,articles=[...section.querySelectorAll<HTMLElement>('.pm-copy')];
   const videoPanel=section.querySelector<HTMLElement>('.pm-video')!,videoFrame=section.querySelector<HTMLElement>('.pm-video-frame')!;
   const finalePanel=section.querySelector<HTMLElement>('.pm-finale')!,fillLayer=section.querySelector<HTMLElement>('.pm-cta-fill')!,darkLabel=section.querySelector<HTMLElement>('.pm-cta-dark')!;
   const phaseLabel=section.querySelector<HTMLElement>('.pm-phase')!,progressBar=section.querySelector<HTMLElement>('.pm-track i')!;
+  const market = stage.querySelector<HTMLElement>('[data-market-preview]');
+  const chapters = [articles[0],articles[1],articles[2],videoPanel,articles[3],finalePanel];
+  const intro = {value:0};
+  let reveal: gsap.core.Timeline | undefined;
   const settings=section.querySelector<HTMLDetailsElement>('.pm-settings')!,shapeSelect=section.querySelector<HTMLSelectElement>('[name=pm-shape]')!;
   const densityInput=section.querySelector<HTMLInputElement>('[name=pm-density]')!,speedInput=section.querySelector<HTMLInputElement>('[name=pm-speed]')!;
   const colorInputs=[...section.querySelectorAll<HTMLInputElement>('.pm-colors input')];
@@ -134,11 +157,27 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   let colors=[...(config.colors??['#ef3b36','#3157ff','#ffffff'])];
   let video = videoFrame.querySelector('video') ?? undefined;
   let filmStarted = false;
+  let leaveTimer = 0;
   function markFilmStarted() { filmStarted = true; }
   function openFilm() {
-    if (location.hash !== '#film' || !trigger || destroyed) return;
-    const top = trigger.start + (trigger.end - trigger.start) * (1.13 / 1.9);
+    if (!trigger || destroyed) return;
+    const skip=location.hash==='#compare-sales';
+    if (!skip && location.hash!=='#film') return;
+    const target=(skip?1.81:1.15)/1.9;
+    const top = trigger.start + (trigger.end - trigger.start) * target;
     window.scrollTo({top,behavior:'instant'});
+    trigger.update();
+    timeline?.progress(target);
+    (skip ? finalePanel.querySelector('a') : video)?.focus({preventScroll:true});
+  }
+  function goToChapter(e:MouseEvent) {
+    const link=(e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!link || !trigger || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (!['#film','#compare-sales'].includes(link.hash)) return;
+    e.preventDefault();
+    if (location.hash!==link.hash) history.pushState(null,'',link.hash);
+    openFilm();
+    if (link.hash==='#film' && video?.paused) void video.play().catch(()=>{});
   }
   function pauseInBackground() {
     if (document.hidden) video?.pause();
@@ -160,6 +199,16 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     lastOverall = state.overall;
     if(ambient&&!scrubbing&&time-last<1000/30-1){frame=requestAnimationFrame(render);return;}
     const dt=Math.min((time-last)/1000||1/60,.05);last=time;
+    // Composite the chart and particles in the same rendered frame. With
+    // software WebGL there can be several GSAP ticks between actual paints.
+    if (market) {
+      const blend=smoothRange(.78,.98,intro.value);
+      const shown=blend*(1-smoothRange(.755,.81,state.overall*1.9));
+      market.style.opacity=String(shown);
+      market.style.visibility=shown>0?'visible':'hidden';
+      renderer.domElement.style.opacity=String(state.progress>1 ? 1 : 1-blend);
+    }
+    material.uniforms.intro.value=intro.value;
     if(ambient)ambientDistance+=dt*.25;
     pointer.amount+=(pointer.target-pointer.amount)*(1-Math.exp(-dt*10));
     material.uniforms.pointerAmount.value=reduced.matches?0:pointer.amount;
@@ -178,7 +227,7 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
         trailMaterial.uniforms.exposure.value = speed * direction * (compact ? .7 : 1.15);
       }
     }
-    renderer.render(scene,camera);
+    if (!section.classList.contains('pm-screen')) renderer.render(scene,camera);
     section.dataset.phase=String(currentPhase < 0 ? 1 : currentPhase + 1);
     section.dataset.progress=state.progress.toFixed(4);
     section.dataset.overall=state.overall.toFixed(4);
@@ -189,7 +238,7 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   function wake(){if(!destroyed&&visible&&!frame){last=performance.now();frame=requestAnimationFrame(render);}}
   async function rebuildGeometry(){
     const version=++revision,count=Math.round(density*(stage.clientWidth<=800?.6:1));
-    const [latinA,greekAlpha,alphaLogo]=await Promise.all([sampleShape(shape,count),sampleShape({kind:'greek'},count),sampleShape({kind:'brand'},count)]);if(destroyed||version!==revision)return;
+    const [latinA,greekAlpha,alphaLogo]=await Promise.all([sampleShape(shape,count),market ? new Float32Array(count*3) : sampleShape({kind:'greek'},count),sampleShape({kind:'brand'},count)]);if(destroyed||version!==revision)return;
     const targets=sampleNarrativeTargets(count),random=randomSource(63),sizes=new Float32Array(count),palette=new Float32Array(count*3);
     for(let i=0;i<count;i++)sizes[i]=.8+Math.pow(random(),3)*3.4;
     colorize(palette);
@@ -218,13 +267,15 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
         scene.add(trails);
       }
     }
+    if(market) sampleChart();
     section.dataset.particles=String(count);section.dataset.particleRevision=String(version);wake();
   }
   function setScrollLength(){
-    // Extend the ending while retaining the original five-chapter scroll distance.
+    if(market){section.style.setProperty('--pm-scroll','590svh');return;}
     section.style.setProperty('--pm-scroll',`calc(${(600/speed-100)*1.9+100}svh + 64.8px)`);
   }
   function updateFill(value:number){
+    if(!fillLayer || !darkLabel)return;
     fillLayer.style.transform=`scaleX(${value})`;
     darkLabel.style.clipPath=`inset(0 ${(1-value)*100}% 0 0)`;
   }
@@ -237,6 +288,25 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     if(reduced.matches){currentPhase=-1;videoPanel.inert=finalePanel.inert=false;articles.forEach(el=>el.inert=false);updateFill(1);wake();return;}
     deps.gsap.set([...articles,videoPanel,finalePanel],{autoAlpha:0,y:18});deps.gsap.set(articles[0],{autoAlpha:1,y:0});
     timeline=deps.gsap.timeline({paused:true,onUpdate:()=>{syncAccessibility();wake();}});
+    if (market) {
+      // Six chapters. The chart is usable without scrolling, and neither clock
+      // scrubs the film itself. Its full-frame hold takes 20% of the journey.
+      reveal=deps.gsap.timeline({onUpdate:wake,onComplete:()=>{market.inert=false;wake();}});
+      market.inert=true;
+      market.style.visibility='hidden';
+      reveal.to(intro,{value:1,duration:1.45,ease:'power1.inOut'},1.05);
+      timeline.to(state,{overall:1,duration:1.9,ease:'none'},0)
+        .to(state,{progress:2,duration:.12},1.16)
+        .to(state,{warp:1,duration:.25,ease:'sine.inOut'},1.565);
+      for(const [i,start] of [.26,.50,.784,1.38,1.64].entries()) {
+        timeline.to(chapters[i],{autoAlpha:0,y:-15,duration:.044},start-.036)
+          .to(chapters[i+1],{autoAlpha:1,y:0,duration:.05},start-.016);
+      }
+      timeline.fromTo(videoFrame,{width:'66%',height:'49%',borderRadius:'16px'},
+        {width:'100%',height:'100%',borderRadius:'0px',duration:.15,ease:'power2.inOut'},.81)
+        .to(phaseLabel.parentElement!,{autoAlpha:0,duration:.05},.85)
+        .to(phaseLabel.parentElement!,{autoAlpha:1,duration:.05},1.39);
+    } else {
     timeline.to(state,{overall:1,duration:1.9,ease:'none'},0)
       .to(state,{progress:1,duration:1,ease:'none'},0)
       .to(state,{cameraDistance:7.5,cameraX:0,rotation:0,duration:.24,ease:'sine.inOut'},.46)
@@ -252,45 +322,80 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
       .to(finalePanel,{autoAlpha:1,y:0,duration:.10,ease:'sine.out'},1.57)
       .fromTo(finalePanel.querySelectorAll('.pm-cta-group p,.pm-cta'),{y:12,opacity:0},{y:0,opacity:1,duration:.06,stagger:.01,ease:'sine.out'},1.60)
       .to(state,{fill:1,duration:.20,ease:'none'},1.70);
-    // Only the homepage film grows to the viewport. Scrubbing backwards closes it.
-    if (config.homepage) {
-      timeline.fromTo(videoFrame, {clipPath:'inset(30% 17%)'},
-        {clipPath:'inset(0% 0%)',duration:.105,ease:'power2.inOut'}, .96);
-      // Keep the entire film and native controls inside the expanding aperture.
-      if (video) timeline.fromTo(video, {width:'66%',height:'40%'},
-        {width:'100%',height:'100%',duration:.105,ease:'power2.inOut'}, .96);
-      timeline.to(phaseLabel.parentElement!, {autoAlpha:0,duration:.08}, 1.04)
-        .to(phaseLabel.parentElement!, {autoAlpha:1,duration:.08}, 1.22);
     }
     trigger=deps.ScrollTrigger.create({trigger:section,start:'top top+=72',end:'bottom bottom',animation:timeline,scrub:.4,invalidateOnRefresh:true});
     syncAccessibility();wake();
   }
   function syncAccessibility(){
-    if (config.homepage) {
-      const time = state.overall * 1.9;
-      sound?.update(time);
-      section.classList.toggle('pm-screen', time > 1.045 && time < 1.22);
-    }
-    const phase=(config.homepage ? state.overall >= 1.57/1.9 : state.warp > .01) ? 5 : Math.min(4,Math.floor(state.progress*5));
+    const time=state.overall*1.9;
+    const phase=market ? [.26,.50,.784,1.38,1.64].filter(t=>time>=t).length
+      : state.warp>.01 ? 5 : Math.min(4,Math.floor(state.progress*5));
     progressBar.style.transform=`scaleX(${state.overall})`;updateFill(state.fill);
-    if(currentPhase!==phase){
+    if(currentPhase!==phase) {
       currentPhase=phase;phaseLabel.textContent=`0${phase+1} / 06`;
-      articles.forEach((article,i)=>article.inert=i!==phase);
+      if (market) chapters.forEach((el,i)=>el.inert=i!==phase);
+      else articles.forEach((article,i)=>article.inert=i!==phase);
     }
-    const videoActive=state.progress>=.9&&state.warp<.14;
+    const videoActive=market?phase===3:state.progress>=.9&&state.warp<.14;
     videoPanel.inert=!videoActive;videoPanel.style.pointerEvents=videoActive?'auto':'none';
-    finalePanel.inert=state.overall<1.57/1.9;
-    if (video && config.homepage) {
-      // Wait for the full frame. Scrubbing and manual pauses must not restart playback.
-      if (!videoActive) filmStarted = false;
-      const time = state.overall * 1.9;
-      if (time >= 1.065 && time < 1.14 && !filmStarted && !document.hidden && video.paused) {
-        filmStarted = true;
-        video.muted = true;
-        void video.play().catch(() => { /* Native controls remain available. */ });
+    finalePanel.inert=phase!==5;
+    if (market) {
+      if (phase>0 && reveal && reveal.progress()<1) reveal.progress(1);
+      market.inert=phase>2 || (reveal?.progress()??0)<1;
+      if (!videoActive) sound?.update(time);
+      section.classList.toggle('pm-screen', time>.885 && time<1.38);
+      // Ignore transient timeline positions during layout and direct jumps past the film.
+      const position=trigger ? (window.scrollY-trigger.start)/(trigger.end-trigger.start) : 0;
+      if (video && time>=.96 && time<1.344 && position>.45 && position<.74 && !filmStarted && !document.hidden && video.paused) {
+        filmStarted=true;
+        void video.play().catch(()=>{});
       }
     }
-    if(!videoActive&&!video?.paused)video?.pause();
+    // A refresh temporarily rewinds the timeline. Pause only if the
+    // visitor actually left the film after the scrub has settled.
+    if (videoActive && leaveTimer) { clearTimeout(leaveTimer); leaveTimer=0; }
+    if (!videoActive && !restoringFilm && video && !video.paused && !leaveTimer) {
+      leaveTimer=window.setTimeout(()=>{
+        leaveTimer=0;
+        if (videoPanel.inert && !destroyed) video?.pause();
+      },110);
+    }
+  }
+  function sampleChart(){
+    const trace=market?.querySelector<SVGPolylineElement>('.preview-trace');
+    const field=trace?.ownerSVGElement;
+    if(!field || !trace || !geometry) return;
+    const {width,height,left,top}=stage.getBoundingClientRect();
+    const box=field.getBoundingClientRect(), area=market!.getBoundingClientRect();
+    const side=Math.min(area.width*.85,area.height*.9);
+    const x=(v:number)=>2*(v-left)/width-1, y=(v:number)=>1-2*(v-top)/height;
+    material.uniforms.placement.value.set([x(area.left+area.width/2),y(area.top+area.height/2),side/width/2.1,side/height/2.1]);
+    const points=Array.from(trace.points), attr=geometry.attributes.greekAlpha;
+    if(points.length<2)return;
+    const marker=market!.querySelector('.preview-point')!.getBoundingClientRect();
+    attr.setXYZ(0,x(marker.left+marker.width/2),y(marker.top+marker.height/2),0);
+    for(let i=1;i<attr.count;i++){
+      const k=i% (points.length-1), a=points[k], b=points[k+1], t=i/attr.count;
+      attr.setXYZ(i,x(box.left+(a.x+(b.x-a.x)*t)*box.width/100),y(box.top+(a.y+(b.y-a.y)*t)*box.height/100),0);
+    }
+    attr.needsUpdate=true;
+  }
+  let restoringFilm=false;
+  let viewportWidth=innerWidth, viewportHeight=innerHeight;
+  function keepFilm(){
+    if (innerWidth===viewportWidth && innerHeight===viewportHeight) return;
+    viewportWidth=innerWidth;viewportHeight=innerHeight;
+    // Before ScrollTrigger measures a rotated screen, move the playhead to
+    // the middle of the hold. No scroll listener is needed for this.
+    if (!trigger || !section.classList.contains('pm-screen')) return;
+    restoringFilm=true;
+    const fraction=1.15/1.9;
+    const top=scrollY+section.getBoundingClientRect().top-72;
+    window.scrollTo({top:top+(section.offsetHeight-innerHeight+72)*fraction,behavior:'instant'});
+    trigger.refresh();
+    trigger.update();
+    timeline?.progress(fraction);
+    restoringFilm=false;
   }
   function resize(){
     if(!renderer)return;
@@ -299,9 +404,13 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     const nextCompact=width<=800;
     material.uniforms.mobile.value=nextCompact?1:0;
     if(compact!==undefined&&compact!==nextCompact)void rebuildGeometry().catch(showError);
-    compact=nextCompact;wake();
+    compact=nextCompact;if (market) sampleChart();wake();
   }
-  const resizeObserver=new ResizeObserver(resize),intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else{cancelAnimationFrame(frame);frame=0;video?.pause();}},{rootMargin:'120px'});
+  let layoutFrame=0;
+  const resizeObserver=new ResizeObserver(()=>{
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame=requestAnimationFrame(resize);
+  }),intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else{cancelAnimationFrame(frame);frame=0;video?.pause();}},{rootMargin:'120px'});
   const move=(event:PointerEvent)=>{
     if(reduced.matches||event.pointerType==='touch')return;
     const bounds=stage.getBoundingClientRect();pointer.x=(event.clientX-bounds.left)/bounds.width*2-1;pointer.y=1-(event.clientY-bounds.top)/bounds.height*2;pointer.target=1;wake();
@@ -334,7 +443,9 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   const replayButton=section.querySelector<HTMLButtonElement>('.pm-replay')!;
   if (config.homepage) {
     stage.querySelector('.pm-bar')?.remove();
+    window.addEventListener('resize',keepFilm,true);
     window.addEventListener('hashchange',openFilm);
+    section.addEventListener('click',goToChapter);
     video?.addEventListener('play',markFilmStarted);
     document.addEventListener('visibilitychange',pauseInBackground);
   } else {
@@ -347,7 +458,7 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   try{
     const T=deps.three;renderer=new T.Renderer({alpha:false,antialias:false,powerPreference:'low-power'});renderer.setClearColor(0x000000,1);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.domElement.className='pm-canvas';renderer.domElement.setAttribute('aria-hidden','true');stage.prepend(renderer.domElement);
     scene=new T.Scene();camera=new T.Camera(44,1,.1,600);
-    material=new T.Material({defines:config.homepage ? {ALPHA_FLIGHT:1} : {},transparent:true,depthWrite:false,vertexShader,fragmentShader,uniforms:{progress:{value:0},warp:{value:0},pixelRatio:{value:Math.min(devicePixelRatio,1.5)},mobile:{value:0},pointer:{value:new Float32Array(2)},pointerAmount:{value:0}}});
+    material=new T.Material({defines:config.homepage ? {ALPHA_FLIGHT:1} : {},transparent:true,depthWrite:false,vertexShader,fragmentShader,uniforms:{placement:{value:new Float32Array(4)},intro:{value:0},progress:{value:0},warp:{value:0},pixelRatio:{value:Math.min(devicePixelRatio,1.5)},mobile:{value:0},pointer:{value:new Float32Array(2)},pointerAmount:{value:0}}});
     void rebuildGeometry().then(()=>{if(destroyed)return;configureNarrative();resizeObserver.observe(stage);intersection.observe(stage);resize();deps.ScrollTrigger.refresh();
       if (config.homepage) requestAnimationFrame(openFilm);
     }).catch(showError);
@@ -355,10 +466,14 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   return dispose;
   function dispose(){
     if (destroyed) return;
+    clearTimeout(leaveTimer);cancelAnimationFrame(layoutFrame);
     destroyed=true;revision++;cancelAnimationFrame(frame);trigger?.kill();timeline?.kill();resizeObserver.disconnect();intersection.disconnect();video?.pause();
     replayButton.removeEventListener('click',replay);settings.removeEventListener('change',settingsChange);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',leave);reduced.removeEventListener('change',preference);
     if (config.homepage) {
+      window.removeEventListener('resize',keepFilm,true);
       window.removeEventListener('hashchange',openFilm);
+      section.removeEventListener('click',goToChapter);
+      reveal?.kill();
       video?.removeEventListener('play',markFilmStarted);
       document.removeEventListener('visibilitychange',pauseInBackground);
       section.classList.remove('pm-screen');
@@ -366,7 +481,8 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     sound?.dispose();trails?.geometry.dispose();trailMaterial?.dispose();
     geometry?.dispose();material?.dispose();renderer?.dispose();section.replaceChildren();
     if (original !== undefined) {
-      section.innerHTML=original;
+      section.replaceChildren(...original);
+      for(const el of [...original,videoFrame]) {el.inert=false;el.removeAttribute('style');}
       section.classList.remove('particle-morph','pm-reduced');
       section.style.removeProperty('--pm-scroll');
       for (const key of ['phase','progress','overall','warp','fill','cameraZ','particles','particleRevision']) delete section.dataset[key];

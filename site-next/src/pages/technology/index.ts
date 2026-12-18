@@ -1,4 +1,4 @@
-import { latestComparison, vehicleLabel, vehicleCoverage, vehicleRate } from '../pulse/public-series';
+import { vehicleComparisonUrl, latestComparison, vehicleLabel, vehicleCoverage, vehicleRate } from '../pulse/public-series';
 import { initializePage } from '../../shared/layout';
 import { initializeSecondaryNavigation } from '../../shared/secondary-navigation';
 import { initializeTorus } from './torus';
@@ -36,6 +36,9 @@ function comparison(): string[] {
   const movement = change === 0 ? 'held steady' : (change > 0 ? 'rose ' : 'fell ') + Math.abs(change).toFixed(2) + '%';
   stage.querySelector('#layer-3')!.textContent =
     `The US sales pace ${movement} from ${month(a.date)} to ${month(b.date)}. A dealer can compare that change with local sales.`;
+  evidence.querySelector('[data-calculation]')!.textContent =
+    `(${b.number.toFixed(3)} − ${a.number.toFixed(3)}) ÷ ${a.number.toFixed(3)} ≈ ${delta}`;
+  document.querySelector<HTMLAnchorElement>('.tech-sample a')!.href = vehicleComparisonUrl(b.date);
   evidence.hidden = false;
   return ['United States', month(a.date)+' → '+month(b.date), delta+' month over month'];
 }

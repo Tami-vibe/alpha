@@ -260,6 +260,7 @@ html[data-page]:not([data-page="colophon"]) :is(main,footer) :is(a,button,input,
   margin-inline:var(--alpha-gutter); padding-block:clamp(28px,5svh,78px) clamp(18px,3svh,46px);
   display:grid; grid-template-columns:36fr 64fr; gap:2vw;
 }
+.alpha-directory > nav:only-child { grid-column:1 / -1; }
 .alpha-invitation p {
   font-size:clamp(1.6rem,2.78vw,5rem); font-weight:500; line-height:1.06; letter-spacing:-.055em;
 }
@@ -435,6 +436,8 @@ html[data-page]:not([data-page="colophon"]) :is(main,footer) :is(a,button,input,
   font-size:clamp(1.04rem,1.35vw,2rem); line-height:1.5; letter-spacing:-.015em;
   max-width:58ch; color:#35363b; text-wrap:pretty;
 }
+.guide-notes p a { text-decoration:underline; text-underline-offset:.18em; }
+.guide-notes p a:hover { text-decoration-color:var(--alpha-red); }
 .guide-notes kbd { font-family:var(--font-mono); border:1px solid #bfc0c6; padding:.04em .3em; font-size:.88em; }
 .guide-next {
   display:inline-flex; align-items:center; gap:1rem; font-size:clamp(1rem,1.12vw,1.6rem);

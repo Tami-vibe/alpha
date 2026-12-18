@@ -56,6 +56,8 @@ function auth(register: boolean) {
       <label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
       <label>Password<input type="password" name="password" autocomplete="${register ? 'new' : 'current'}-password" required minlength="12" maxlength="128">
       ${register ? '<small>Use at least 12 characters.</small>' : ''}</label>
+      ${register ? '<small>See <a href="/data-security/">what Pulse saves</a> and check the <a href="/privacy/">privacy policy</a>.</small>' :
+        '<small>Need help signing in? <a href="/contact/?topic=support">Contact support</a>. Never email your password.</small>'}
       ${button(register ? 'Create free account' : 'Log in')}
     </form>
     <p>${register ? 'Already registered? <a href="#login">Log in</a>' : 'New to Pulse? <a href="#register">Create a free account</a>'}</p>
@@ -68,7 +70,8 @@ function preferences(user: User) {
     <p>All fields are optional. Start with one market or <a href="#dashboard">skip to your dashboard</a>. You can update these choices later.</p>
     <p>Separate choices with commas. Include a country when adding a city. Coverage varies by place and sector.</p>
     <form data-action="preferences">
-    ${fields.map(([key,label,hint])=>`<label>${label}<input name="${key}" placeholder="${hint}" maxlength="1000" value="${escape(user.preferences[key].join(', '))}"></label>`).join('')}
+    ${fields.map(([key,label,hint])=>`<label>${label}<input name="${key}" placeholder="${hint}" maxlength="1000" value="${escape(user.preferences[key].join(', '))}"></label>
+      ${key==='locations'?'<small role="status" data-coverage></small>':''}`).join('')}
     ${button('Save preferences')}</form>`;
 }
 
@@ -88,7 +91,7 @@ function account(user: User) {
       <span role="status"></span>
     </div>
     <form data-action="logout">${button('Log out')}</form>
-    <details><summary>Delete account</summary>
+    <details class="pmember-delete"><summary>Delete account</summary>
       <p>This permanently deletes your account, preferences and saved research.</p>
       <form data-action="delete">
         <label>Confirm password<input type="password" name="password" autocomplete="current-password" required></label>
@@ -150,7 +153,7 @@ function workspace(body: HTMLElement, user: User, rows: Metric[], savedOnly: boo
   const missing = user.preferences.locations.filter(name=>!places.some(place=>normalize(place).split(', ').includes(normalize(name))));
   const hasPrefs = Object.values(user.preferences).some(values=>values.length);
   body.innerHTML = `<h1>${savedOnly?'Saved research':'My Pulse'}</h1>
-    ${savedOnly?'':`<p>${hasPrefs ? 'Your chosen places and matching topics appear first.' : 'Choose your markets to bring relevant observations to the top.'} <a href="#preferences">Edit preferences</a></p>
+    ${savedOnly?'<p><a href="#dashboard">Browse figures to save</a></p>':`<p>${hasPrefs ? 'Matches reflect your chosen places and topics. Growth is shown separately when periods are comparable.' : 'Choose your markets to bring relevant observations to the top.'} <a href="#preferences">Edit preferences</a></p>
     ${missing.length ? `<p>No direct coverage for ${escape(missing.join(', '))}. Other places are shown separately.</p>` : ''}`}
     ${savedOnly ? '' : marketWatch(ranked,user.preferences)}
     <div class="pmember-filters">
@@ -232,7 +235,8 @@ export function mountMember(root: HTMLElement, showIndicators: () => void): void
     const nav=root.querySelector<HTMLElement>('.pmember-nav')!;
     const failure = (error: unknown) => {
       if (signal.aborted) return;
-      alert.textContent=error instanceof Error ? error.message : 'Please try again.';
+      alert.textContent=error instanceof TypeError ? 'Pulse could not connect. Check your connection and try again.' :
+        error instanceof Error ? error.message : 'Please try again.';
       alert.scrollIntoView({block:'nearest'});
     };
     async function request<T>(action:string,method='GET',data?:unknown): Promise<T> {
@@ -255,7 +259,7 @@ export function mountMember(root: HTMLElement, showIndicators: () => void): void
       if (user && publicForm) {location.hash='dashboard';return}
       owner=user?.email;
       if (user) nav.innerHTML=`<nav aria-label="My Pulse">${Object.entries(pages).map(([name,label])=>
-        `<a href="#${name}" ${path===name?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
+        `<a href="#${name}" ${path===name?'aria-current="page"':''}>${label}</a>`).join('')}<a href="#indicators">Public indicators</a></nav>`;
       if (user && (path==='dashboard'||path==='saved')) {
         const rows=await request<Metric[]>('market');
         const update=workspace(body,user,rows,path==='saved',signal);
@@ -275,6 +279,27 @@ export function mountMember(root: HTMLElement, showIndicators: () => void): void
         },{signal});
       } else {
         body.innerHTML=user ? (path==='preferences'?preferences(user):account(user)) : auth(path==='register');
+        if (user && path==='preferences') {
+          const input = body.querySelector<HTMLInputElement>('[name="locations"]')!;
+          const hint = body.querySelector<HTMLElement>('[data-coverage]')!;
+          // Load the private catalog only on demand, once per visit to Preferences.
+          input.addEventListener('focus', async () => {
+            hint.textContent='Checking available places…';
+            try {
+              const rows = await request<Metric[]>('market');
+              const places = new Set(rows.flatMap(r=>normalize(r.location).split(', ')));
+              const describe = () => {
+                const query = unique(input.value.split(',').map(s=>s.trim()).filter(Boolean));
+                const missing = query.filter(place=>!places.has(normalize(place)));
+                hint.textContent = !query.length ? 'Enter a place to check current coverage.' :
+                  missing.length ? 'No direct match for '+missing.join(', ')+'. You can still save your choices.' :
+                  'These places appear in the current catalog. Available indicators vary by place.';
+              };
+              input.addEventListener('input', describe, {signal});
+              describe();
+            } catch { if (!signal.aborted) hint.textContent='Coverage is unavailable. You can still save your choices.'; }
+          }, {signal, once:true});
+        }
       }
       if(path==='account') {
         const record=body.querySelector<HTMLElement>('#account-record')!;
@@ -327,7 +352,7 @@ export function mountMember(root: HTMLElement, showIndicators: () => void): void
       },{signal});
     } catch(error) {
       if (!signal.aborted) {
-        body.innerHTML='<a href="/pulse/">Back to Pulse</a>';
+        body.innerHTML='<a href="#indicators">Return to public indicators</a>';
         failure(error);
       }
     }

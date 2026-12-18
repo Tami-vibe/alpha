@@ -1,7 +1,8 @@
 import { initializePage } from '../../shared/layout';
 import { hasPulseService, initializeSecondaryNavigation } from '../../shared/secondary-navigation';
 import './intro.css';
-import { mountPreview } from './preview';
+import { mountPreview, period } from './preview';
+import { latestComparison } from './public-series';
 
 // The public entry has no imports from the data-bearing dashboard or its charts.
 initializePage('pulse');
@@ -20,8 +21,14 @@ const counter = caption.querySelector('[data-phase]')!;
 const beat = caption.querySelector('[data-beat]')!;
 const label = opening.querySelector('.alpha-label')!;
 const summary = [...opening.querySelectorAll<HTMLElement>('.pulse-summary p')];
+const example=latestComparison('US light vehicle sales','monthly');
+if(example) {
+  const {current,previous,fraction}=example;
+  summary[0].textContent='US vehicle sales · '+period(current.date)+' vs '+period(previous.date)+' · '+
+    (fraction<0?'−':fraction>0?'+':'')+Math.abs(fraction*100).toFixed(2)+'% in the seasonally adjusted annual rate (BEA).';
+}
 const chapters = [
-  'Scroll to explore ↓', 'A rise in orders', 'National sales',
+  'Scroll to explore ↓', 'A drop in orders', 'National sales',
   'Local orders', 'Available stock', 'Test a change'
 ];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -170,6 +177,21 @@ function openWorkspace() {
     root.innerHTML = '<p role="alert">Could not load your workspace. <a href="/pulse/">Back to Pulse</a></p>';
   });
 }
+// Header links still work without JS. Keep the selected public reading through
+// ordinary in-page navigation to the account service and back.
+function openSession(event:MouseEvent) {
+  if (!location.search || event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey ||
+      event.altKey || event.shiftKey || !(event.target instanceof Element)) return;
+  const link=event.target.closest<HTMLAnchorElement>('a[data-session-link],a[data-member-cta]');
+  if (!link?.hash || link.pathname!==location.pathname || link.origin!==location.origin) return;
+  event.preventDefault();
+  location.hash=link.hash;
+}
+document.addEventListener('click',openSession);
 window.addEventListener('hashchange', openWorkspace);
+if(import.meta.hot) import.meta.hot.dispose(()=>{
+  document.removeEventListener('click',openSession);
+  window.removeEventListener('hashchange',openWorkspace);
+});
 openWorkspace();
 startStory();

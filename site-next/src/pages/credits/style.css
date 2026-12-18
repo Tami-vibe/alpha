@@ -1,5 +1,7 @@
 .credit-specimen { font-size:clamp(8rem,15vw,28rem); line-height:1; align-self:center; justify-self:center; letter-spacing:-.08em; font-weight:530; }
 .credit-specimen span { color:var(--alpha-red); }
+.credits-content .credit-type { font-size:clamp(2rem,4.4vw,5rem); letter-spacing:-.06em; }
+.credit-type span { font: .55em var(--font-mono); letter-spacing:0; }
 .credits-content section > div { min-width:0; }
 .credits-content p + p { margin-top:1em; }
 .credits-content a { text-decoration:underline; text-underline-offset:.16em; text-decoration-thickness:1px; }

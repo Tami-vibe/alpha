@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contact | Alpha Digital Company</title>
-<meta name="description" content="Get help with Pulse, report an accessibility barrier or ask about your account.">
+<meta name="description" content="Ask a business question, get help with Pulse or report an accessibility barrier.">
 <style>
   #contact { background:var(--alpha-black); color:var(--alpha-white); }
   #contact .hero-eyebrow::before { content:""; display:inline-block; width:6px; height:6px; margin-right:.75rem; background:var(--alpha-red); vertical-align:middle; }
   #contact h1 { font-size:clamp(3rem,7.5vw,10rem); letter-spacing:-.068em; }
   #contact h1 span { color:var(--alpha-red); }
   #contact .hero-description { max-width:48ch; color:#c6c6ce; }
-  .contact-row { margin-top:clamp(3rem,7vw,7rem); padding-block:2rem; border-block:1px solid var(--alpha-edge); display:flex; flex-wrap:wrap; align-items:center; gap:1.5rem; }
+  .contact-topics:not([hidden]) { display:flex; gap:clamp(.75rem,2vw,2rem); margin-top:1rem; flex-wrap:wrap; }
+  .contact-topics button { min-height:44px; color:#c6c6ce; cursor:pointer; border-bottom:2px solid #49494f; }
+  .contact-topics button[aria-pressed=true] { color:var(--alpha-white); border-color:var(--alpha-red); }
+  .contact-row { margin-top:clamp(2rem,4vw,4rem); padding-block:2rem; border-block:1px solid var(--alpha-edge); display:flex; flex-wrap:wrap; align-items:center; gap:1.5rem; }
   .contact-address { flex:auto; min-width:0; font-size:clamp(1.35rem,3.6vw,5rem); line-height:1.18; letter-spacing:-.045em; overflow-wrap:anywhere; user-select:all; }
   .contact-tools { display:flex; flex-wrap:wrap; gap:.75rem; }
   .contact-tools button { color:inherit; background:transparent; border-color:#65656f; }
@@ -22,7 +25,11 @@
     <div class="container-site secondary-hero secondary-hero--contact">
       <p class="hero-eyebrow">Contact</p>
       <h1 id="contact-title" class="hero-title">Contact Alpha<span>.</span></h1>
-      <p class="hero-description" id="contact-intro">For help with Pulse or an accessibility issue, include the page address and what went wrong. Please leave out passwords and other sensitive information.</p>
+      <p class="hero-description" id="contact-intro" aria-live="polite">For a business enquiry, tell us about your work and the decision you need to make. For support, include the page address and what went wrong.</p>
+      <div class="contact-topics" role="group" aria-label="Email topic" hidden>
+        <button type="button" data-topic="business" aria-pressed="false">Business enquiry</button>
+        <button type="button" data-topic="support" aria-pressed="false">Product support</button>
+      </div>
       <div class="contact-row">
         <span class="contact-address" id="contact-address" hidden></span>
         <div class="contact-tools">
@@ -30,7 +37,7 @@
           <button class="alpha-action" type="button" id="contact-copy" hidden>Copy address</button>
         </div>
       </div>
-      <p class="contact-hint" id="contact-help">Review your message in your email app before you send it.</p>
+      <p class="contact-hint" id="contact-help">Your email app opens a draft for review. Leave out passwords and other sensitive information.</p>
       <p class="contact-hint" role="status" id="contact-feedback"></p>
     </div>
   </section>

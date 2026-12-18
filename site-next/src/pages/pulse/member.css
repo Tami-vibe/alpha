@@ -35,7 +35,10 @@
 .pmember #account-record span { margin-left: .8rem; }
 .pmember [data-vehicle-note] { max-width: 76ch; font-size: .95rem; }
 .pmember summary { cursor: pointer; color: #a11f1c; }
-.pmember details { padding-top: 1.5rem; border-top: 1px solid #c7cbd4; }
+.pmember-delete { margin-top:3.5rem; padding-top:1.5rem; border-top:1px solid #c7cbd4; max-width:38rem; }
+.pmember-delete .alpha-action { background:#941b22; color:white; }
+.pmember [data-coverage]:empty { display:none; }
+.pmember [data-coverage] { margin-top:-.75rem; }
 .pmember-watch {
   margin-top: 2rem;
   background: var(--alpha-black);

@@ -29,3 +29,7 @@ export function comparable(previous:Reading, current:Reading, cadence:'annual'|'
   }
   return true;
 }
+
+export function vehicleComparisonUrl(date:string) {
+  return '/pulse/?indicator=vehicles&period='+encodeURIComponent(date)+'#indicators';
+}

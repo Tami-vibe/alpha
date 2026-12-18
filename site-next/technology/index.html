@@ -29,7 +29,7 @@
         </div>
         <div class="tech-details">
           <p role="tabpanel" aria-labelledby="tech-1" id="layer-1" tabindex="0">The US Bureau of Economic Analysis publishes these sales figures. <span data-coverage></span></p>
-          <p role="tabpanel" aria-labelledby="tech-2" id="layer-2" tabindex="0" hidden>Pulse checks that the figures cover consecutive months and that the source and units match.</p>
+          <p role="tabpanel" aria-labelledby="tech-2" id="layer-2" tabindex="0" hidden>Pulse checks the source edition, units and reporting periods. We divide the difference between consecutive months by the earlier rate to find the percentage change.</p>
           <p role="tabpanel" aria-labelledby="tech-3" id="layer-3" tabindex="0" hidden>Pulse shows the percentage change alongside both months, so you can see how much the sales pace shifted.</p>
         </div>
       </div>
@@ -49,6 +49,11 @@
         <div><dt></dt><dd></dd></div>
       </dl>
       <p data-unit></p>
+      <div class="tech-formula">
+        <h3 class="alpha-label">Month-over-month change</h3>
+        <p data-calculation dir="ltr"></p>
+        <p>Subtract the earlier rate from the later one. Divide by the earlier rate and express the result as a percentage.</p>
+      </div>
       <p data-source></p>
     </div>
   </section>
