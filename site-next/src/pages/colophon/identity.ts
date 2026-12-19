@@ -1,6 +1,6 @@
+import { binaryWords } from '../brand-identity/mark';
 import { mountTerminalIdentity } from './terminal-identity';
 /** Original xie binary-field and feed motion, applied to the preserved six SVG treatments. */
-const binaryWords = [...'Alpha Digital Company'].map(character => character.charCodeAt(0).toString(2).padStart(8, '0'));
 const binaryField = binaryWords.join('');
 const binaryFeed = binaryWords.join(' ') + ' ';
 const fieldLeft = 80;
