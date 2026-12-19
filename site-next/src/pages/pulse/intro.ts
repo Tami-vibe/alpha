@@ -24,7 +24,7 @@ const summary = [...opening.querySelectorAll<HTMLElement>('.pulse-summary p')];
 const example=latestComparison('US light vehicle sales','monthly');
 if(example) {
   const {current,previous,fraction}=example;
-  summary[0].textContent='US vehicle sales · '+period(current.date)+' vs '+period(previous.date)+' · '+
+  summary[2].textContent='US vehicle sales · '+period(current.date)+' vs '+period(previous.date)+' · '+
     (fraction<0?'−':fraction>0?'+':'')+Math.abs(fraction*100).toFixed(2)+'% in the seasonally adjusted annual rate (BEA).';
 }
 const chapters = [

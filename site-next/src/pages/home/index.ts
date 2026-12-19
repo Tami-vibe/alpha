@@ -19,28 +19,19 @@ const replay = tools.querySelector<HTMLButtonElement>('[data-replay]')!;
 const events = new AbortController();
 const { signal } = events;
 
-// Both cuts are clean plates. These HTML cues inherit the page language and
-// remain within the frame, including in square and right-to-left layouts.
+// All three cuts are clean plates. Accessible HTML cues stay within the
+// responsive frame; the company story is independent of Pulse data.
 const cues = [...journey.querySelectorAll<HTMLElement>('[data-cue]')];
 const caption = journey.querySelector<HTMLElement>('.film-context')!;
+const context = [caption.textContent!, 'Human curiosity', 'Research and discovery',
+  'Software and systems', 'People and connected places', 'Technology for the real world'];
+// Keep the product example linked to its latest comparable published period.
 const comparison = latestComparison('US light vehicle sales','monthly');
-const context = [caption.textContent!, 'Alpha Pulse · US new car and light truck sales',
-  'See the market comparison in Pulse', 'US new car and light truck sales',
-  'The dealer checks local inventory', 'Alpha Digital Company · Pulse'];
-if (comparison && comparison.current.date === '2026-10') {
-  const {previous, current, fraction, unit} = comparison;
-  const date = (d:string) => new Date(d+'-01T00:00:00Z').toLocaleDateString(document.documentElement.lang,{month:'short',year:'numeric',timeZone:'UTC'});
-  const readings = date(previous.date)+' · '+previous.number+' → '+date(current.date)+' · '+current.number;
-  const change = new Intl.NumberFormat(document.documentElement.lang,{style:'percent',minimumFractionDigits:2}).format(Math.abs(fraction));
-  const discovery = fraction ? 'US sales pace '+(fraction<0?'fell ':'rose ')+change+'.' : 'US sales pace was unchanged.';
-  journey.querySelector('[data-discovery]')!.textContent = discovery;
-  context[2] = readings;
-  context[3] = unit+' · BEA';
-  transcript.querySelector('[data-observations]')!.textContent = [readings,unit+'.',discovery,current.source].join(' ');
-  document.querySelectorAll<HTMLAnchorElement>('[data-vehicle]').forEach(link=>link.href=vehicleComparisonUrl(current.date));
+if (comparison) {
+  document.querySelectorAll<HTMLAnchorElement>('[data-vehicle]').forEach(link=>link.href=vehicleComparisonUrl(comparison.current.date));
 }
 function syncTitle() {
-  const index = cues.filter(c=>Number(c.dataset.cue)<=film.currentTime).length-1;
+  const index = Math.max(0, cues.filter(c=>Number(c.dataset.cue)<=film.currentTime).length-1);
   cues.forEach((cue,i)=>cue.hidden=i!==index);
   if (caption.textContent!==context[index]) caption.textContent=context[index];
   film.parentElement?.classList.toggle('film-playing',!film.paused);

@@ -17,7 +17,7 @@ function choose(key:string) {
     ? ['Investor enquiry', 'Tell us which company information you’d like to request and how we can reach you.']
     : key === 'support'
       ? ['Product support', 'For help with Pulse or an accessibility issue, include the page address and what went wrong.']
-      : ['Business enquiry', 'Tell us about your business, the decision you need to make and where you could use help.'];
+      : ['Company enquiry', 'Tell us what you would like to know about Alpha, our products or our work.'];
   intro.textContent = guidance;
   mail.href = recipient + '?subject=' + encodeURIComponent(subject);
 }

@@ -87,7 +87,7 @@ function criticalChrome(): Plugin {
       const footer = `<footer class="alpha-footer theme-dark">
         <div class="alpha-directory">
           ${ctx.path === '/index.html' || ctx.path === '/' ? '' : `<div class="alpha-invitation">
-            <p>Sales and spending<br>at a glance<span>.</span></p>
+            <p>Technology for<br>the real world<span>.</span></p>
             <a${pulse ? ' data-session-link="explore"' : ''} href="/pulse/">Explore Pulse free</a>
           </div>`}
           <nav aria-label="Footer">${groups.map(([name, items]) =>
@@ -226,3 +226,4 @@ export default defineConfig({
     input: { home: 'index.html', legacyCompany: 'company/index.html', legacyProducts: 'products/index.html', legacyBilling: 'billing/index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },
   } },
 });
+

@@ -177,12 +177,12 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
       const particles = Number(getComputedStyle(canvas).opacity);
       const preview = Number(getComputedStyle(chart).opacity);
       maxOpacity = Math.max(maxOpacity, particles + preview);
-      if (preview >= .999 && !chart.inert) return { maxOpacity, ready: true };
+      if (particles >= .999 && preview <= .001 && chart.inert && section.dataset.particles) return { maxOpacity, ready: true };
     } while (performance.now() - start < 7000);
     return { maxOpacity, ready: false };
   });
   check(opening.maxOpacity <= 1.001, 'Chart overlaps the particle A during the opening');
-  check(opening.ready, 'Chart not usable after the opening');
+  check(opening.ready, 'Corporate opening must show the brand particles without the product chart');
   check(await root.locator('.pm-copy').count() === 4, 'Four narrative panels');
   check(/we own/i.test(await root.locator('.pm-copy').nth(3).textContent()), 'Ownership in Alpha’s voice');
   check(!await root.locator('.pm-replay,.pm-settings').count(), 'Study controls on homepage');
@@ -227,7 +227,13 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
     await seek(time,chapter);
     const box = await root.locator('.pm-copy:not([inert])').boundingBox();
     check(box && box.y>=72 && box.y+box.height<=page.viewportSize().height,'Clipped panel '+chapter);
-    await root.locator('.preview-field').waitFor({state:'visible'});
+    if (chapter === 3) {
+      await root.locator('.preview-field').waitFor({state:'visible'});
+      await page.waitForFunction(()=>!document.querySelector('[data-market-preview]').inert);
+    } else {
+      check(await root.locator('[data-market-preview]').evaluate(el=>el.inert), 'Early product chart interaction');
+      await root.locator('.preview-field').waitFor({state:'hidden'});
+    }
   }
   const date = root.locator('time');
   await root.locator('input[type=range]').press('ArrowLeft');
@@ -250,10 +256,10 @@ export async function runJourneyContract(page, baseURL='http://localhost:5173') 
   check(await framed(),'Film did not reverse');
   await seek(1.48,5);
   check(await film.evaluate(v=>v.paused), 'Film continued outside chapter 04');
-  check(await root.locator('.pm-method a').isVisible(),'Missing calculation');
+  check(await root.locator('.pm-method a').isVisible(),'Missing technology link');
   await seek(1.89,6);
-  check(await root.locator('.pm-finale h2').innerText()==='How does your market compare?', 'Closing question');
-  for (const [name,path] of [['How Alpha builds','/alpha/'],['Compare sales in Pulse',await root.locator('.preview-link').getAttribute('href')]]) {
+  check(await root.locator('.pm-finale h2').innerText()==='Discover what we build.', 'Closing statement');
+  for (const [name,path] of [['Inside Alpha','/alpha/'],['Explore Pulse free',await root.locator('.preview-link').getAttribute('href')]]) {
     const link = root.getByRole('link',{name});
     check(await link.isVisible() && await link.getAttribute('href')===path,name);
     await link.focus();
@@ -370,10 +376,13 @@ export async function runFilmContract(page,baseURL='http://localhost:5173',captu
     await settle();
     await page.waitForFunction(t=>Number(document.querySelector('[data-cue]:not([hidden])').dataset.cue)===t,[0,3,6,10,14,20,20][[1,4,7,11,15,22,24].indexOf(t)]);
     await assertFilmCoverage(page);
+    check(!/Pulse|sales|dealer/i.test(await page.locator('.film-type').innerText()),'Company film reduced to a product advertisement');
   }
-  check(await page.locator('.film-tools .alpha-action').isVisible(),'Missing end action');
+  const filmAction=page.locator('.film-tools .alpha-action');
+  check(await filmAction.isVisible() && await filmAction.getAttribute('href')==='/alpha/','Missing company end action');
   await page.locator('[data-transcript]').click();
   check(await page.locator('#film-description[open]').isVisible(),'Missing film transcript');
+  check(await page.locator('#film-description a.alpha-action').getAttribute('href')==='/alpha/','Missing transcript company action');
   await page.keyboard.press('Escape');
   return results;
 }

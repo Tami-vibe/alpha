@@ -137,7 +137,6 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
   const market = stage.querySelector<HTMLElement>('[data-market-preview]');
   const chapters = [articles[0],articles[1],articles[2],videoPanel,articles[3],finalePanel];
   const intro = {value:0};
-  let reveal: gsap.core.Timeline | undefined;
   const settings=section.querySelector<HTMLDetailsElement>('.pm-settings')!,shapeSelect=section.querySelector<HTMLSelectElement>('[name=pm-shape]')!;
   const densityInput=section.querySelector<HTMLInputElement>('[name=pm-density]')!,speedInput=section.querySelector<HTMLInputElement>('[name=pm-speed]')!;
   const colorInputs=[...section.querySelectorAll<HTMLInputElement>('.pm-colors input')];
@@ -284,18 +283,18 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     section.classList.toggle('pm-reduced',reduced.matches);
     setScrollLength();
     deps.gsap.set([...articles,videoPanel,finalePanel,...finalePanel.querySelectorAll('.pm-cta-group p,.pm-cta')],{clearProps:'all'});
-    state.progress=state.overall=state.warp=state.fill=0;state.cameraDistance=8;state.cameraX=0;state.rotation=0;ambientDistance=0;
+    intro.value=0;state.progress=state.overall=state.warp=state.fill=0;state.cameraDistance=8;state.cameraX=0;state.rotation=0;ambientDistance=0;
     if(reduced.matches){currentPhase=-1;videoPanel.inert=finalePanel.inert=false;articles.forEach(el=>el.inert=false);updateFill(1);wake();return;}
     deps.gsap.set([...articles,videoPanel,finalePanel],{autoAlpha:0,y:18});deps.gsap.set(articles[0],{autoAlpha:1,y:0});
     timeline=deps.gsap.timeline({paused:true,onUpdate:()=>{syncAccessibility();wake();}});
     if (market) {
-      // Six chapters. The chart is usable without scrolling, and neither clock
-      // scrubs the film itself. Its full-frame hold takes 20% of the journey.
-      reveal=deps.gsap.timeline({onUpdate:wake,onComplete:()=>{market.inert=false;wake();}});
+      // The opening two chapters establish the company. At the start of the
+      // product chapter the particles morph into the interactive Pulse example.
+      // Neither scroll position nor chart interaction scrubs the film clock.
       market.inert=true;
       market.style.visibility='hidden';
-      reveal.to(intro,{value:1,duration:1.45,ease:'power1.inOut'},1.05);
       timeline.to(state,{overall:1,duration:1.9,ease:'none'},0)
+        .to(intro,{value:1,duration:.12,ease:'power1.inOut'},.50)
         .to(state,{progress:2,duration:.12},1.16)
         .to(state,{warp:1,duration:.25,ease:'sine.inOut'},1.565);
       for(const [i,start] of [.26,.50,.784,1.38,1.64].entries()) {
@@ -340,8 +339,7 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
     videoPanel.inert=!videoActive;videoPanel.style.pointerEvents=videoActive?'auto':'none';
     finalePanel.inert=phase!==5;
     if (market) {
-      if (phase>0 && reveal && reveal.progress()<1) reveal.progress(1);
-      market.inert=phase>2 || (reveal?.progress()??0)<1;
+      market.inert=phase!==2 || intro.value<.98;
       if (!videoActive) sound?.update(time);
       section.classList.toggle('pm-screen', time>.885 && time<1.38);
       // Ignore transient timeline positions during layout and direct jumps past the film.
@@ -473,7 +471,6 @@ export function mountParticleMorph(section:HTMLElement,deps:ParticleMorphDepende
       window.removeEventListener('resize',keepFilm,true);
       window.removeEventListener('hashchange',openFilm);
       section.removeEventListener('click',goToChapter);
-      reveal?.kill();
       video?.removeEventListener('play',markFilmStarted);
       document.removeEventListener('visibilitychange',pauseInBackground);
       section.classList.remove('pm-screen');

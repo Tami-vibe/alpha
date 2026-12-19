@@ -93,7 +93,7 @@
   background:var(--alpha-black); color:var(--alpha-white); align-items:center;
 }
 #comparison-check h2 { font-size:clamp(2.45rem,4.7vw,7rem); font-weight:500; line-height:1; letter-spacing:-.055em; max-width:17ch; margin-block:1.6rem; }
-#comparison-check h2 span,.alpha-mark-link span:last-child { color:var(--alpha-red); }
+#comparison-check h2 span { color:var(--alpha-red); }
 #comparison-check p:not(.alpha-label) { font-size:clamp(1rem,1.24vw,1.6rem); max-width:49ch; line-height:1.5; color:#cacbd1; margin-top:.85rem; }
 #comparison-check figcaption { font-size:clamp(1.5rem,2vw,3rem); font-weight:510; line-height:1.1; letter-spacing:-.04em; }
 #comparison-check [data-unit]::first-letter { text-transform:uppercase; }
@@ -103,9 +103,6 @@
 .check-periods .omitted { color:#ff6868; }
 #comparison-check output { display:block; font-size:clamp(1rem,1.5vw,2rem); margin-bottom:1rem; }
 #comparison-check small { display:block; color:#b6b7be; margin-top:1.1rem; }
-.alpha-mark-link { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.25rem; padding:3rem var(--alpha-gutter); background:var(--alpha-white); color:var(--alpha-black); font-size:clamp(1.5rem,4vw,6rem); letter-spacing:-.05em; }
-.alpha-mark-link:hover { color:var(--alpha-blue); }
 @media(max-width:800px) {
   #comparison-check { grid-template-columns:1fr; }
-  .alpha-mark-link .alpha-label { width:100%; }
 }
