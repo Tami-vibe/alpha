@@ -122,6 +122,17 @@ function loadArea(geoId: string): Promise<BusinessList> {
 
 export function openBusinessList(host: HTMLElement, provinceId: string, place: string, service: string, label: string): void {
   host.querySelector('dialog.pulse-biz')?.remove();
+  if (import.meta.env?.VITE_PULSE_STANDALONE === '1') {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'pulse-biz';
+    dialog.setAttribute('aria-label', `${label} in ${place}`);
+    dialog.innerHTML = `<div class="pulse-biz__top"><div><p class="pulse-sx__eyebrow">${esc(place)}</p><h2>${esc(label)}</h2></div><button type="button" class="pulse-biz__close" data-close-private>Close</button></div><div class="pulse-biz__body"><p role="status">Business contact lists are not published on this public dashboard.</p></div>`;
+    host.append(dialog);
+    dialog.showModal();
+    dialog.querySelector('[data-close-private]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => dialog.remove());
+    return;
+  }
   const dialog = document.createElement('dialog');
   dialog.className = 'pulse-biz';
   dialog.setAttribute('aria-label', `${label} in ${place}`);
@@ -365,6 +376,7 @@ async function mountMap(box: HTMLElement, all: Business[], first: string, filter
 /** Opportunity view: comuni with many registered cars (ACI, official) per listed mechanic (open map data).
  * Comuni under 2,000 cars are left out so tiny villages do not dominate; zero listed means "none found", not "none exist". */
 export function hydrateOpportunity(root: HTMLElement): void {
+  if (import.meta.env?.VITE_PULSE_STANDALONE === '1') return;
   const el = root.querySelector<HTMLElement>('[data-opportunity]');
   if (!el) return;
   loadArea(el.dataset.opportunity!).then(list => {

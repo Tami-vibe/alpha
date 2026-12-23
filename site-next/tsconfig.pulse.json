@@ -7,7 +7,8 @@
     ]
   },
   "include": [
-    "src/pages/pulse/intro.ts"
+    "src/pages/pulse/intro.ts",
+    "src/pages/pulse/index.ts"
   ],
   "exclude": [
     "src/pulse/data-platform/ingestion/**",
