@@ -20,7 +20,20 @@ writeFileSync(join(dist, '_headers'), `/*
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
 `);
-const allowed = new Set(['index.html', 'pulse/index.html', '_routes.json', '_headers']);
+// Pages Git builds can miss functions/ after the build command leaves the Pages root.
+// Advanced-mode _worker.js travels with the verified output and reuses the same proxy.
+const proxy = readFileSync(resolve('pulse-deploy/functions/api/[[path]].js'), 'utf8');
+if (!proxy.includes('export async function onRequest')) throw new Error('Pulse API proxy export was not found');
+writeFileSync(join(dist, '_worker.js'), proxy.replace('export async function onRequest', 'async function onRequest') + `
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return onRequest({ request, env });
+    return env.ASSETS.fetch(request);
+  },
+};
+`);
+const allowed = new Set(['index.html', 'pulse/index.html', '_routes.json', '_headers', '_worker.js']);
 function walk(dir) {
   for (const item of readdirSync(dir, { withFileTypes: true })) {
     const file = join(dir, item.name);

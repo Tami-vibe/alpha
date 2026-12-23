@@ -33,7 +33,7 @@ Use the existing `Tami-vibe/alpha` repository but a **separate Pages project**.
 - Build command: `cd .. && npm ci && npm run build:pulse` (from Pages root `site-next/pulse-deploy`; Pulse-only typechecking is scoped to its own entry module)
 - Build output directory: `dist`. `wrangler.toml` sets `pages_build_output_dir = "./dist"` so Pages uploads the verified copy inside this root. The dashboard value `../dist-pulse` is outside the Pages root and is not a valid Pages output directory.
 - Build environment: `NODE_VERSION=24`, `PULSE_ALPHA_ORIGIN` is optional; leave unset until the real Alpha corporate URL is verified.
-- Functions: `functions/api/[[path]].js`; runtime secrets `PULSE_BACKEND_URL` (full HTTPS Railway service origin, trailing slash), `PULSE_EDGE_SECRET` (at least 32 unpredictable bytes).
+- Functions: `functions/api/[[path]].js`; runtime secrets `PULSE_BACKEND_URL` (full HTTPS Railway service origin, trailing slash), `PULSE_EDGE_SECRET` (at least 32 unpredictable bytes). The postbuild script also emits the same proxy as `_worker.js` in the output directory so the API route is deployed with the static assets.
 - `_routes.json` ensures only `/api/*` invokes Functions; static requests are outside the Function.
 - Keep staging behind the **actual Cloudflare Pages access controls**; SiteGround password protection is not inherited. A private `pages.dev` preview requires its exact HTTPS origin added temporarily to `PULSE_PUBLIC_ORIGINS` before API sessions can work there.
 
