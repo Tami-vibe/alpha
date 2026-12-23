@@ -33,7 +33,7 @@ Use the existing `Tami-vibe/alpha` repository but a **separate Pages project**.
 - Build environment: `NODE_VERSION=24`, `PULSE_ALPHA_ORIGIN=https://alphadigit.eu` (replace if corporate host changes).
 - Functions: `functions/api/[[path]].js`; runtime secrets `PULSE_BACKEND_URL` (full HTTPS Railway service origin, trailing slash), `PULSE_EDGE_SECRET` (at least 32 unpredictable bytes).
 - `_routes.json` ensures only `/api/*` invokes Functions; static requests are outside the Function.
-- Keep staging behind the **actual Cloudflare Pages access controls**; SiteGround password protection is not inherited.
+- Keep staging behind the **actual Cloudflare Pages access controls**; SiteGround password protection is not inherited. A private `pages.dev` preview requires its exact HTTPS origin added temporarily to `PULSE_PUBLIC_ORIGINS` before API sessions can work there.
 
 Cloudflare Pages Functions are outside Railway's private network. They need a **public HTTPS Railway service URL** which the Go API rejects unless the caller supplies the edge secret. Never expose or log the shared secret. The service's direct public origin should return 403 to unauthorized API requests.
 
@@ -45,7 +45,7 @@ Cloudflare Pages Functions are outside Railway's private network. They need a **
 - No catalog data or accounts should be copied to the Pages deployment.
 - Use a **dedicated** PostgreSQL database, not FindMe's SQLite database or Alpha's local test database.
 - Explicitly test TLS-terminating proxy cookies (Secure, HttpOnly, SameSite Strict, host-only), allowed origins, replay of unauthorized requests, CSRF, rate limits, and error responses.
-- Before production, implement email ownership verification and recovery or **keep registration private/closed**. Never market login as ready until these checks pass.
+- Before production, implement email ownership verification and recovery or **keep registration private/closed**. Never market login as ready until these checks pass. Public registration is blocked by default in the Go service; `PULSE_REGISTRATION_ENABLED=1` is a separately approved release gate.
 
 **Zero-budget blocker:** Railway Free currently allows one project, three services and one volume per workspace. FindMe already occupies a Railway project/volume. Verify the user's actual Railway plan/workspace capacity **before** attempting to create an additional Pulse PostgreSQL service. Do not move/replace FindMe, upgrade billing, or create paid resources implicitly.
 
