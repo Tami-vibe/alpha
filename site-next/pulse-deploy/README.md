@@ -18,6 +18,8 @@ npm run build:pulse --prefix site-next
 test -f site-next/dist-pulse/index.html
 test -f site-next/dist-pulse/pulse/index.html
 test ! -d site-next/dist-pulse/pulse/api
+test -f site-next/pulse-deploy/dist/index.html
+test ! -d site-next/pulse-deploy/dist/pulse/api
 cd server && go test ./... && go vet ./...
 cd .. && docker build -f site-next/pulse-deploy/Dockerfile .
 ```
@@ -29,7 +31,7 @@ Use the existing `Tami-vibe/alpha` repository but a **separate Pages project**.
 - Root directory: `site-next/pulse-deploy`
 - Framework preset: None
 - Build command: `cd .. && npm ci && npm run build:pulse` (from Pages root `site-next/pulse-deploy`; Pulse-only typechecking is scoped to its own entry module)
-- Build output directory: `../dist-pulse`
+- Build output directory: `dist`. `wrangler.toml` sets `pages_build_output_dir = "./dist"` so Pages uploads the verified copy inside this root. The dashboard value `../dist-pulse` is outside the Pages root and is not a valid Pages output directory.
 - Build environment: `NODE_VERSION=24`, `PULSE_ALPHA_ORIGIN` is optional; leave unset until the real Alpha corporate URL is verified.
 - Functions: `functions/api/[[path]].js`; runtime secrets `PULSE_BACKEND_URL` (full HTTPS Railway service origin, trailing slash), `PULSE_EDGE_SECRET` (at least 32 unpredictable bytes).
 - `_routes.json` ensures only `/api/*` invokes Functions; static requests are outside the Function.
@@ -57,7 +59,7 @@ Existing development PostgreSQL is under `~/.alpha-pulse-dev`. It is not product
 4. Remove any temporary export and rotate credentials as appropriate.
 
 ## DNS and SSL (after private staging approval)
-SiteGround DNS hosts `ulpan.dev`. Attach `pulse.ulpan.dev` as a Pages custom domain and set its DNS CNAME to the actual `<project>.pages.dev` target. The existing SiteGround subdomain/SSL/protected-website setup does **not** route or protect the separate Pages site. Cloudflare Pages issues and manages its own certificate. Do not change DNS until the separate Pages site is accepted and protected.
+SiteGround DNS hosts `ulpan.dev`. Attach `pulse.ulpan.dev` as a Pages custom domain on the `pulse-ulpan` project, then replace the existing SiteGround `pulse` record with a CNAME to `pulse-ulpan.pages.dev`. The existing SiteGround subdomain/SSL/protected-website setup does **not** route or protect the separate Pages site. Cloudflare Pages issues and manages its own certificate. Do not change DNS until the separate Pages site is accepted.
 
 ## Release gate
 No deployment, DNS edits, data deletion, secrets rotation, billing changes or merge before explicit approval. Final gate: real browser QA at desktop/mobile; Go, TypeScript and API tests; PostgreSQL restore drill; account security; private staging; source attributions; production rollback.

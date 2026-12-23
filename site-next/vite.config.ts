@@ -105,7 +105,7 @@ function criticalChrome(): Plugin {
       const footer = pulseStandalone && pulse
         ? `<footer class="alpha-footer theme-dark pulse-independent-footer">
              <div class="alpha-directory"><nav aria-label="Footer">
-             <div><h2>Pulse</h2><a href="/#indicators">Market indicators</a><a data-session-link="register" href="/#register">Create an account</a></div>
+             <div><h2>Pulse</h2><a href="/#indicators">Market indicators</a>${process.env.PULSE_ACCOUNT_READY === '1' ? '<a data-session-link="register" href="/#register">Create an account</a>' : ''}</div>
              <div><h2>Transparency</h2><p>Data sources are credited alongside the indicators.</p>
              ${process.env.PULSE_ALPHA_ORIGIN ? `<a href="${process.env.PULSE_ALPHA_ORIGIN.replace(/\/$/, '')}/credits/">Sources &amp; licenses</a><a href="${process.env.PULSE_ALPHA_ORIGIN.replace(/\/$/, '')}/privacy/">Privacy</a>` : ''}</div>
              </nav></div><div class="alpha-colophon"><span>© 2026 Pulse by Alpha</span>
@@ -136,6 +136,9 @@ function criticalChrome(): Plugin {
       }
       if ((ctx.server && devAPI) || (pulseStandalone && pulse && process.env.PULSE_ACCOUNT_READY === '1')) out = out.replace('<head>', '<head><meta name="pulse-service" content="same-origin">');
       if (pulseStandalone && pulse) out = out.replaceAll('href="/pulse/#', 'href="/#');
+      if (pulseStandalone && pulse && process.env.PULSE_ACCOUNT_READY !== '1') {
+        out = out.replace(/<div class="pulse-membership theme-dark">[\s\S]*?<\/div>\s*<\/div>/, '');
+      }
       if (!out.includes('id="critical-icon-size"')) {
         out = out.replace('</head>', `${iconStyle}</head>`);
       }

@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, join, relative } from 'node:path';
 
 const dist = resolve('dist-pulse');
@@ -29,7 +29,14 @@ function walk(dir) {
         && !allowed.has(relative(dist, file))) {
       throw new Error('Unexpected Pulse publication file: ' + relative(dist, file));
     }
+    else if (file.startsWith(join(dist, 'assets') + '/') && !/\.(js|css|woff2|woff|svg|png|webp|jpg|jpeg|gif|ico)$/i.test(file)) {
+      throw new Error('Unexpected Pulse asset type: ' + relative(dist, file));
+    }
   }
 }
 walk(dist);
+// Cloudflare Pages resolves the output directory inside the Pages root and rejects ../ traversal.
+const pagesDist = resolve('pulse-deploy', 'dist');
+rmSync(pagesDist, { recursive: true, force: true });
+cpSync(dist, pagesDist, { recursive: true });
 console.log('Verified standalone Pulse Pages build; Alpha pages and research snapshots excluded.');
