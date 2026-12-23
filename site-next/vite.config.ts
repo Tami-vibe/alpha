@@ -74,14 +74,17 @@ function criticalChrome(): Plugin {
           const alphaOrigin = process.env.PULSE_ALPHA_ORIGIN || 'https://alphadigit.eu';
           if (!/^https:\/\/[^/?#]+\/?$/.test(alphaOrigin)) throw new Error('PULSE_ALPHA_ORIGIN must be an HTTPS origin');
           const alpha = alphaOrigin.replace(/\/$/, '');
+          const accounts = process.env.PULSE_ACCOUNT_READY === '1';
+          const accountActions = accounts ? `<a data-session-link="login" href="/#login">Log in</a>
+              <a data-session-link="register" class="alpha-action" href="/#register">Register free</a>`
+              : `<a class="alpha-action" href="/#indicators">Explore indicators</a>`;
           return `<header class="site-header alpha-header pulse-independent-header">
             <a href="/" class="alpha-lockup" aria-label="Pulse, home"><span>Pulse</span></a>
             <nav aria-label="Main"><a href="/#indicators"><span>Explore data</span></a><a href="${alpha}/" rel="noopener noreferrer"><span>Alpha</span></a></nav>
-            <div class="alpha-actions"><a data-session-link="login" href="/#login">Log in</a>
-              <a data-session-link="register" class="alpha-action" href="/#register">Register free</a></div>
+            <div class="alpha-actions">${accountActions}</div>
             <button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span aria-hidden="true"></span></button>
             <nav id="mobile-menu" aria-label="Mobile" hidden><a href="/#indicators">Explore data</a><a href="${alpha}/" rel="noopener noreferrer">Alpha</a>
-              <a data-session-link="login" href="/#login">Log in</a><a data-session-link="register" href="/#register">Register free</a></nav>
+              ${accounts ? '<a data-session-link="login" href="/#login">Log in</a><a data-session-link="register" href="/#register">Register free</a>' : '<a href="/#indicators">Explore indicators</a>'}</nav>
           </header>`;
         }
         const logo = previous.match(/<a\b[^>]*href="\/"[^>]*>([\s\S]*?)<\/a>/)?.[1];
@@ -131,7 +134,7 @@ function criticalChrome(): Plugin {
       if (/^\/(?:alpha|company)(?:\/index\.html|\/)?$/.test(ctx.path)) {
         out = out.replace('</head>', '<link rel="canonical" href="/alpha/"></head>');
       }
-      if ((ctx.server && devAPI) || (pulseStandalone && pulse)) out = out.replace('<head>', '<head><meta name="pulse-service" content="same-origin">');
+      if ((ctx.server && devAPI) || (pulseStandalone && pulse && process.env.PULSE_ACCOUNT_READY === '1')) out = out.replace('<head>', '<head><meta name="pulse-service" content="same-origin">');
       if (pulseStandalone && pulse) out = out.replaceAll('href="/pulse/#', 'href="/#');
       if (!out.includes('id="critical-icon-size"')) {
         out = out.replace('</head>', `${iconStyle}</head>`);
