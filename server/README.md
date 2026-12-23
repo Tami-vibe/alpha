@@ -40,6 +40,10 @@ Run the production browser checks with a fresh Playwright page and the local ser
 3. Restore the private publisher inputs, validate the full release, and compare source IDs, units, counts, coverage and licenses before expanding the projection. Serve paginated geography, sector and listing queries through authenticated endpoints before reconnecting the remaining chart and map views. Add a private versioned object store only when local storage is insufficient. Restrict reads to the service and block public bucket access.
 4. Before moving any users, test account recovery, revocation, backup restoration, access isolation and cache behavior on a private staging origin. Keep the previous validated snapshot for rollback.
 
-## Deployment boundary
+## Independent Pulse release
 
-This service listens only on loopback. Email is a login identifier. Ownership verification and recovery are not configured. Before public release, configure the approved HTTPS origin, secure cookies at the TLS boundary and a trusted client IP policy for rate limits. Never publish the snapshot directory or use the Vite development server as a data gateway. The account API filters current responses, but cannot revoke data already distributed through public Git history or prior deployments.
+See [site-next/pulse-deploy/README.md](../site-next/pulse-deploy/README.md) for the Pulse-only build, Cloudflare Pages Function, isolated Railway service, staging restrictions, DNS, backups and release gate.
+
+The original local launcher, Alpha site and multi-page `build:site` remain unchanged. The Go service defaults to loopback. Public use requires `PULSE_BIND_ADDR=0.0.0.0`, explicit HTTPS `PULSE_PUBLIC_ORIGINS`, a long server-side `PULSE_EDGE_SECRET`, and a Pages Function that supplies the authorized origin. All direct API requests lacking the edge credential are rejected. Sessions become host-only Secure cookies at the public HTTPS origin. Production registration is disabled unless `PULSE_REGISTRATION_ENABLED=1`; enable it only after explicit security sign-off and account verification/recovery tests.
+
+The market projection is still read from the four known private catalog files. Never publish the unfiltered snapshot directory, use the Vite dev server as the data gateway, or distribute personal account exports.
