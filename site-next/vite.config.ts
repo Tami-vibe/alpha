@@ -108,7 +108,7 @@ function criticalChrome(): Plugin {
              </nav></div><div class="alpha-colophon"><span>© 2026 Pulse by Alpha</span>
              <a href="#alpha-top">Back to top ↑</a></div>
            </footer>`
-        : `<footer class="alpha-footer theme-dark>
+        : `<footer class="alpha-footer theme-dark">
         <div class="alpha-directory">
           ${ctx.path === '/index.html' || ctx.path === '/' ? '' : `<div class="alpha-invitation">
             <p>Technology for<br>the real world<span>.</span></p>
