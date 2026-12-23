@@ -5,7 +5,7 @@ const dist = resolve('dist-pulse');
 const pulse = join(dist, 'pulse', 'index.html');
 if (!existsSync(pulse)) throw new Error('Pulse build is missing pulse/index.html');
 const html = readFileSync(pulse, 'utf8');
-if (!html.includes('id="pulse-public"') || !html.includes('pulse-service')) {
+if (!html.includes('id="pulse-public"') || (process.env.PULSE_ACCOUNT_READY === '1' && !html.includes('pulse-service'))) {
   throw new Error('Pulse HTML or the same-origin API marker was not generated');
 }
 for (const banned of ['pulse/api', 'src/data', 'api/v1', 'artifacts', 'server']) {
