@@ -8,7 +8,7 @@ This folder makes Pulse an independently deployable product **without deleting o
 - User state: PostgreSQL (`pulse_accounts`, `pulse_sessions`, `pulse_limits`); retain password hashes and backups.
 - Private market projection: only four source files copied into the Go image. It is not shipped in Pages.
 - Existing Pulse URL `/pulse/` remains an alias; canonical entry at `/`.
-- Host initially `https://pulse.ulpan.dev`, configurable for a future domain.
+- Host initially `https://pulse.ulpan.dev`, configurable for a future domain. Outbound Alpha links are omitted until `PULSE_ALPHA_ORIGIN` is explicitly configured with a verified corporate origin.
 
 ## Local release validation
 From a clone of branch `feat/pulse-independent-host-20261223`:
@@ -30,7 +30,7 @@ Use the existing `Tami-vibe/alpha` repository but a **separate Pages project**.
 - Framework preset: None
 - Build command: `cd .. && npm ci && npm run build:pulse`
 - Build output directory: `../dist-pulse`
-- Build environment: `NODE_VERSION=24`, `PULSE_ALPHA_ORIGIN=https://alphadigit.eu` (replace if corporate host changes).
+- Build environment: `NODE_VERSION=24`, `PULSE_ALPHA_ORIGIN` is optional; leave unset until the real Alpha corporate URL is verified.
 - Functions: `functions/api/[[path]].js`; runtime secrets `PULSE_BACKEND_URL` (full HTTPS Railway service origin, trailing slash), `PULSE_EDGE_SECRET` (at least 32 unpredictable bytes).
 - `_routes.json` ensures only `/api/*` invokes Functions; static requests are outside the Function.
 - Keep staging behind the **actual Cloudflare Pages access controls**; SiteGround password protection is not inherited. A private `pages.dev` preview requires its exact HTTPS origin added temporarily to `PULSE_PUBLIC_ORIGINS` before API sessions can work there.
