@@ -12,9 +12,6 @@ for (const banned of ['pulse/api', 'src/data', 'api/v1', 'artifacts', 'server'])
   if (existsSync(join(dist, banned))) throw new Error('Private or unpublished data copied to output: ' + banned);
 }
 copyFileSync(pulse, join(dist, 'index.html'));
-writeFileSync(join(dist, '_routes.json'), JSON.stringify({
-  version: 1, include: ['/api/*'], exclude: []
-}, null, 2) + '\n');
 writeFileSync(join(dist, '_headers'), `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
