@@ -87,6 +87,12 @@ func (s *service) authenticate(w http.ResponseWriter, r *http.Request) {
 	salt := make([]byte, 16)
 	var hash []byte
 	registration := r.URL.Path == "/api/register"
+	// Public registration is gated until ownership verification and recovery exist.
+	// Local development remains unchanged. Never expose unverified account creation.
+	if registration && os.Getenv("PULSE_PUBLIC_ORIGINS") != "" && os.Getenv("PULSE_REGISTRATION_ENABLED") != "1" {
+		fail(w, 403, "Registration is temporarily unavailable.")
+		return
+	}
 	if registration {
 		rand.Read(salt)
 		hash = derive(input.Password, salt)
