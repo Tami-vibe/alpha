@@ -3,6 +3,7 @@ import { createReadStream, existsSync, readFileSync, realpathSync, statSync } fr
 import { pulseApiMiddleware } from './src/pulse/data-platform/api/dev-middleware.ts';
 import { resolve, relative } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
+const pulseStandalone = process.env.PULSE_STANDALONE === '1';
 const pages = ['capabilities', 'technology', 'approach', 'pulse', 'alpha', 'contact', 'colophon', 'institutions', 'data-security', 'accessibility', 'privacy', 'cookies', 'investors', 'brand-identity', 'credits'];
 /** Canonical directory URLs work in Vite dev/preview and static multipage hosts. */
 function directoryRoutes(): Plugin {
@@ -69,6 +70,20 @@ function criticalChrome(): Plugin {
            <a data-session-link="register" class="alpha-action" href="/pulse/#register">Register free</a>`
         : `<a class="alpha-action" href="/pulse/">${wave}Pulse</a>`;
       const header = (previous: string) => {
+        if (pulseStandalone && pulse) {
+          const alphaOrigin = process.env.PULSE_ALPHA_ORIGIN || 'https://alphadigit.eu';
+          if (!/^https:\/\/[^/?#]+\/?$/.test(alphaOrigin)) throw new Error('PULSE_ALPHA_ORIGIN must be an HTTPS origin');
+          const alpha = alphaOrigin.replace(/\/$/, '');
+          return `<header class="site-header alpha-header pulse-independent-header">
+            <a href="/" class="alpha-lockup" aria-label="Pulse, home"><span>Pulse</span></a>
+            <nav aria-label="Main"><a href="/#indicators"><span>Explore data</span></a><a href="${alpha}/" rel="noopener noreferrer"><span>Alpha</span></a></nav>
+            <div class="alpha-actions"><a data-session-link="login" href="/#login">Log in</a>
+              <a data-session-link="register" class="alpha-action" href="/#register">Register free</a></div>
+            <button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span aria-hidden="true"></span></button>
+            <nav id="mobile-menu" aria-label="Mobile" hidden><a href="/#indicators">Explore data</a><a href="${alpha}/" rel="noopener noreferrer">Alpha</a>
+              <a data-session-link="login" href="/#login">Log in</a><a data-session-link="register" href="/#register">Register free</a></nav>
+          </header>`;
+        }
         const logo = previous.match(/<a\b[^>]*href="\/"[^>]*>([\s\S]*?)<\/a>/)?.[1];
         if (!logo) throw new Error('Missing Alpha logo in ' + ctx.path);
         return `<header class="site-header alpha-header">
@@ -84,7 +99,16 @@ function criticalChrome(): Plugin {
         ['Resources', [['Institutions','institutions'],['Brand identity','brand-identity'],['Credits &amp; licenses','credits'],['Contact','contact']]],
         ['Trust', [['Data &amp; security','data-security'],['Accessibility','accessibility'],['Privacy policy','privacy'],['Cookie policy','cookies']]]
       ];
-      const footer = `<footer class="alpha-footer theme-dark">
+      const footer = pulseStandalone && pulse
+        ? `<footer class="alpha-footer theme-dark pulse-independent-footer">
+             <div class="alpha-directory"><nav aria-label="Footer">
+             <div><h2>Pulse</h2><a href="/#indicators">Market indicators</a><a data-session-link="register" href="/#register">Create an account</a></div>
+             <div><h2>Transparency</h2><a href="${(process.env.PULSE_ALPHA_ORIGIN || 'https://alphadigit.eu').replace(/\/$/, '')}/credits/">Sources &amp; licenses</a>
+             <a href="${(process.env.PULSE_ALPHA_ORIGIN || 'https://alphadigit.eu').replace(/\/$/, '')}/privacy/">Privacy</a></div>
+             </nav></div><div class="alpha-colophon"><span>© 2026 Pulse by Alpha</span>
+             <a href="#alpha-top">Back to top ↑</a></div>
+           </footer>`
+        : `<footer class="alpha-footer theme-dark>
         <div class="alpha-directory">
           ${ctx.path === '/index.html' || ctx.path === '/' ? '' : `<div class="alpha-invitation">
             <p>Technology for<br>the real world<span>.</span></p>
@@ -107,7 +131,8 @@ function criticalChrome(): Plugin {
       if (/^\/(?:alpha|company)(?:\/index\.html|\/)?$/.test(ctx.path)) {
         out = out.replace('</head>', '<link rel="canonical" href="/alpha/"></head>');
       }
-      if (ctx.server && devAPI) out = out.replace('<head>', '<head><meta name="pulse-service" content="same-origin">');
+      if ((ctx.server && devAPI) || (pulseStandalone && pulse)) out = out.replace('<head>', '<head><meta name="pulse-service" content="same-origin">');
+      if (pulseStandalone && pulse) out = out.replaceAll('href="/pulse/#', 'href="/#');
       if (!out.includes('id="critical-icon-size"')) {
         out = out.replace('</head>', `${iconStyle}</head>`);
       }
@@ -222,8 +247,8 @@ export default defineConfig({
   define: { __PULSE_EXAMPLES__: JSON.stringify(publicExamples()) },
   server: { fs: { allow: ['..'] }, proxy: devAPI ? { '^/api/': { target: devAPI, changeOrigin: false } } : undefined },
   appType: 'mpa', publicDir: false, plugins: [slimItalyData(), directoryRoutes(), criticalChrome(), pulseApiAssets(), basemapFiles()],
-  build: { outDir: 'dist', sourcemap: false, rollupOptions: {
-    input: { home: 'index.html', legacyCompany: 'company/index.html', legacyProducts: 'products/index.html', legacyBilling: 'billing/index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },
+  build: { outDir: pulseStandalone ? 'dist-pulse' : 'dist', sourcemap: false, rollupOptions: {
+    input: pulseStandalone ? {pulse: 'pulse/index.html'} : { home: 'index.html', legacyCompany: 'company/index.html', legacyProducts: 'products/index.html', legacyBilling: 'billing/index.html', engineering: 'engineering/index.html', cinematic: 'experiments/cinematic-hero/index.html', ...Object.fromEntries(pages.map(page => [page, `${page}/index.html`])) },
   } },
 });
 
