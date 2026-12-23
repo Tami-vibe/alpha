@@ -9,6 +9,7 @@ import (
 	"errors"
 	"net/http"
 	"net/mail"
+	"os"
 	"strings"
 	"unicode/utf8"
 
@@ -61,7 +62,7 @@ func setSession(w http.ResponseWriter, r *http.Request, token string) {
 		age = -1
 	}
 	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: token, Path: "/", HttpOnly: true,
-		Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: age})
+		Secure: r.TLS != nil || os.Getenv("PULSE_PUBLIC_ORIGINS") != "", SameSite: http.SameSiteStrictMode, MaxAge: age})
 }
 
 func (s *service) authenticate(w http.ResponseWriter, r *http.Request) {
