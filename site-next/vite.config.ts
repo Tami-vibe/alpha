@@ -71,8 +71,8 @@ function criticalChrome(): Plugin {
         : `<a class="alpha-action" href="/pulse/">${wave}Pulse</a>`;
       const header = (previous: string) => {
         if (pulseStandalone && pulse) {
-          const alphaOrigin = process.env.PULSE_ALPHA_ORIGIN || 'https://alphadigit.eu';
-          if (!/^https:\/\/[^/?#]+\/?$/.test(alphaOrigin)) throw new Error('PULSE_ALPHA_ORIGIN must be an HTTPS origin');
+          const alphaOrigin = process.env.PULSE_ALPHA_ORIGIN?.trim() || '';
+          if (alphaOrigin && !/^https:\/\/[^/?#]+\/?$/.test(alphaOrigin)) throw new Error('PULSE_ALPHA_ORIGIN must be an HTTPS origin');
           const alpha = alphaOrigin.replace(/\/$/, '');
           const accounts = process.env.PULSE_ACCOUNT_READY === '1';
           const accountActions = accounts ? `<a data-session-link="login" href="/#login">Log in</a>
@@ -80,10 +80,10 @@ function criticalChrome(): Plugin {
               : `<a class="alpha-action" href="/#indicators">Explore indicators</a>`;
           return `<header class="site-header alpha-header pulse-independent-header">
             <a href="/" class="alpha-lockup" aria-label="Pulse, home"><span>Pulse</span></a>
-            <nav aria-label="Main"><a href="/#indicators"><span>Explore data</span></a><a href="${alpha}/" rel="noopener noreferrer"><span>Alpha</span></a></nav>
+            <nav aria-label="Main"><a href="/#indicators"><span>Explore data</span></a>${alpha ? `<a href="${alpha}/" rel="noopener noreferrer"><span>Alpha</span></a>` : ""}</nav>
             <div class="alpha-actions">${accountActions}</div>
             <button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span aria-hidden="true"></span></button>
-            <nav id="mobile-menu" aria-label="Mobile" hidden><a href="/#indicators">Explore data</a><a href="${alpha}/" rel="noopener noreferrer">Alpha</a>
+            <nav id="mobile-menu" aria-label="Mobile" hidden><a href="/#indicators">Explore data</a>${alpha ? `<a href="${alpha}/" rel="noopener noreferrer">Alpha</a>` : ""}
               ${accounts ? '<a data-session-link="login" href="/#login">Log in</a><a data-session-link="register" href="/#register">Register free</a>' : '<a href="/#indicators">Explore indicators</a>'}</nav>
           </header>`;
         }
@@ -106,8 +106,8 @@ function criticalChrome(): Plugin {
         ? `<footer class="alpha-footer theme-dark pulse-independent-footer">
              <div class="alpha-directory"><nav aria-label="Footer">
              <div><h2>Pulse</h2><a href="/#indicators">Market indicators</a><a data-session-link="register" href="/#register">Create an account</a></div>
-             <div><h2>Transparency</h2><a href="${(process.env.PULSE_ALPHA_ORIGIN || 'https://alphadigit.eu').replace(/\/$/, '')}/credits/">Sources &amp; licenses</a>
-             <a href="${(process.env.PULSE_ALPHA_ORIGIN || 'https://alphadigit.eu').replace(/\/$/, '')}/privacy/">Privacy</a></div>
+             <div><h2>Transparency</h2><p>Data sources are credited alongside the indicators.</p>
+             ${process.env.PULSE_ALPHA_ORIGIN ? `<a href="${process.env.PULSE_ALPHA_ORIGIN.replace(/\/$/, '')}/credits/">Sources &amp; licenses</a><a href="${process.env.PULSE_ALPHA_ORIGIN.replace(/\/$/, '')}/privacy/">Privacy</a>` : ''}</div>
              </nav></div><div class="alpha-colophon"><span>© 2026 Pulse by Alpha</span>
              <a href="#alpha-top">Back to top ↑</a></div>
            </footer>`
