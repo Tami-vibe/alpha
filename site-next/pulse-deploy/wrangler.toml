@@ -1,0 +1,15 @@
+name = "pulse-ulpan"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-23"
+
+[vars]
+NODE_VERSION = "24"
+PULSE_ACCOUNT_READY = "0"
+
+[env.production.vars]
+NODE_VERSION = "24"
+PULSE_ACCOUNT_READY = "0"
+
+[env.preview.vars]
+NODE_VERSION = "24"
+PULSE_ACCOUNT_READY = "0"

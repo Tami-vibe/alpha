@@ -130,6 +130,13 @@ html.theme-dark body:has(.pulse-app) .site-header {
 
 /* Pulse owns a solid header layer, so scrolled content never shows behind the site header or breadcrumbs. */
 body:has(.pulse-app) .site-header { background: var(--pulse-card, #fff); }
+body:has(.pulse-app) .site-header.pulse-independent-header,
+html.theme-dark body:has(.pulse-app) .site-header.pulse-independent-header {
+  background: var(--alpha-black, #0c0c0e);
+  color: #fff;
+}
+body:has(.pulse-app) .site-header.pulse-independent-header a:not(.alpha-action),
+body:has(.pulse-app) .site-header.pulse-independent-header button { color: #fff; }
 
 /* Semantic colour: neutrals, brand red for emphasis and magnitude, green growth, red decline (text shades ≥ 4.5:1). */
 .pulse-mag { color: var(--pulse-accent); }

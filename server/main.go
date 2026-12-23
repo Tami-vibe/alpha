@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"crypto/subtle"
 	_ "embed"
 	"encoding/json"
 	"fmt"
@@ -58,7 +59,17 @@ func main() {
 		}
 		defer root.Close()
 	}
-	srv := http.Server{Addr: "127.0.0.1:" + port, Handler: &service{db, root},
+	bind := os.Getenv("PULSE_BIND_ADDR")
+	if bind == "" {
+		bind = "127.0.0.1"
+	}
+	if bind != "127.0.0.1" && bind != "0.0.0.0" {
+		log.Fatal("PULSE_BIND_ADDR must be a loopback or all-interface IPv4 address")
+	}
+	if bind == "0.0.0.0" && (os.Getenv("PULSE_PUBLIC_ORIGINS") == "" || os.Getenv("PULSE_EDGE_SECRET") == "") {
+		log.Fatal("Public listening requires PULSE_PUBLIC_ORIGINS and PULSE_EDGE_SECRET")
+	}
+	srv := http.Server{Addr: net.JoinHostPort(bind, port), Handler: &service{db, root},
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	listener, err := net.Listen("tcp4", srv.Addr)
 	if err != nil {
@@ -89,8 +100,63 @@ func decode(w http.ResponseWriter, r *http.Request, value any) bool {
 	return true
 }
 
-// Do not accept forwarded addresses from untrusted requests. This server
-// currently binds to loopback. An edge deployment needs a trusted proxy policy.
+// Only a trusted Pages Function may set the public origin and client IP.
+// Direct access to the Railway API is rejected when public origins are configured.
+func authorizedOrigin(r *http.Request) (string, bool) {
+	public := strings.TrimSpace(os.Getenv("PULSE_PUBLIC_ORIGINS"))
+	if public == "" {
+		host, _, err := net.SplitHostPort(r.Host)
+		if err != nil {
+			host = r.Host
+		}
+		if host != "localhost" && host != "127.0.0.1" {
+			return "", false
+		}
+		scheme := "http://"
+		if r.TLS != nil {
+			scheme = "https://"
+		}
+		origin := scheme + r.Host
+		return origin, r.Header.Get("Origin") == "" || r.Header.Get("Origin") == origin
+	}
+
+	secret := os.Getenv("PULSE_EDGE_SECRET")
+	provided := r.Header.Get("X-Pulse-Edge-Secret")
+	if len(secret) < 32 || len(provided) != len(secret) ||
+		subtle.ConstantTimeCompare([]byte(provided), []byte(secret)) != 1 {
+		return "", false
+	}
+	requested := r.Header.Get("X-Pulse-Public-Origin")
+	if !strings.HasPrefix(requested, "https://") {
+		return "", false
+	}
+	valid := false
+	for _, candidate := range strings.Split(public, ",") {
+		if strings.TrimSpace(candidate) == requested {
+			valid = true
+			break
+		}
+	}
+	if !valid || (r.Header.Get("Origin") != "" && r.Header.Get("Origin") != requested) {
+		return "", false
+	}
+	return requested, true
+}
+
+func clientIP(r *http.Request) string {
+	if os.Getenv("PULSE_PUBLIC_ORIGINS") != "" {
+		ip := net.ParseIP(r.Header.Get("X-Pulse-Client-IP"))
+		if ip != nil {
+			return ip.String()
+		}
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err == nil {
+		return host
+	}
+	return r.RemoteAddr
+}
+
 func (s *service) allow(w http.ResponseWriter, r *http.Request, key string, limit int) bool {
 	digest := sha256.Sum256([]byte(key))
 	var hits int
@@ -127,19 +193,12 @@ func (s *service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
-	scheme := "http://"
-	if r.TLS != nil {
-		scheme = "https://"
-	}
-	origin := r.Header.Get("Origin")
-	host, _, splitErr := net.SplitHostPort(r.Host)
-	if splitErr != nil {
-		host = r.Host
-	}
-	if (host != "localhost" && host != "127.0.0.1") || (origin != "" && origin != scheme+r.Host) {
+	_, authorized := authorizedOrigin(r)
+	if !authorized {
 		fail(w, 403, "Use the same site for account requests.")
 		return
 	}
+	origin := r.Header.Get("Origin")
 	if r.Method != http.MethodGet {
 		typ, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if origin == "" || typ != "application/json" {
@@ -150,7 +209,7 @@ func (s *service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 	defer cancel()
 	r = r.WithContext(ctx)
-	addr, _, _ := net.SplitHostPort(r.RemoteAddr)
+	addr := clientIP(r)
 	if !s.allow(w, r, "ip:"+addr, 180) {
 		return
 	}

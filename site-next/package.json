@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "pulse:publish": "npx --yes tsx src/pulse/data-platform/ingestion/publish.ts",
-    "test:pulse": "npx --yes tsx --test ../tests/pulse-platform.test.ts"
+    "test:pulse": "npx --yes tsx --test ../tests/pulse-platform.test.ts",
+    "build:pulse": "tsc --noEmit --project tsconfig.pulse.json && PULSE_STANDALONE=1 vite build && node scripts/prepare-pulse-pages.mjs"
   },
   "devDependencies": {
     "@types/geojson": "7946.0.16",

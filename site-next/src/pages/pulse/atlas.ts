@@ -709,6 +709,12 @@ export function wireAtlas(root: HTMLElement): () => void {
 
   const onResize = () => map.invalidateSize();
   window.addEventListener('resize', onResize);
+  // The atlas is created while Geography tools are hidden; recompute once that panel is shown.
+  const sizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    if (disposed || !mapEl?.clientWidth || !mapEl.clientHeight) return;
+    map.invalidateSize();
+  });
+  if (mapEl && sizeObserver) sizeObserver.observe(mapEl);
 
   return () => {
     if(countyMode)retainedCountyView={id:selectedId,tab:countyTab,period:countyPeriod,trend:countyTrend};
@@ -725,6 +731,7 @@ export function wireAtlas(root: HTMLElement): () => void {
     sourceArea.removeEventListener('change', onSourceArea);
     select?.removeEventListener('change', onMetric);
     window.removeEventListener('resize', onResize);
+    sizeObserver?.disconnect();
     themeObserver.disconnect();
     root.removeEventListener('input', onCatalogFilter);
     root.removeEventListener('change', onCatalogFilter);

@@ -8,7 +8,7 @@ import {worldCountries} from './atlas';
 import {track} from '../../shared/tracking';
 
 interface Ready { id: string; name: string; level: string; parentId?: string; sectors: string[]; areas: number; areaLabel: string }
-const SECTOR_NAME: Record<string, string> = { auto: 'Automotive' };
+const SECTOR_NAME: Record<string, string> = { auto: 'Automotive', overview: 'Overview' };
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function renderCoverageScreen(): string {
@@ -16,7 +16,7 @@ export function renderCoverageScreen(): string {
     <header class="pulse-cov__head">
       <h1 id="pulse-cov-title" class="pulse-ops__title" tabindex="-1">Coverage map</h1>
       <p class="pulse-cov__lead">Pulse shows marketing teams where their customers are.</p>
-      <ol class="pulse-cov__steps"><li>Pick a place that is ready.</li><li>Pick an industry.</li><li>See the people, vehicles and homes there, and the local businesses that serve them.</li></ol>
+      <ol class="pulse-cov__steps"><li>Pick a place that is ready.</li><li>Pick an industry.</li><li>${import.meta.env?.VITE_PULSE_STANDALONE === '1' ? 'See the published people, vehicles and homes there.' : 'See the people, vehicles and homes there, and the local businesses that serve them.'}</li></ol>
       <p class="pulse-cov__note"><span class="pulse-cov__key" aria-hidden="true"></span>Ready to use<span class="pulse-cov__key pulse-cov__key--soon" aria-hidden="true"></span>Coming soon · Every number comes from an official source.</p>
     </header>
     <div class="pulse-cov__maps">
@@ -52,7 +52,7 @@ export function mountCoverage(root: HTMLElement, open: (geoId: string, sector: s
     host.querySelector('[data-cov-list]')!.innerHTML = places.map(p => `<li><button type="button" class="pulse-cov__item" data-cov-open="${esc(p.id)}">
       <span class="pulse-cov__dot" aria-hidden="true"></span><span class="pulse-cov__name">${esc(p.name)}${p.parentId === 'US' ? '<small>United States</small>' : ''}</span>
       <span class="pulse-cov__sectors">${p.sectors.map(s => `<span>${esc(SECTOR_NAME[s] ?? s)}</span>`).join('')}</span>
-      <span class="pulse-cov__areas">${p.areas.toLocaleString('en-US')} ${esc(p.areaLabel)} with business lists</span><span class="pulse-cov__go" aria-hidden="true">Open →</span></button></li>`).join('');
+      <span class="pulse-cov__areas">${p.areas.toLocaleString('en-US')} ${esc(p.areaLabel)} ${import.meta.env?.VITE_PULSE_STANDALONE === '1' ? 'with published observations' : 'with business lists'}</span><span class="pulse-cov__go" aria-hidden="true">Open →</span></button></li>`).join('');
     host.querySelector('[data-cov-list]')!.addEventListener('click', e => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-cov-open]')?.dataset.covOpen; const r = id && byId.get(id); if (r) go(r);
     });

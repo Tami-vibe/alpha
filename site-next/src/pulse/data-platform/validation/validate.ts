@@ -34,7 +34,7 @@ export function validateDataset(records: PulseMetricRecord[]): ValidationIssue[]
 
 /** Bounded Eurostat GDP contract, adapted from this module’s source validators. */
 import {normalizeObservation,type CatalogObservation} from '../schemas/metric';
-import type {Download} from '../../../../../scripts/pulse-business/support';
+type Download={path:string;sourceUrl:string;retrievedAt:string;checkedAt:string;hash:string;etag:string|null;lastModified:string|null;tag:string;httpStatus:number|null};
 import {observationChange} from '../../../pages/pulse/financial-model';
 export const TARGETS=[
  {dataset:'nama_10r_2gdp',nuts:'ITC4',label:'Lombardia',geographyId:'IT-REG-03',geoid:'03',level:'admin1'},
