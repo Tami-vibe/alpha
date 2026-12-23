@@ -13,6 +13,7 @@ This folder makes Pulse an independently deployable product **without deleting o
 ## Local release validation
 From a clone of branch `feat/pulse-independent-host-20261223`:
 ```sh
+npm ci
 npm ci --prefix site-next
 npm run build:pulse --prefix site-next
 test -f site-next/dist-pulse/index.html
@@ -28,7 +29,7 @@ Use the existing `Tami-vibe/alpha` repository but a **separate Pages project**.
 - Production branch: dedicated approved Pulse release branch (never automatically use Alpha main).
 - Root directory: `site-next/pulse-deploy`
 - Framework preset: None
-- Build command: `cd .. && npm ci && npm run build:pulse`
+- Build command: `cd ../.. && npm ci && npm ci --prefix site-next && npm run build:pulse --prefix site-next`
 - Build output directory: `../dist-pulse`
 - Build environment: `NODE_VERSION=24`, `PULSE_ALPHA_ORIGIN` is optional; leave unset until the real Alpha corporate URL is verified.
 - Functions: `functions/api/[[path]].js`; runtime secrets `PULSE_BACKEND_URL` (full HTTPS Railway service origin, trailing slash), `PULSE_EDGE_SECRET` (at least 32 unpredictable bytes).
