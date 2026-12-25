@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alpha | It has to work</title>
+<meta name="description" content="It has to work.">
+<!-- Self-contained preview; skip Vite chrome /src/styles/base.css -->
+<style>
+@font-face{font-family:Geist;src:url("./media/geist.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("./media/geist-mono.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--paper:#f4f1eb;--ink:#141414;--mute:#4f4c47;--white:#f7f5f1;--red:#f24646;--red-fill:#c62828;--line:rgba(20,20,20,.12);--edge:clamp(20px,4.4vw,72px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--paper);color:var(--ink);scroll-padding-top:80px}
+body{margin:0;font:400 18px/1.55 Geist,Helvetica,sans-serif;background:var(--paper);color:var(--ink)}
+button,input{font:inherit}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.skip{position:absolute;left:var(--edge);top:12px;z-index:20;padding:.4em .7em;background:var(--white);color:#111}
+.skip:not(:focus){clip:rect(0 0 0 0);clip-path:inset(50%);width:1px;height:1px;overflow:hidden;position:absolute}
+header{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:80px;padding:12px var(--edge);background:#0b0b0c;border-bottom:1px solid rgba(247,245,241,.12);color:var(--white)}
+.mark{display:flex;align-items:center;min-height:44px;color:var(--white)}
+.mark svg{width:40px;height:48px;flex-shrink:0}
+.wordmark{font-weight:500;letter-spacing:-.04em;font-size:28px;line-height:1;color:var(--white)}
+nav.main{display:flex;align-items:center;gap:28px;margin-left:auto;font-size:18px}
+nav.main a{min-height:44px;display:flex;align-items:center;color:var(--white)}
+nav.main a:hover,nav.main a:focus-visible,nav.main a[aria-current]{color:var(--red)}
+.menu{display:none;min-height:44px;padding:0 16px;border:1px solid rgba(247,245,241,.24);border-radius:10px;background:transparent;color:var(--white);font:inherit}
+.hero{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden;background:#0b0b0c;color:var(--white)}
+.hero>img{position:absolute;inset:0}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,12,.78) 0%,rgba(11,11,12,.42) 42%,rgba(11,11,12,.08) 72%),linear-gradient(to top,rgba(11,11,12,.55),transparent 42%)}
+.hero .copy{position:relative;z-index:1;padding:120px var(--edge) clamp(64px,10vh,104px);max-width:760px}
+.kicker{margin:0 0 16px;color:var(--red);font:500 18px/1.3 "Geist Mono",ui-monospace,monospace;letter-spacing:.02em}
+h1,h2{margin:0;font-weight:500;letter-spacing:-.04em;line-height:1.02}
+h1{font-size:clamp(44px,7vw,88px);max-width:12ch;font-weight:600}
+h2{font-size:clamp(32px,4.4vw,56px);max-width:14ch}
+.story p{margin:20px 0 0;max-width:34em;font-size:clamp(18px,1.3vw,22px);color:var(--mute)}
+.story{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);min-height:100svh;background:var(--paper)}
+.story.reverse{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+.story .copy{display:flex;flex-direction:column;justify-content:center;padding:96px var(--edge)}
+.story figure{position:relative;margin:0;min-height:100svh;background:#ddd8d0}
+.story figure img{position:absolute;inset:0}
+.story.reverse figure{order:-1}
+footer{padding:40px var(--edge) 22px;background:#0b0b0c;color:#c8c4bc;font-size:18px;line-height:1.2}
+.foot-grid{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:28px 28px}
+.foot-brand p{margin:8px 0 0;max-width:28em;line-height:1.2}
+.foot-brand .wordmark{display:inline-flex;min-height:28px;align-items:center}
+footer h2{width:100%;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid rgba(247,245,241,.16);font:500 18px/1.15 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--white);max-width:none}
+footer nav{display:flex;flex-direction:column;align-items:stretch;gap:0}
+footer a{min-height:0;display:flex;align-items:center;padding:3px 0;line-height:1.15}
+footer a:hover,footer a:focus-visible{color:var(--white)}
+.foot-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:24px;padding-top:14px;border-top:1px solid rgba(247,245,241,.12);line-height:1.15}
+.foot-base nav{flex-direction:row;flex-wrap:wrap;gap:0 16px}
+@media (max-width:860px){
+ nav.main{display:none}
+ nav.main.open{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;gap:0;padding:8px var(--edge) 18px;background:#0b0b0c}
+ .menu{display:inline-flex;align-items:center}
+ .story,.story.reverse{grid-template-columns:1fr;min-height:auto}
+ .story figure,.story.reverse figure{order:0;min-height:52svh}
+ .story .copy{padding:40px var(--edge) 56px}
+ .foot-grid{grid-template-columns:1fr}
+ h1{font-size:42px;max-width:none}
+ h2{font-size:34px;max-width:none}
+ footer h2{font-size:18px}
+}
+@media (min-width:1024px){
+ body,nav.main,footer{font-size:18px}
+ .kicker,footer h2{font-size:18px}
+ h1{font-size:clamp(64px,6.2vw,92px)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <a class="mark" href="#open" aria-label="Alpha">
+  <svg viewBox="-10 -10 472 542" aria-hidden="true">
+   <path fill-rule="evenodd" fill="currentColor" d="M56.01,137.89c-3.43,1.07 -7.06,1.63 -10.85,1.63c-20.52,0 -37.16,-16.64 -37.16,-37.16c0,-20.52 16.64,-37.16 37.04,-37.2c20.52,0 37.16,16.64 37.16,37.16c0,6.34 -1.59,12.33 -4.39,17.56l65.63,35.69v-36.2c-1.15,0.16 -2.67,0.23 -3.87,0.23c-15.77,0 -28.58,-12.81 -28.58,-28.58c0,-15.76 12.81,-28.58 28.58,-28.58c15.76,0 28.58,12.81 28.58,28.58c0,7.82 -3.15,14.93 -8.26,20.08l24.99,25.51l26.34,-57.32c-13.17,-5.7 -22.43,-18.84 -22.43,-34.13c0,-20.52 16.64,-37.16 37.16,-37.16c0.03,0 0.06,0 0.09,0c0,0 0,0 0.01,0c0,0 0,0 0.01,0c0.03,0 0.06,0 0.09,0c20.52,0 37.16,16.64 37.16,37.16c0,15.29 -9.26,28.43 -22.43,34.13l26.34,57.32l24.99,-25.51c-5.11,-5.15 -8.26,-12.26 -8.26,-20.08c0,-15.77 12.82,-28.58 28.58,-28.58c15.77,0 28.58,12.82 28.58,28.58c0,15.77 -12.81,28.58 -28.58,28.58c-1.2,0 -2.72,-0.07 -3.87,-0.23v36.2l65.63,-35.69c-2.8,-5.23 -4.39,-11.22 -4.39,-17.56c0,-20.52 16.64,-37.16 37.16,-37.16c20.4,0.04 37.04,16.68 37.04,37.2c0,20.52 -16.64,37.16 -37.16,37.16c-3.79,0 -7.42,-0.56 -10.85,-1.63l-18.24,59.26h43.03l-11.97,31.91h0.04c0,0 -53.1,143.08 -65.95,158.45c-10.3,12.3 -24.63,27.95 -39.64,43.87l-22.59,23.63c-27.27,28.19 -53,59.69 -54.71,58.62c0,0 0,0 -0.01,0c0,0 0,0 -0.01,0c-1.71,1.07 -27.44,-30.43 -54.71,-58.62l-22.59,-23.63c-15.01,-15.92 -29.34,-31.57 -39.64,-43.87c-12.85,-15.37 -65.95,-158.45 -65.95,-158.45h0.04l-11.97,-31.91h43.03zM226.03,328.65c0,-25.99 -16.16,-48.1 -39,-57.01c-6.86,-2.71 -14.33,-4.23 -22.19,-4.23c-33.81,0 -61.24,27.42 -61.24,61.24c0,7.86 1.55,15.33 4.23,22.23c0.19,0.55 0.35,1.11 0.59,1.67c6.18,14.61 117.61,125.27 117.61,125.27c0,0 0,0 0.02,-0.02c0.02,0.02 0.02,0.02 0.02,0.02c0,0 111.43,-110.66 117.61,-125.27c0.24,-0.56 0.4,-1.12 0.59,-1.67c2.68,-6.9 4.23,-14.37 4.23,-22.23c0,-33.82 -27.43,-61.24 -61.24,-61.24c-7.86,0 -15.33,1.52 -22.19,4.23c-22.84,8.91 -39,31.02 -39,57.01c0,-0.53 -0.01,-1.06 -0.02,-1.58c-0.01,0.52 -0.02,1.05 -0.02,1.58z"/>
+  </svg>
+ </a>
+ <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+ <nav class="main" id="site-nav" aria-label="Primary">
+  <a href="/experiments/copy-study/alpha/">Alpha</a>
+  <a href="#build">Decisions</a>
+  <a href="#technology">Engineering</a>
+  <a href="#workflows">Problems</a>
+  <a href="#approach">Approach</a>
+ </nav>
+</header>
+<main id="main">
+ <section class="hero" id="open" data-chapter aria-label="Alpha">
+  <img src="./media/hero.jpg" alt="Engineers working at dusk in an operations room above the city">
+  <div class="shade"></div>
+  <div class="copy">
+   <h1>It has to work.</h1>
+  </div>
+ </section>
+ <section class="story" id="build" data-chapter aria-label="Decisions">
+  <div class="copy">
+   <p class="kicker">Decisions</p>
+   <h2>The call has to hold.</h2>
+   <p>Intelligence assists. The standard does not move.</p>
+  </div>
+  <figure><img src="./media/decisions.jpg" alt="Two people in a quiet room making a decision across a table"></figure>
+ </section>
+ <section class="story reverse" id="technology" data-chapter aria-label="Engineering">
+  <div class="copy">
+   <p class="kicker">Engineering</p>
+   <h2>Built to stay standing.</h2>
+   <p>The work continues after the first release.</p>
+  </div>
+  <figure><img src="./media/engineering.jpg" alt="Engineers operating systems at standing desks in a bright studio"></figure>
+ </section>
+ <section class="story" id="workflows" data-chapter aria-label="Real-world problems">
+  <div class="copy">
+   <p class="kicker">Problems</p>
+   <h2>Where failure is expensive.</h2>
+   <p>The hard cases decide the work.</p>
+  </div>
+  <figure><img src="./media/problems.jpg" alt="A team reviewing plans together at a workbench"></figure>
+ </section>
+ <section class="story reverse" id="approach" data-chapter aria-label="Approach">
+  <div class="copy">
+   <p class="kicker">Approach</p>
+   <h2>Proven. Then kept.</h2>
+   <p>Value is what remains when the work is in use.</p>
+  </div>
+  <figure><img src="./media/approach.jpg" alt="A person walking through a sunlit technology facility"></figure>
+ </section>
+</main>
+<footer>
+ <div class="foot-grid">
+  <div class="foot-brand">
+   <a class="wordmark" href="#open" aria-label="Alpha">Alpha</a>
+   <p>It has to work.</p>
+  </div>
+  <nav aria-label="Profile">
+   <h2>Profile</h2>
+   <a href="#build">Decisions</a>
+   <a href="#technology">Engineering</a>
+   <a href="#workflows">Problems</a>
+   <a href="#approach">Approach</a>
+  </nav>
+  <nav aria-label="Company">
+   <h2>Company</h2>
+   <a href="/experiments/copy-study/alpha/">Alpha</a>
+   <a href="#approach">Approach</a>
+  </nav>
+  <nav aria-label="Explore">
+   <h2>Explore</h2>
+   <a href="/institutions/">Institutions</a>
+   <a href="/investors/">Investors</a>
+  </nav>
+ </div>
+ <div class="foot-base">
+  <span>© 2026 Alpha</span>
+  <nav aria-label="Legal">
+   <a href="/experiments/copy-study/privacy/">Privacy</a>
+   <a href="/experiments/copy-study/cookies/">Cookies</a>
+   <a href="/experiments/copy-study/terms/">Terms</a>
+   <a href="/experiments/copy-study/accessibility/">Accessibility</a>
+   <a href="/experiments/copy-study/data-security/">Data security</a>
+  </nav>
+ </div>
+</footer>
+<script>
+const menu=document.querySelector('.menu'),nav=document.querySelector('#site-nav');
+const chapters=[...document.querySelectorAll('[data-chapter]')];
+const syncJourney=()=>{
+ let current=chapters[0].id;
+ for(const chapter of chapters){if(chapter.getBoundingClientRect().top<=innerHeight*.45)current=chapter.id}
+ nav.querySelectorAll('a').forEach(link=>link.toggleAttribute('aria-current',link.getAttribute('href')===`#${current}`));
+};
+syncJourney();
+addEventListener('scroll',syncJourney,{passive:true});
+menu.addEventListener('click',()=>{
+ const open=menu.getAttribute('aria-expanded')!=='true';
+ menu.setAttribute('aria-expanded',String(open));
+ nav.classList.toggle('open',open);
+});
+nav.addEventListener('click',e=>{
+ if(e.target.closest('a')){menu.setAttribute('aria-expanded','false');nav.classList.remove('open')}
+});
+</script>
+</body>
+</html>
